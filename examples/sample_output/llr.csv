@@ -1,0 +1,26 @@
+﻿ID,File,Function,Lines,Type,Requirement
+LLR-CTRL-CONTROLLER_CONTROLLER-001,src/ctrl.cpp,Controller::Controller,5,Interface,The 'Controller::Controller' function shall accept the parameter 'gain' ('int').
+LLR-CTRL-CONTROLLER_UPDATE-001,src/ctrl.cpp,Controller::update,7,Interface,The 'Controller::update' function shall accept the parameter 'samples' ('const std::vector<int> &') and shall not return a value.
+LLR-CTRL-CONTROLLER_UPDATE-002,src/ctrl.cpp,Controller::update,9,Functional,"For each element 's' of 'samples', the 'Controller::update' function shall add 's - m_ref' to 'm_err'."
+LLR-CTRL-CONTROLLER_UPDATE-003,src/ctrl.cpp,Controller::update,12,Functional,The 'Controller::update' function shall call 'apply(m_err * m_gain)'.
+LLR-CTRL-CONTROLLER_UPDATE-004,src/ctrl.cpp,Controller::update,14-15,Functional,"When an exception 'const std::exception & e' is caught, the 'Controller::update' function shall set 'm_err' to '0' and rethrow the current exception."
+LLR-CTRL-CONTROLLER2_CALC-001,src/ctrl.cpp,Controller2::calc,23,Interface,The 'Controller2::calc' function shall accept the parameters 'a' ('int') and 'b' ('int') and shall return a value of type 'int'.
+LLR-CTRL-CONTROLLER2_CALC-002,src/ctrl.cpp,Controller2::calc,25,Functional,The 'Controller2::calc' function shall return 'a > b ? a : b'.
+LLR-MOTOR-MOTOR_SET_SPEED-001,src/motor.c,motor_set_speed,6,Interface,"The 'motor_set_speed' function shall accept the parameters 'id' ('uint8_t', input) and 'speed' ('int32_t', input) and shall return a value of type 'int'."
+LLR-MOTOR-MOTOR_SET_SPEED-002,src/motor.c,motor_set_speed,9,Functional,"When 'id >= 4U', the 'motor_set_speed' function shall return '-1'."
+LLR-MOTOR-MOTOR_SET_SPEED-003,src/motor.c,motor_set_speed,12,Functional,"When 'id < 4U' and 'speed > MAX_SPEED', the 'motor_set_speed' function shall set 'speed' to 'MAX_SPEED'."
+LLR-MOTOR-MOTOR_SET_SPEED-004,src/motor.c,motor_set_speed,14,Functional,"When 'id < 4U', 'speed <= MAX_SPEED', and 'speed < 0', the 'motor_set_speed' function shall set 'speed' to '0'."
+LLR-MOTOR-MOTOR_SET_SPEED-005,src/motor.c,motor_set_speed,16-18,Functional,"When 'id < 4U', the 'motor_set_speed' function shall set 'g_speed[id]' to 'speed', call 'hw_write_pwm(id, speed * 2)', and return '0'."
+LLR-MOTOR-MOTOR_STEP-001,src/motor.c,motor_step,22,Interface,The 'motor_step' function shall accept the parameter 'event' ('uint8_t') and shall not return a value.
+LLR-MOTOR-MOTOR_STEP-002,src/motor.c,motor_step,27-28,Functional,"When 'g_state == MOTOR_OFF' and 'event == 1U', the 'motor_step' function shall set 'g_state' to 'MOTOR_ON' and call 'log_event(""on"")'."
+LLR-MOTOR-MOTOR_STEP-003,src/motor.c,motor_step,34,Functional,"When 'g_state == MOTOR_ON OR g_state == MOTOR_FAULT', 'hw_fault()', and 'event != 2U', the 'motor_step' function shall set 'g_state' to 'MOTOR_FAULT'."
+LLR-MOTOR-MOTOR_STEP-004,src/motor.c,motor_step,38,Functional,"When 'g_state != MOTOR_OFF AND g_state != MOTOR_ON AND g_state != MOTOR_FAULT', the 'motor_step' function shall set 'g_state' to 'MOTOR_OFF'."
+LLR-MOTOR-MOTOR_TOTAL-001,src/motor.c,motor_total,44,Interface,The 'motor_total' function shall accept the parameters 'buf' ('const int32_t *') and 'n' ('uint32_t') and shall return a value of type 'int32_t'.
+LLR-MOTOR-MOTOR_TOTAL-002,src/motor.c,motor_total,46,Functional,The 'motor_total' function shall set 'sum' to '0'.
+LLR-MOTOR-MOTOR_TOTAL-003,src/motor.c,motor_total,48,Functional,"When 'buf == NULL OR n == 0U', the 'motor_total' function shall return '0'."
+LLR-MOTOR-MOTOR_TOTAL-004,src/motor.c,motor_total,51,Functional,"When 'buf != NULL' and 'n != 0U', for each value of 'k' from '0U' to 'n - 1', when 'buf[k] < 0', the 'motor_total' function shall continue with the next iteration of the loop."
+LLR-MOTOR-MOTOR_TOTAL-005,src/motor.c,motor_total,53,Functional,"When 'buf != NULL' and 'n != 0U', for each value of 'k' from '0U' to 'n - 1', when 'buf[k] >= 0', the 'motor_total' function shall add 'buf[k]' to 'sum'."
+LLR-MOTOR-MOTOR_TOTAL-006,src/motor.c,motor_total,55,Functional,"When 'buf != NULL' and 'n != 0U', for each value of 'k' from '0U' to 'n - 1', when 'buf[k] >= 0' and 'sum > 100000', the 'motor_total' function shall exit the loop."
+LLR-MOTOR-MOTOR_TOTAL-007,src/motor.c,motor_total,59,Functional,"When 'buf != NULL' and 'n != 0U', while 'NOT hw_ready()' holds, the 'motor_total' function shall call 'wait_ms(1)'."
+LLR-MOTOR-MOTOR_TOTAL-008,src/motor.c,motor_total,62,Functional,"When 'buf != NULL' and 'n != 0U', in each iteration of the loop that runs at least once and repeats while 'i != 0' holds, the 'motor_total' function shall set 'i' to 'poll()'."
+LLR-MOTOR-MOTOR_TOTAL-009,src/motor.c,motor_total,64,Functional,"When 'buf != NULL' and 'n != 0U', the 'motor_total' function shall return 'sum'."

@@ -1,0 +1,6 @@
+llr_out/
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec

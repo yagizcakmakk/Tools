@@ -1,0 +1,170 @@
+<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>LLR Report (Low-Level Requirements)</title><style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1f2328;background:#f6f8fa}
+header{background:#24292f;color:#fff;padding:16px 24px}header h1{margin:0 0 4px;font-size:20px}
+header .meta{opacity:.8;font-size:13px}header input{margin-top:10px;width:100%;max-width:480px;padding:7px 10px;border-radius:6px;border:0;font-size:14px}
+.wrap{display:flex;align-items:flex-start}
+nav{position:sticky;top:0;width:280px;max-height:100vh;overflow:auto;padding:12px 16px;background:#fff;border-right:1px solid #d0d7de;font-size:13px;flex-shrink:0}
+nav b{display:block;margin:10px 0 4px;word-break:break-all}nav a{display:block;color:#0969da;text-decoration:none;padding:1px 0 1px 8px;word-break:break-all}
+nav a:hover{text-decoration:underline}
+main{flex:1;padding:16px 24px;min-width:0}
+.note{background:#fff8c5;border:1px solid #d4a72c66;padding:8px 12px;border-radius:6px;margin-bottom:16px}
+h2.file{font-size:16px;margin:24px 0 8px;padding-bottom:4px;border-bottom:2px solid #d0d7de;word-break:break-all}
+article{background:#fff;border:1px solid #d0d7de;border-radius:8px;padding:14px 18px;margin:0 0 16px}
+article h3{margin:0;font-size:16px;font-family:Consolas,Menlo,monospace}
+.loc{color:#57606a;font-size:12px;margin-bottom:8px}
+pre{background:#f6f8fa;border:1px solid #d0d7de;border-radius:6px;padding:10px 12px;overflow:auto;font:12.5px/1.45 Consolas,Menlo,monospace;margin:6px 0 10px}
+.sig{background:#eef4ff}
+code{background:#eff1f3;border-radius:4px;padding:1px 4px;font:12.5px Consolas,Menlo,monospace}
+table{border-collapse:collapse;width:100%;margin-top:6px}th,td{border:1px solid #d0d7de;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#f6f8fa;font-size:12px}td.id{white-space:nowrap;font:12px Consolas,Menlo,monospace}td.ln{white-space:nowrap;color:#57606a}
+.err{color:#cf222e}summary{cursor:pointer;font-weight:600;margin-top:6px}ul.params{margin:4px 0 8px;padding-left:20px}
+@media print{nav,header input{display:none}body{background:#fff}article{break-inside:avoid-page}}
+</style></head><body>
+<header><h1>LLR Report (Low-Level Requirements)</h1><div class='meta'>Project: sample_project &middot; Date: 2026-12-21 13:55 &middot; Files: 3 &middot; Functions: 6 &middot; LLRs: 25</div><input id='q' placeholder='Search: function, ID, text...'></header>
+<div class='wrap'><nav><b>Contents</b>
+<b>src/ctrl.cpp</b>
+<a href='#f0'>Controller::Controller</a>
+<a href='#f1'>Controller::update</a>
+<a href='#f2'>Controller2::calc</a>
+<b>src/motor.c</b>
+<a href='#f3'>motor_set_speed</a>
+<a href='#f4'>motor_step</a>
+<a href='#f5'>motor_total</a>
+</nav><main><div class='note'>This report was generated automatically from source code by llrgen. The requirements must be reviewed by engineering and edited where necessary.</div>
+<h2 class='file'>src/ctrl.cpp</h2>
+<article id='f0'><h3>Controller::Controller</h3><div class='loc'>src/ctrl.cpp:5-5</div>
+<pre class='sig'>Controller::Controller(int gain) : m_gain(gain), m_err { 0 }</pre>
+<div><b>Description:</b> <i>No description in source code.</i></div>
+<details open><summary>Pseudocode</summary><pre>FUNCTION Controller::Controller(gain: int)
+END FUNCTION</pre></details>
+<table><tr><th>ID</th><th>Type</th><th>Requirement</th><th>Lines</th></tr>
+<tr><td class='id'>LLR-CTRL-CONTROLLER_CONTROLLER-001</td><td>Interface</td><td>The <code>Controller::Controller</code> function shall accept the parameter <code>gain</code> (<code>int</code>).</td><td class='ln'>5</td></tr>
+</table></article>
+<article id='f1'><h3>Controller::update</h3><div class='loc'>src/ctrl.cpp:7-17</div>
+<pre class='sig'>void Controller::update(const std::vector&lt;int&gt; &amp;samples)</pre>
+<div><b>Description:</b> Updates the error</div>
+<details open><summary>Pseudocode</summary><pre>FUNCTION Controller::update(samples: const std::vector&lt;int&gt; &amp;)
+    FOR EACH s IN samples
+        m_err := m_err + (s - m_ref)
+    END FOR
+    TRY
+        CALL apply(m_err * m_gain)
+    CATCH const std::exception &amp; e
+        m_err := 0
+        RETHROW
+    END TRY
+END FUNCTION</pre></details>
+<table><tr><th>ID</th><th>Type</th><th>Requirement</th><th>Lines</th></tr>
+<tr><td class='id'>LLR-CTRL-CONTROLLER_UPDATE-001</td><td>Interface</td><td>The <code>Controller::update</code> function shall accept the parameter <code>samples</code> (<code>const std::vector&lt;int&gt; &amp;</code>) and shall not return a value.</td><td class='ln'>7</td></tr>
+<tr><td class='id'>LLR-CTRL-CONTROLLER_UPDATE-002</td><td>Functional</td><td>For each element <code>s</code> of <code>samples</code>, the <code>Controller::update</code> function shall add <code>s - m_ref</code> to <code>m_err</code>.</td><td class='ln'>9</td></tr>
+<tr><td class='id'>LLR-CTRL-CONTROLLER_UPDATE-003</td><td>Functional</td><td>The <code>Controller::update</code> function shall call <code>apply(m_err * m_gain)</code>.</td><td class='ln'>12</td></tr>
+<tr><td class='id'>LLR-CTRL-CONTROLLER_UPDATE-004</td><td>Functional</td><td>When an exception <code>const std::exception &amp; e</code> is caught, the <code>Controller::update</code> function shall set <code>m_err</code> to <code>0</code> and rethrow the current exception.</td><td class='ln'>14-15</td></tr>
+</table></article>
+<article id='f2'><h3>Controller2::calc</h3><div class='loc'>src/ctrl.cpp:23-26</div>
+<pre class='sig'>int Controller2::calc(int a, int b) const</pre>
+<div><b>Description:</b> <i>No description in source code.</i></div>
+<details open><summary>Pseudocode</summary><pre>FUNCTION Controller2::calc(a: int, b: int) RETURNS int
+    RETURN a &gt; b ? a : b
+END FUNCTION</pre></details>
+<table><tr><th>ID</th><th>Type</th><th>Requirement</th><th>Lines</th></tr>
+<tr><td class='id'>LLR-CTRL-CONTROLLER2_CALC-001</td><td>Interface</td><td>The <code>Controller2::calc</code> function shall accept the parameters <code>a</code> (<code>int</code>) and <code>b</code> (<code>int</code>) and shall return a value of type <code>int</code>.</td><td class='ln'>23</td></tr>
+<tr><td class='id'>LLR-CTRL-CONTROLLER2_CALC-002</td><td>Functional</td><td>The <code>Controller2::calc</code> function shall return <code>a &gt; b ? a : b</code>.</td><td class='ln'>25</td></tr>
+</table></article>
+<h2 class='file'>src/motor.c</h2>
+<article id='f3'><h3>motor_set_speed</h3><div class='loc'>src/motor.c:6-19</div>
+<pre class='sig'>int motor_set_speed(uint8_t id, int32_t speed)</pre>
+<div><b>Description:</b> Sets the motor speed.</div>
+<ul class='params'>
+<li><code>id</code> [in] Motor index</li>
+<li><code>speed</code> [in] Requested speed (rpm)</li>
+<li><b>Returns:</b> 0 on success, -1 on error</li>
+</ul>
+<details open><summary>Pseudocode</summary><pre>FUNCTION motor_set_speed(id: uint8_t, speed: int32_t) RETURNS int
+    IF id &gt;= 4U THEN
+        RETURN -1
+    END IF
+    IF speed &gt; MAX_SPEED THEN
+        speed := MAX_SPEED
+    ELSE IF speed &lt; 0 THEN
+        speed := 0
+    END IF
+    g_speed[id] := speed
+    CALL hw_write_pwm(id, speed * 2)
+    RETURN 0
+END FUNCTION</pre></details>
+<table><tr><th>ID</th><th>Type</th><th>Requirement</th><th>Lines</th></tr>
+<tr><td class='id'>LLR-MOTOR-MOTOR_SET_SPEED-001</td><td>Interface</td><td>The <code>motor_set_speed</code> function shall accept the parameters <code>id</code> (<code>uint8_t</code>, input) and <code>speed</code> (<code>int32_t</code>, input) and shall return a value of type <code>int</code>.</td><td class='ln'>6</td></tr>
+<tr><td class='id'>LLR-MOTOR-MOTOR_SET_SPEED-002</td><td>Functional</td><td>When <code>id &gt;= 4U</code>, the <code>motor_set_speed</code> function shall return <code>-1</code>.</td><td class='ln'>9</td></tr>
+<tr><td class='id'>LLR-MOTOR-MOTOR_SET_SPEED-003</td><td>Functional</td><td>When <code>id &lt; 4U</code> and <code>speed &gt; MAX_SPEED</code>, the <code>motor_set_speed</code> function shall set <code>speed</code> to <code>MAX_SPEED</code>.</td><td class='ln'>12</td></tr>
+<tr><td class='id'>LLR-MOTOR-MOTOR_SET_SPEED-004</td><td>Functional</td><td>When <code>id &lt; 4U</code>, <code>speed &lt;= MAX_SPEED</code>, and <code>speed &lt; 0</code>, the <code>motor_set_speed</code> function shall set <code>speed</code> to <code>0</code>.</td><td class='ln'>14</td></tr>
+<tr><td class='id'>LLR-MOTOR-MOTOR_SET_SPEED-005</td><td>Functional</td><td>When <code>id &lt; 4U</code>, the <code>motor_set_speed</code> function shall set <code>g_speed[id]</code> to <code>speed</code>, call <code>hw_write_pwm(id, speed * 2)</code>, and return <code>0</code>.</td><td class='ln'>16-18</td></tr>
+</table></article>
+<article id='f4'><h3>motor_step</h3><div class='loc'>src/motor.c:22-41</div>
+<pre class='sig'>void motor_step(uint8_t event)</pre>
+<div><b>Description:</b> Runs one step of the motor state machine.</div>
+<details open><summary>Pseudocode</summary><pre>FUNCTION motor_step(event: uint8_t)
+    SELECT g_state
+        CASE MOTOR_OFF:
+            IF event == 1U THEN
+                g_state := MOTOR_ON
+                CALL log_event(&quot;on&quot;)
+            END IF
+            BREAK
+        CASE MOTOR_ON:
+        CASE MOTOR_FAULT:
+            IF hw_fault() AND (event != 2U) THEN
+                g_state := MOTOR_FAULT
+            END IF
+            BREAK
+        OTHERWISE:
+            g_state := MOTOR_OFF
+            BREAK
+    END SELECT
+END FUNCTION</pre></details>
+<table><tr><th>ID</th><th>Type</th><th>Requirement</th><th>Lines</th></tr>
+<tr><td class='id'>LLR-MOTOR-MOTOR_STEP-001</td><td>Interface</td><td>The <code>motor_step</code> function shall accept the parameter <code>event</code> (<code>uint8_t</code>) and shall not return a value.</td><td class='ln'>22</td></tr>
+<tr><td class='id'>LLR-MOTOR-MOTOR_STEP-002</td><td>Functional</td><td>When <code>g_state == MOTOR_OFF</code> and <code>event == 1U</code>, the <code>motor_step</code> function shall set <code>g_state</code> to <code>MOTOR_ON</code> and call <code>log_event(&quot;on&quot;)</code>.</td><td class='ln'>27-28</td></tr>
+<tr><td class='id'>LLR-MOTOR-MOTOR_STEP-003</td><td>Functional</td><td>When <code>g_state == MOTOR_ON OR g_state == MOTOR_FAULT</code>, <code>hw_fault()</code>, and <code>event != 2U</code>, the <code>motor_step</code> function shall set <code>g_state</code> to <code>MOTOR_FAULT</code>.</td><td class='ln'>34</td></tr>
+<tr><td class='id'>LLR-MOTOR-MOTOR_STEP-004</td><td>Functional</td><td>When <code>g_state != MOTOR_OFF AND g_state != MOTOR_ON AND g_state != MOTOR_FAULT</code>, the <code>motor_step</code> function shall set <code>g_state</code> to <code>MOTOR_OFF</code>.</td><td class='ln'>38</td></tr>
+</table></article>
+<article id='f5'><h3>motor_total</h3><div class='loc'>src/motor.c:44-65</div>
+<pre class='sig'>int32_t motor_total(const int32_t * buf, uint32_t n)</pre>
+<div><b>Description:</b> Computes the sum of speeds over all motors</div>
+<details open><summary>Pseudocode</summary><pre>FUNCTION motor_total(buf: const int32_t *, n: uint32_t) RETURNS int32_t
+    DECLARE sum := 0
+    DECLARE k : uint32_t
+    IF buf == NULL OR n == 0U THEN
+        RETURN 0
+    END IF
+    FOR k FROM 0U TO n - 1
+        IF buf[k] &lt; 0 THEN
+            CONTINUE
+        END IF
+        sum := sum + buf[k]
+        IF sum &gt; 100000 THEN
+            BREAK
+        END IF
+    END FOR
+    WHILE NOT hw_ready() DO
+        CALL wait_ms(1)
+    END WHILE
+    DO
+        i := poll()
+    LOOP WHILE i != 0
+    RETURN sum
+END FUNCTION</pre></details>
+<table><tr><th>ID</th><th>Type</th><th>Requirement</th><th>Lines</th></tr>
+<tr><td class='id'>LLR-MOTOR-MOTOR_TOTAL-001</td><td>Interface</td><td>The <code>motor_total</code> function shall accept the parameters <code>buf</code> (<code>const int32_t *</code>) and <code>n</code> (<code>uint32_t</code>) and shall return a value of type <code>int32_t</code>.</td><td class='ln'>44</td></tr>
+<tr><td class='id'>LLR-MOTOR-MOTOR_TOTAL-002</td><td>Functional</td><td>The <code>motor_total</code> function shall set <code>sum</code> to <code>0</code>.</td><td class='ln'>46</td></tr>
+<tr><td class='id'>LLR-MOTOR-MOTOR_TOTAL-003</td><td>Functional</td><td>When <code>buf == NULL OR n == 0U</code>, the <code>motor_total</code> function shall return <code>0</code>.</td><td class='ln'>48</td></tr>
+<tr><td class='id'>LLR-MOTOR-MOTOR_TOTAL-004</td><td>Functional</td><td>When <code>buf != NULL</code> and <code>n != 0U</code>, for each value of <code>k</code> from <code>0U</code> to <code>n - 1</code>, when <code>buf[k] &lt; 0</code>, the <code>motor_total</code> function shall continue with the next iteration of the loop.</td><td class='ln'>51</td></tr>
+<tr><td class='id'>LLR-MOTOR-MOTOR_TOTAL-005</td><td>Functional</td><td>When <code>buf != NULL</code> and <code>n != 0U</code>, for each value of <code>k</code> from <code>0U</code> to <code>n - 1</code>, when <code>buf[k] &gt;= 0</code>, the <code>motor_total</code> function shall add <code>buf[k]</code> to <code>sum</code>.</td><td class='ln'>53</td></tr>
+<tr><td class='id'>LLR-MOTOR-MOTOR_TOTAL-006</td><td>Functional</td><td>When <code>buf != NULL</code> and <code>n != 0U</code>, for each value of <code>k</code> from <code>0U</code> to <code>n - 1</code>, when <code>buf[k] &gt;= 0</code> and <code>sum &gt; 100000</code>, the <code>motor_total</code> function shall exit the loop.</td><td class='ln'>55</td></tr>
+<tr><td class='id'>LLR-MOTOR-MOTOR_TOTAL-007</td><td>Functional</td><td>When <code>buf != NULL</code> and <code>n != 0U</code>, while <code>NOT hw_ready()</code> holds, the <code>motor_total</code> function shall call <code>wait_ms(1)</code>.</td><td class='ln'>59</td></tr>
+<tr><td class='id'>LLR-MOTOR-MOTOR_TOTAL-008</td><td>Functional</td><td>When <code>buf != NULL</code> and <code>n != 0U</code>, in each iteration of the loop that runs at least once and repeats while <code>i != 0</code> holds, the <code>motor_total</code> function shall set <code>i</code> to <code>poll()</code>.</td><td class='ln'>62</td></tr>
+<tr><td class='id'>LLR-MOTOR-MOTOR_TOTAL-009</td><td>Functional</td><td>When <code>buf != NULL</code> and <code>n != 0U</code>, the <code>motor_total</code> function shall return <code>sum</code>.</td><td class='ln'>64</td></tr>
+</table></article>
+</main></div><script>
+document.getElementById('q').addEventListener('input',function(){var q=this.value.toLowerCase();
+document.querySelectorAll('article').forEach(function(a){a.style.display=a.textContent.toLowerCase().indexOf(q)>=0?'':'none';});});
+</script></body></html>
