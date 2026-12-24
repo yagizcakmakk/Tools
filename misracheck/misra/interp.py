@@ -133,6 +133,7 @@ class Machine(object):
             for sym, o in self.statics.items():
                 if sym.linkage != "none":
                     self.restore(o, self.initial[sym])
+        self.ub_obj = None          # object whose limits were crossed last
         self.stubs = {}             # name -> Stub
         self.calls = {}             # name -> [argument list, ...]
         self.cov = set()
@@ -230,6 +231,7 @@ class Machine(object):
             self.ub("dangling", node, "ömrü bitmiş nesneye erişim ('%s')" % o.name,
                     "access to an object after its lifetime ('%s')" % o.name)
         if p.off < p.lo or p.off + n > p.hi:
+            self.ub_obj = o
             self.ub("bounds", node, "'%s' sınırlarının dışına erişim" % o.name,
                     "access outside the bounds of '%s'" % o.name)
         if write and o.const:
@@ -343,7 +345,7 @@ class Machine(object):
         n = self.size(t)
         if t.n == 1 and p.off + n < p.obj.size and p.obj.size - p.off - n < 8:
             return Ptr(p.obj, p.off, p.off, p.obj.size)
-        return Ptr(p.obj, p.off, p.off, min(p.off + n, p.hi) if p.hi >= p.off else p.off + n)
+        return Ptr(p.obj, p.off, p.off, min(p.off + n, p.hi))
 
     def step_ptr(self, p, n, t, node):
         """p + n elements of type t"""
@@ -355,6 +357,7 @@ class Machine(object):
             raise Unsupported("fonksiyon göstericisi aritmetiği", "arithmetic on a function pointer", node)
         off = p.off + n * self.size(t, node)
         if off < p.lo or off > p.hi:
+            self.ub_obj = p.obj
             self.ub("bounds", node, "gösterici '%s' sınırlarının dışına taşıyor" % p.obj.name,
                     "pointer leaves the bounds of '%s'" % p.obj.name)
         return Ptr(p.obj, off, p.lo, p.hi)
@@ -743,6 +746,8 @@ class Machine(object):
         if s is None:
             raise Unsupported("'%s' için vekil (stub) üretilemedi" % f.name,
                               "no stub available for '%s'" % f.name, node)
+        if f.noreturn:
+            raise Stop(f.name, node)
         self.calls.setdefault(f.name, []).append(args)
         for i, v in s.outs.items():
             if args[i] is not None:

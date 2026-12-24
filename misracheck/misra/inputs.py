@@ -28,10 +28,11 @@ class InObj(object):
 
 
 class Cand(object):
-    __slots__ = ("v", "bad", "text")
+    __slots__ = ("v", "bad", "text", "raw")
 
     def __init__(self, v, bad="", text=None):
         self.v, self.bad, self.text = v, bad, text      # bad: null, enum, nan
+        self.raw = None             # bytes of an array
 
 
 class Dim(object):
@@ -87,10 +88,10 @@ def first(it, n):
 class Harvest(object):
     """Everything interesting found in the code reachable from a function."""
 
-    def __init__(self, fn, externs):
+    def __init__(self, fn):
         self.funcs, self.globals, self.external = [], [], []
         self.named, self.pool, self.fpool, self.strings, self.members = {}, [], [], [], set()
-        self.casts = {}
+        self.casts, self.filled = {}, set()
         todo, seen = [fn.sym], {fn.sym}
         while todo:
             s = todo.pop(0)
@@ -108,6 +109,12 @@ class Harvest(object):
                     elif x.kind == "var" and x.linkage != "none" and x not in seen and not x.tok.file.system:
                         seen.add(x)
                         self.globals.append(x)
+                elif k == "Call" and n.fn.kind == "Id" and n.fn.sym is not None:
+                    # f(&local): the callee is expected to fill the structure
+                    for i, a in enumerate(n.args):
+                        if a.kind == "Unary" and a.op == "&" and a.e.kind == "Id" and a.e.sym is not None \
+                                and a.e.sym.kind == "var" and not a.e.sym.static_storage:
+                            self.filled.add((n.fn.sym, i))
                 elif k == "Member":
                     self.members.add(n.name)
                 elif k == "Binary" and n.op in CMP:
@@ -148,9 +155,9 @@ class Space(object):
 
     def __init__(self, fn, pf, cfg, counts):
         self.fn, self.pf, self.cfg, self.counts = fn, pf, cfg, counts
-        self.h = Harvest(fn, None)
+        self.h = Harvest(fn)
         self.dims, self.objs, self.callbacks = [], [], []
-        self.args = []
+        self.assumed = set()        # objects whose size is a guess
         for i, p in enumerate(fn.ftype.params):
             self.param(i, p)
         for s in self.h.globals:
@@ -222,15 +229,23 @@ class Space(object):
                     if len(s) < n and all(ord(c) < 128 for c in s)]
         if t.is_float:
             base = [[float(i + 1) for i in range(n)], [0.0] * n, [float(-i) for i in range(n)]]
-            return [Cand(x) for x in base]
+            return [Cand(x, text=c) for x, c in zip(base, ("(mct_i + 1)", "0", "-mct_i"))]
         if t.k == "enum" or self.is_bool(t):
-            return [Cand([0] * n), Cand([1] * n)]
+            return [Cand([0] * n, text="0"), Cand([1] * n, text="1")]
         lo, hi = self.pf.range(t.k)
-        base = [[(i + 1) % (hi + 1) for i in range(n)], [0] * n, [hi] * n, [(n - i) % (hi + 1) for i in range(n)]]
+        mod = " % " + str(hi + 1) if hi < n * 37 + 11 else ""
+        base = [((lambda i: i + 1), "(mct_i + 1)"), ((lambda i: 0), "0"), ((lambda i: hi), None),
+                ((lambda i: n - i), "(%d - mct_i)" % n)]
         if lo < 0:
-            base += [[lo] * n, [-(i % 100) if i % 2 else i % 100 for i in range(n)]]
-        base += [[(i * 37 + 11) % (hi + 1) for i in range(n)]]
-        return [Cand(x) for x in {tuple(b): b for b in base}.values()]
+            base += [((lambda i: lo), None), ((lambda i: -(i % 100) if i % 2 else i % 100),
+                                              "((mct_i % 2) ? -(mct_i % 100) : (mct_i % 100))")]
+        base.append(((lambda i: i * 37 + 11), "(mct_i * 37 + 11)"))
+        out = []
+        for f, text in base:
+            vals = [f(i) if text is None or "?" in text else f(i) % (hi + 1) for i in range(n)]
+            if vals not in [c.v for c in out]:
+                out.append(Cand(vals, text=text and text + ("" if "?" in text else mod)))
+        return out
 
     # -- objects behind pointers ---------------------------------------------------------------
     def behind(self, name, t, label, needs, depth=0, count=None, names=()):
@@ -245,21 +260,24 @@ class Space(object):
         if opaque:
             t = T.Type("uchar")
         t = strip_const(t)
-        while t.k == "array":
+        flat = 1
+        el = t
+        while el.k == "array" and isinstance(el.n, int):
+            flat, el = flat * el.n, strip_const(el.to)
+        if el.k == "array" or (el is not t and not el.is_arith):
             return None
         if count is None:
             sizes = SIZES_REC if t.is_record or t.is_ptr else SIZES
+            self.assumed.add("mct_" + name)
             count = sizes[min(self.counts.get(name, 0), len(sizes) - 1)]
         o = InObj("mct_" + name, t, None if t.is_record and count == 1 else count, label)
         o.const = const
         self.objs.append(o)
         if t.is_record:
             self.record(o, t, label, needs, depth, count)
-        elif t.is_ptr:
-            pass
-        else:
-            self.dims.append(Dim("fill", o, t, self.fills(t, count, names), label + "[]", needs))
-            if t.k != "char" and not opaque:
+        elif not t.is_ptr:
+            self.dims.append(Dim("fill", o, el, self.fills(el, count * flat, names), label + "[]", needs))
+            if t.k != "char" and not opaque and el is t:
                 self.dims.append(Dim("leaf", (o, 0, None, "[0]"), t, [Cand(KEEP)] + self.scalar(t, names, 14),
                                      label + "[0]", needs))
         return Cand(Ptr, text=o.name)
@@ -274,7 +292,7 @@ class Space(object):
                 target = (o, i * size + off, bits, pre + suf)
                 lab = label + (pre + suf if o.array else suf.replace(".", "->", 1))
                 if lt.is_ptr:
-                    c = [Cand(None, "" if depth else "null")]
+                    c = [Cand(None)]              # often legitimate, e.g. the end of a list
                     if depth < 1 and i == 0:
                         inner = re.sub(r"\W+", "_", o.name[4:] + suf)
                         d = len(self.dims)
@@ -332,11 +350,12 @@ class Space(object):
     def stub(self, s, needs=None):
         t = s.type.to
         if t.k != "void":
-            self.returns(s, "ret", None, t, "ret_" + s.name, s.name + "()", needs)
+            self.returns(s, "ret", None, t, "from_" + s.name, s.name + "()", needs)
         for i, p in enumerate(s.type.params or []):
             pt = p.type
-            if pt.is_objp and "const" not in pt.to.q and pt.to.complete and pt.to.k != "array":
-                self.returns(s, "out", i, pt.to, "out_%s_%d" % (s.name, i),
+            if pt.is_objp and "const" not in pt.to.q and pt.to.complete and pt.to.k != "array" and (
+                    not pt.to.is_record or (s, i) in self.h.filled):
+                self.returns(s, "out", i, pt.to, "via_%s_%d" % (s.name, i),
                              "%s():*%s" % (s.name, p.name or "arg%d" % i), needs)
 
     def returns(self, s, where, i, t, name, label, needs):
@@ -349,7 +368,7 @@ class Space(object):
             self.record(o, o.type, label, needs, 1, 1)
         elif t.is_ptr:
             d = len(self.dims)
-            c = [Cand(None, "null")]
+            c = [Cand(None)]
             self.dims.append(Dim(where, target, t, c, label, needs))
             if t.to.k != "func" and where == "ret":
                 x = self.behind(name, t.to, label, (d, 0), 1)
@@ -394,9 +413,14 @@ class Space(object):
                 o, off, bits, _ = d.target
                 m.store(Ptr(o.obj, off), d.type, self.conv(m, value(v), d.type), None, bits, True)
             elif d.where == "fill":
-                w = self.pf.size[d.type.k]
-                for j, x in enumerate(v):
-                    m.store(Ptr(d.target.obj, j * w), d.type, self.conv(m, x, d.type), None, None, True)
+                c = d.cands[vec[i]]
+                if c.raw is None:
+                    w = self.pf.size[d.type.k]
+                    o = Obj("", w * len(v))
+                    for j, x in enumerate(v):
+                        m.store(Ptr(o, j * w), d.type, self.conv(m, x, d.type), None, None, True)
+                    c.raw = bytes(o.data)
+                d.target.obj.data[:len(c.raw)] = c.raw
             elif d.where == "glob":
                 s, off, bits, _ = d.target
                 m.store(Ptr(m.static(s), off), d.type, self.conv(m, v, d.type), None, bits, True)
