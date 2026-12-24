@@ -237,7 +237,9 @@ class Writer(object):
                  ).split("\n")], " */", "",
                  "#define main mct_application_main    /* " + tr("programın kendi main'i", "main of the program") + " */",
                  '#include "%s"' % self.include, "#undef main", '#include "mct.h"', "")
-        self.add("MCT_SIZE(long, long, %dU);" % self.pf.size["long"], "MCT_SIZE(ptr, void *, %dU);" % self.pf.size["ptr"])
+        if any(b[1] in ("long", "ulong") and not b[0].file.system for b in self.ctx.ps.basics):
+            self.add("MCT_SIZE(long, long, %dU);" % self.pf.size["long"])
+        self.add("MCT_SIZE(ptr, void *, %dU);" % self.pf.size["ptr"])
         for i, (t, n) in enumerate(self.sized_types()):
             self.add("MCT_SIZE(%d, %s, %dU);" % (i, t, n))
         self.add("")
@@ -556,7 +558,8 @@ class TestSuite(object):
             files.append(d)
         fs = [x for f in files for x in f["functions"]]
         cases = [c for x in fs for c in x["tests"]]
-        return {"platform": self.cfg.platform, "compiler": os.path.basename(self.compiler) if self.compiler else None,
+        root = self.project.root.rstrip("/\\")
+        return {"project": os.path.basename(root) or root, "platform": self.cfg.platform, "compiler": os.path.basename(self.compiler) if self.compiler else None,
                 "summary": {
                     "functions": len(fs), "tested": sum(bool(x["tests"]) for x in fs),
                     "skipped": sum(bool(x["skipped"]) for x in fs),
@@ -565,7 +568,7 @@ class TestSuite(object):
                     "silent": sum(c["group"] == "silent" for c in cases),
                     "undefined": sum(len(x["undefined"]) for x in fs),
                     "branches_covered": sum(x["branches"]["covered"] for x in fs if x["tests"]),
-                    "branches_total": sum(x["branches"]["total"] for x in fs),
+                    "branches_total": sum(x["branches"]["total"] for x in fs if x["tests"]),
                     "passed": sum(c.get("result") == "pass" for c in cases),
                     "failed": sum(c.get("result") in ("fail", "crash") for c in cases)},
                 "files": files}

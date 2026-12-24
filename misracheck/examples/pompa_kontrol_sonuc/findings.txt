@@ -1,0 +1,28 @@
+src/command.c:7:9: Dir 4.9 [tavsiye] 'DIGIT' makrosu yerine fonksiyon kullanılabilir
+src/command.c:12:5: Dir 4.6 [tavsiye] temel tip 'int' yerine boyutu belirten typedef kullanın (ör. int32_t)
+src/command.c:15:9: Rule 15.5 [tavsiye] 'command_value' fonksiyonunun sonunda olmayan return
+src/command.c:15:9: Rule 15.6 [gerekli] if gövdesi süslü parantez içinde değil
+src/command.c:18:9: Rule 15.5 [tavsiye] 'command_value' fonksiyonunun sonunda olmayan return
+src/command.c:22:27: Rule 12.1 [tavsiye] '||' ve '<' önceliği parantezle belirtilmemiş
+src/command.c:24:13: Rule 15.5 [tavsiye] 'command_value' fonksiyonunun sonunda olmayan return
+src/command.c:26:28: Rule 12.1 [tavsiye] '+' ve '*' önceliği parantezle belirtilmemiş
+src/command.c:37:9: Rule 16.4 [gerekli] switch içinde default etiketi yok
+src/command.c:42:13: Rule 16.3 [gerekli] switch dalı koşulsuz break ile bitmiyor
+src/command.c:43:22: Rule 2.2 [gerekli] 'kind' değişkenine atanan değer hiç okunmuyor
+src/command.c:55:5: Rule 17.7 [gerekli] 'strcpy' dönüş değeri kullanılmıyor; bilinçliyse (void) yazın
+src/command.c:61:25: Dir 4.1 [gerekli, olası] bölen sıfır olabilir ve önceden denetlenmiyor
+src/legacy.c:5:9: Rule 2.5 [tavsiye] 'UNUSED_LIMIT' makrosu kullanılmıyor
+src/legacy.c:19:13: Rule 13.4 [tavsiye] atamanın sonucu kullanılıyor
+src/legacy.c:19:13: Rule 14.3 [gerekli] denetim ifadesi her zaman yanlış
+src/legacy.c:19:13: Rule 14.4 [gerekli] if koşulu mantıksal değil: unsigned<16>
+src/legacy.c:21:9: Rule 2.1 [gerekli] erişilemeyen kod
+src/legacy.c:28:11: Rule 2.2 [gerekli] ifadenin sonucu kullanılmıyor (etkisiz deyim)
+src/legacy.c:29:18: Rule 10.1 [gerekli] '<<': işaretli işlenen bit/kaydırma işleminde kullanılmış
+src/legacy.c:34:20: Rule 7.1 [gerekli] sekizlik sabit: 010U (= 8)
+src/legacy.c:38:9: Rule 15.1 [tavsiye] goto kullanılmış (done)
+src/legacy.c:53:10: Rule 15.7 [gerekli] if ... else if zinciri else ile bitmiyor
+src/legacy.c:55:9: Rule 17.7 [gerekli] 'printf' dönüş değeri kullanılmıyor; bilinçliyse (void) yazın
+src/legacy.c:55:9: Rule 21.6 [gerekli] yasak kütüphane öğesi (standart giriş/çıkış): printf
+src/legacy.c:57:12: Rule 9.1 [zorunlu, olası] 'result' bazı yollarda değer almadan okunuyor
+src/pump.c:15:9: Rule 15.5 [tavsiye] 'pump_step' fonksiyonunun sonunda olmayan return (sapma: geçersiz girdide erken dönüş)
+14 dosya, 26 bulgu (1 zorunlu, 15 gerekli, 10 tavsiye), 1 sapma

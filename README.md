@@ -1,5 +1,7 @@
 # llrgen: Pseudocode and LLR generator for C/C++
 
+> This repository also contains [`misracheck`](misracheck/README.md): MISRA C:2012 checks and unit test generation for C99 projects, with a GUI (documentation in Turkish).
+
 `llrgen` scans a C/C++ project and produces the following for **every function**:
 
 - **pseudocode**,

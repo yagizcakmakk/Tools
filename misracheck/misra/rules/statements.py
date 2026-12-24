@@ -174,6 +174,8 @@ def loop_exits(ctx):
 def single_exit(ctx):
     for fn in ctx.funcs:
         last = fn.body.items[-1] if fn.body.items else None
+        while last is not None and last.kind == "Label":
+            last = last.body
         for r in fn.returns:
             if r is not last:
                 ctx.report("15.5", r, "'%s' fonksiyonunun sonunda olmayan return" % fn.sym.name,

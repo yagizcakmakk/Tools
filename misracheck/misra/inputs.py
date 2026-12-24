@@ -14,6 +14,16 @@ CHARS = ("char", "schar", "uchar")
 CMP = frozenset("== != < > <= >=".split())
 
 
+OK_RE = re.compile(r"(?i)(^|_)(ok|okay|success|succeeded|none|no_?err(or)?)($|_)")
+NOK_RE = re.compile(r"(?i)(^|_)(not_?ok|nok|no_success)($|_)")
+ERR_RE = re.compile(r"(?i)(err|fail|inval|null|bad|range|timeout|time_out|fault|busy|full|empty|overflow|"
+                    r"denied|illegal|unknown|not_?found|corrupt|mismatch|abort|reject|hata|gecersiz)")
+
+
+def is_error_name(s):
+    return bool(NOK_RE.search(s) or (ERR_RE.search(s) and not OK_RE.search(s)))
+
+
 class InObj(object):
     """An object the generated test creates."""
 
@@ -31,7 +41,7 @@ class Cand(object):
     __slots__ = ("v", "bad", "text", "raw")
 
     def __init__(self, v, bad="", text=None):
-        self.v, self.bad, self.text = v, bad, text      # bad: null, enum, nan
+        self.v, self.bad, self.text = v, bad, text      # bad: null, enum, nan, callee
         self.raw = None             # bytes of an array
 
 
@@ -375,7 +385,12 @@ class Space(object):
                 if x is not None:
                     c.insert(0, self.link(x))
         else:
-            self.dims.append(Dim(where, target, t, self.scalar(t, (s.name,), 14), label, needs))
+            cands = [c for c in self.scalar(t, (s.name,), 14) if c.bad != "enum"]   # callees keep their contract
+            if where == "ret" and t.k == "enum":
+                for c in cands:
+                    if any(e.value == c.v and is_error_name(e.name) for e in t.tag.enumerators):
+                        c.bad = "callee"
+            self.dims.append(Dim(where, target, t, cands, label, needs))
 
     # -- one input vector --------------------------------------------------------------------------
     def active(self, vec, i):

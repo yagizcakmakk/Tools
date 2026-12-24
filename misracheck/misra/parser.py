@@ -468,7 +468,6 @@ class Parser(object):
             elif base is None and not words and s not in KEYWORDS:
                 sym = self.scope.find(s)
                 if sym is not None and sym.kind == "typedef":
-                    n = self.peek()
                     sp.setdefault("type_tok", t)
                     self.next()
                     base = sym.type.copy(alias=sym)
@@ -856,7 +855,6 @@ class Parser(object):
                 self.diag("8.1", self.cur, "parametre tipi açıkça belirtilmemiş",
                           "the type of the parameter is not explicit")
             self.last_dim = (None, frozenset(), None)
-            tok = self.cur
             ty, nm, _ = self.declarator(sp["type"], True)
             while self.cur.s in ATTR:
                 self.attribute()
@@ -923,7 +921,6 @@ class Parser(object):
         first = True
         while True:
             nv = len(self.vlas)
-            tok0 = self.cur
             ty, nm, psc = self.declarator(base)
             dims = [v[2] for v in self.vlas[nv:] if v[2] is not None and v[1] != "proto"]
             if sp["implicit"]:
@@ -1987,7 +1984,7 @@ class Parser(object):
         if fn.kind == "Id" and fn.sym is None:
             if fn.name.startswith("__builtin_"):
                 self.ext(fn.tok, fn.name)
-            else:
+            elif not self.missing_headers:          # else the missing header is noted
                 self.diag("17.3", fn.tok, "'%s' fonksiyonu bildirilmeden çağrılmış" % fn.name,
                           "function '%s' is called without a declaration" % fn.name)
             n.type = T.INT if not self.missing_headers else T.UNKNOWN

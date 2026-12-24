@@ -16,25 +16,16 @@ undefined  the function has undefined behaviour for this input. The C standard
 """
 
 import math
-import os
 import random
 import re
 
 from . import typesys as T
 from .cstdlib import Sign, Truth
-from .inputs import KEEP, InObj, Obj_quals, Space, first, leaves, strip_const
+from .inputs import KEEP, NOK_RE, OK_RE, InObj, Obj_quals, Space, first, is_error_name, leaves, strip_const
 from .interp import FPtr, Limit, Machine, Ptr, Stop, UB, Unsupported
 
 MAX_RUNS, MAX_STEPS = 2000, 1000000
 MAX_TESTS = 40
-OK_RE = re.compile(r"(?i)(^|_)(ok|okay|success|succeeded|none|no_?err(or)?)($|_)")
-NOK_RE = re.compile(r"(?i)(^|_)(not_?ok|nok|no_success)($|_)")
-ERR_RE = re.compile(r"(?i)(err|fail|inval|null|bad|range|timeout|time_out|fault|busy|full|empty|overflow|"
-                    r"denied|illegal|unknown|not_?found|corrupt|mismatch|abort|reject|hata|gecersiz)")
-
-
-def is_error_name(s):
-    return bool(NOK_RE.search(s) or (ERR_RE.search(s) and not OK_RE.search(s)))
 
 
 # -- C text -------------------------------------------------------------------------------
@@ -83,6 +74,14 @@ def ascii_text(s):
     return s.translate(ASCII).encode("ascii", "replace").decode("ascii")
 
 
+def readable(check, lang):
+    """The check without the prefixes of the generated names."""
+    s = re.sub(r"\bmct_ret\b", "dönüş" if lang == "tr" else "return", check)
+    s = re.sub(r"\bmct_arg_(\w+)_(\d+)\b", lambda m: "%s(): %s %d" % (
+        m.group(1), "argüman" if lang == "tr" else "argument", int(m.group(2)) + 1), s)
+    return re.sub(r"\bmct_(?!nan|inf)", "", s)
+
+
 class Case(object):
     """One generated test."""
 
@@ -96,7 +95,7 @@ class Case(object):
 
     def data(self, lang):
         d = {"id": self.id, "function": self.fn.sym.name, "group": self.group, "inputs": self.title,
-             "checks": [c[1] for c in self.checks]}
+             "checks": [readable(c[1], lang) for c in self.checks]}
         if self.why is not None:
             d["reason"] = self.why.tr if lang == "tr" else self.why.en
             if self.why.node is not None and self.why.node.tok is not None:
@@ -533,7 +532,9 @@ class FileTests(object):
             return False
         bad = [d.cands[i].bad for k, (d, i) in enumerate(zip(sp.dims, c.vec)) if sp.active(c.vec, k)]
         rt = c.fn.ftype.to
-        if is_error_return(m, value, rt):
+        # bool f(..., T *out): false tells that nothing was delivered
+        status = sp.is_bool(rt) and any(p.type.is_objp and "const" not in p.type.to.q for p in c.fn.ftype.params)
+        if is_error_return(m, value, rt) or (status and value == 0):
             c.group = "error"
         elif any(bad):
             refused = (rt.is_ptr and value is None) or (sp.is_bool(rt) and value == 0)
@@ -663,7 +664,7 @@ class FileTests(object):
         for o in sp.objs:
             if o not in c.used or o.const:
                 continue
-            self.memory(checks, o.obj, o.before, o.ctype, o.name, sp, 10)
+            self.memory(checks, o.obj, o.before, o.ctype, o.name, sp, 2 if o.array else 10)
         for s, b in before.items():
             self.memory(checks, m.static(s), b, s.type, s.name, sp, 4)
         for s in sp.h.external + [x for x in sp.callbacks if any(

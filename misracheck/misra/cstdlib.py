@@ -524,6 +524,9 @@ def sprintf(m, a, node):
 
 @lib("snprintf")
 def snprintf(m, a, node):
+    if a[1] > 0x7FFFFFFF:
+        from .interp import Unsupported         # POSIX libraries refuse such sizes, ISO C does not
+        raise Unsupported("INT_MAX'tan büyük snprintf boyutu", "snprintf size above INT_MAX", node)
     s = formatted(m, cstr(m, a[2], node), a[3:], node)
     if a[1]:
         write(m, a[0], 0, s[:a[1] - 1] + b"\0", node)

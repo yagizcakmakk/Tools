@@ -1,0 +1,4225 @@
+{
+ "tool": "misracheck",
+ "version": "1.0.0",
+ "lang": "tr",
+ "check": {
+  "project": "pompa_kontrol",
+  "platform": "ilp32",
+  "summary": {
+   "files": 14,
+   "units": 7,
+   "selected": 175,
+   "findings": 26,
+   "deviations": 1,
+   "possible": 2,
+   "mandatory": 1,
+   "required": 15,
+   "advisory": 10
+  },
+  "files": [
+   {
+    "file": "include/adc.h",
+    "lines": 12,
+    "findings": 0
+   },
+   {
+    "file": "include/command.h",
+    "lines": 20,
+    "findings": 0
+   },
+   {
+    "file": "include/legacy.h",
+    "lines": 15,
+    "findings": 0
+   },
+   {
+    "file": "include/pk_types.h",
+    "lines": 19,
+    "findings": 0
+   },
+   {
+    "file": "include/pump.h",
+    "lines": 23,
+    "findings": 0
+   },
+   {
+    "file": "include/ring_buffer.h",
+    "lines": 22,
+    "findings": 0
+   },
+   {
+    "file": "include/sensor.h",
+    "lines": 12,
+    "findings": 0
+   },
+   {
+    "file": "src/adc.c",
+    "lines": 22,
+    "findings": 0
+   },
+   {
+    "file": "src/command.c",
+    "lines": 63,
+    "findings": 13
+   },
+   {
+    "file": "src/legacy.c",
+    "lines": 59,
+    "findings": 13
+   },
+   {
+    "file": "src/main.c",
+    "lines": 71,
+    "findings": 0
+   },
+   {
+    "file": "src/pump.c",
+    "lines": 70,
+    "findings": 0
+   },
+   {
+    "file": "src/ring_buffer.c",
+    "lines": 80,
+    "findings": 0
+   },
+   {
+    "file": "src/sensor.c",
+    "lines": 38,
+    "findings": 0
+   }
+  ],
+  "findings": [
+   {
+    "rule": "D4.9",
+    "label": "Dir 4.9",
+    "category": "advisory",
+    "file": "src/command.c",
+    "line": 7,
+    "col": 9,
+    "message": "'DIGIT' makrosu yerine fonksiyon kullanılabilir",
+    "possible": false,
+    "macro": "",
+    "deviation": null
+   },
+   {
+    "rule": "D4.6",
+    "label": "Dir 4.6",
+    "category": "advisory",
+    "file": "src/command.c",
+    "line": 12,
+    "col": 5,
+    "message": "temel tip 'int' yerine boyutu belirten typedef kullanın (ör. int32_t)",
+    "possible": false,
+    "macro": "",
+    "deviation": null
+   },
+   {
+    "rule": "15.5",
+    "label": "Rule 15.5",
+    "category": "advisory",
+    "file": "src/command.c",
+    "line": 15,
+    "col": 9,
+    "message": "'command_value' fonksiyonunun sonunda olmayan return",
+    "possible": false,
+    "macro": "",
+    "deviation": null
+   },
+   {
+    "rule": "15.6",
+    "label": "Rule 15.6",
+    "category": "required",
+    "file": "src/command.c",
+    "line": 15,
+    "col": 9,
+    "message": "if gövdesi süslü parantez içinde değil",
+    "possible": false,
+    "macro": "",
+    "deviation": null
+   },
+   {
+    "rule": "15.5",
+    "label": "Rule 15.5",
+    "category": "advisory",
+    "file": "src/command.c",
+    "line": 18,
+    "col": 9,
+    "message": "'command_value' fonksiyonunun sonunda olmayan return",
+    "possible": false,
+    "macro": "",
+    "deviation": null
+   },
+   {
+    "rule": "12.1",
+    "label": "Rule 12.1",
+    "category": "advisory",
+    "file": "src/command.c",
+    "line": 22,
+    "col": 27,
+    "message": "'||' ve '<' önceliği parantezle belirtilmemiş",
+    "possible": false,
+    "macro": "",
+    "deviation": null
+   },
+   {
+    "rule": "15.5",
+    "label": "Rule 15.5",
+    "category": "advisory",
+    "file": "src/command.c",
+    "line": 24,
+    "col": 13,
+    "message": "'command_value' fonksiyonunun sonunda olmayan return",
+    "possible": false,
+    "macro": "",
+    "deviation": null
+   },
+   {
+    "rule": "12.1",
+    "label": "Rule 12.1",
+    "category": "advisory",
+    "file": "src/command.c",
+    "line": 26,
+    "col": 28,
+    "message": "'+' ve '*' önceliği parantezle belirtilmemiş",
+    "possible": false,
+    "macro": "",
+    "deviation": null
+   },
+   {
+    "rule": "16.4",
+    "label": "Rule 16.4",
+    "category": "required",
+    "file": "src/command.c",
+    "line": 37,
+    "col": 9,
+    "message": "switch içinde default etiketi yok",
+    "possible": false,
+    "macro": "",
+    "deviation": null
+   },
+   {
+    "rule": "16.3",
+    "label": "Rule 16.3",
+    "category": "required",
+    "file": "src/command.c",
+    "line": 42,
+    "col": 13,
+    "message": "switch dalı koşulsuz break ile bitmiyor",
+    "possible": false,
+    "macro": "",
+    "deviation": null
+   },
+   {
+    "rule": "2.2",
+    "label": "Rule 2.2",
+    "category": "required",
+    "file": "src/command.c",
+    "line": 43,
+    "col": 22,
+    "message": "'kind' değişkenine atanan değer hiç okunmuyor",
+    "possible": false,
+    "macro": "",
+    "deviation": null
+   },
+   {
+    "rule": "17.7",
+    "label": "Rule 17.7",
+    "category": "required",
+    "file": "src/command.c",
+    "line": 55,
+    "col": 5,
+    "message": "'strcpy' dönüş değeri kullanılmıyor; bilinçliyse (void) yazın",
+    "possible": false,
+    "macro": "",
+    "deviation": null
+   },
+   {
+    "rule": "D4.1",
+    "label": "Dir 4.1",
+    "category": "required",
+    "file": "src/command.c",
+    "line": 61,
+    "col": 25,
+    "message": "bölen sıfır olabilir ve önceden denetlenmiyor",
+    "possible": true,
+    "macro": "",
+    "deviation": null
+   },
+   {
+    "rule": "2.5",
+    "label": "Rule 2.5",
+    "category": "advisory",
+    "file": "src/legacy.c",
+    "line": 5,
+    "col": 9,
+    "message": "'UNUSED_LIMIT' makrosu kullanılmıyor",
+    "possible": false,
+    "macro": "",
+    "deviation": null
+   },
+   {
+    "rule": "13.4",
+    "label": "Rule 13.4",
+    "category": "advisory",
+    "file": "src/legacy.c",
+    "line": 19,
+    "col": 13,
+    "message": "atamanın sonucu kullanılıyor",
+    "possible": false,
+    "macro": "",
+    "deviation": null
+   },
+   {
+    "rule": "14.3",
+    "label": "Rule 14.3",
+    "category": "required",
+    "file": "src/legacy.c",
+    "line": 19,
+    "col": 13,
+    "message": "denetim ifadesi her zaman yanlış",
+    "possible": false,
+    "macro": "",
+    "deviation": null
+   },
+   {
+    "rule": "14.4",
+    "label": "Rule 14.4",
+    "category": "required",
+    "file": "src/legacy.c",
+    "line": 19,
+    "col": 13,
+    "message": "if koşulu mantıksal değil: unsigned<16>",
+    "possible": false,
+    "macro": "",
+    "deviation": null
+   },
+   {
+    "rule": "2.1",
+    "label": "Rule 2.1",
+    "category": "required",
+    "file": "src/legacy.c",
+    "line": 21,
+    "col": 9,
+    "message": "erişilemeyen kod",
+    "possible": false,
+    "macro": "",
+    "deviation": null
+   },
+   {
+    "rule": "2.2",
+    "label": "Rule 2.2",
+    "category": "required",
+    "file": "src/legacy.c",
+    "line": 28,
+    "col": 11,
+    "message": "ifadenin sonucu kullanılmıyor (etkisiz deyim)",
+    "possible": false,
+    "macro": "",
+    "deviation": null
+   },
+   {
+    "rule": "10.1",
+    "label": "Rule 10.1",
+    "category": "required",
+    "file": "src/legacy.c",
+    "line": 29,
+    "col": 18,
+    "message": "'<<': işaretli işlenen bit/kaydırma işleminde kullanılmış",
+    "possible": false,
+    "macro": "",
+    "deviation": null
+   },
+   {
+    "rule": "7.1",
+    "label": "Rule 7.1",
+    "category": "required",
+    "file": "src/legacy.c",
+    "line": 34,
+    "col": 20,
+    "message": "sekizlik sabit: 010U (= 8)",
+    "possible": false,
+    "macro": "",
+    "deviation": null
+   },
+   {
+    "rule": "15.1",
+    "label": "Rule 15.1",
+    "category": "advisory",
+    "file": "src/legacy.c",
+    "line": 38,
+    "col": 9,
+    "message": "goto kullanılmış (done)",
+    "possible": false,
+    "macro": "",
+    "deviation": null
+   },
+   {
+    "rule": "15.7",
+    "label": "Rule 15.7",
+    "category": "required",
+    "file": "src/legacy.c",
+    "line": 53,
+    "col": 10,
+    "message": "if ... else if zinciri else ile bitmiyor",
+    "possible": false,
+    "macro": "",
+    "deviation": null
+   },
+   {
+    "rule": "17.7",
+    "label": "Rule 17.7",
+    "category": "required",
+    "file": "src/legacy.c",
+    "line": 55,
+    "col": 9,
+    "message": "'printf' dönüş değeri kullanılmıyor; bilinçliyse (void) yazın",
+    "possible": false,
+    "macro": "",
+    "deviation": null
+   },
+   {
+    "rule": "21.6",
+    "label": "Rule 21.6",
+    "category": "required",
+    "file": "src/legacy.c",
+    "line": 55,
+    "col": 9,
+    "message": "yasak kütüphane öğesi (standart giriş/çıkış): printf",
+    "possible": false,
+    "macro": "",
+    "deviation": null
+   },
+   {
+    "rule": "9.1",
+    "label": "Rule 9.1",
+    "category": "mandatory",
+    "file": "src/legacy.c",
+    "line": 57,
+    "col": 12,
+    "message": "'result' bazı yollarda değer almadan okunuyor",
+    "possible": true,
+    "macro": "",
+    "deviation": null
+   },
+   {
+    "rule": "15.5",
+    "label": "Rule 15.5",
+    "category": "advisory",
+    "file": "src/pump.c",
+    "line": 15,
+    "col": 9,
+    "message": "'pump_step' fonksiyonunun sonunda olmayan return",
+    "possible": false,
+    "macro": "",
+    "deviation": "geçersiz girdide erken dönüş"
+   }
+  ],
+  "notes": [],
+  "failed": [],
+  "rules": [
+   {
+    "id": "D1.1",
+    "label": "Dir 1.1",
+    "category": "required",
+    "text": "Gerçeklemeye bağlı davranışlar belgelenmeli",
+    "coverage": "partial",
+    "note": "#pragma ve _Pragma satırlarında açıklama aranır; diğer davranışlar elle incelenmeli",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "D2.1",
+    "label": "Dir 2.1",
+    "category": "required",
+    "text": "Tüm kaynak dosyalar hatasız derlenmeli",
+    "coverage": "partial",
+    "note": "sözdizimi ve kısıt hataları aranır; asıl derleyicinin yerini tutmaz",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "D3.1",
+    "label": "Dir 3.1",
+    "category": "required",
+    "text": "Kod, belgelenmiş gereksinimlere izlenebilir olmalı",
+    "coverage": "config",
+    "note": "yalnızca ayarlardaki 'trace_pattern' tanımlıysa fonksiyon açıklamaları denetlenir",
+    "open": 0,
+    "deviated": 0,
+    "status": "not configured"
+   },
+   {
+    "id": "D4.1",
+    "label": "Dir 4.1",
+    "category": "required",
+    "text": "Çalışma zamanı hataları en aza indirilmeli",
+    "coverage": "partial",
+    "note": "denetlenmemiş bölen ve denetlenmemiş ayırma/fopen sonucu aranır",
+    "open": 1,
+    "deviated": 0,
+    "status": "violated"
+   },
+   {
+    "id": "D4.2",
+    "label": "Dir 4.2",
+    "category": "advisory",
+    "text": "Assembly kullanımı belgelenmeli",
+    "coverage": "partial",
+    "note": "assembly satırının yanında yorum aranır",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "D4.3",
+    "label": "Dir 4.3",
+    "category": "required",
+    "text": "Assembly kodu ayrı fonksiyonlarda yalıtılmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "D4.4",
+    "label": "Dir 4.4",
+    "category": "advisory",
+    "text": "Kod parçaları yorum haline getirilmemeli",
+    "coverage": "partial",
+    "note": "yorumun C koduna benzeyip benzemediği sezgisel olarak belirlenir",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "D4.5",
+    "label": "Dir 4.5",
+    "category": "advisory",
+    "text": "Aynı isim alanındaki isimler görsel olarak karışmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "D4.6",
+    "label": "Dir 4.6",
+    "category": "advisory",
+    "text": "Temel tipler yerine boyut ve işaret belirten typedef kullanılmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 1,
+    "deviated": 0,
+    "status": "violated"
+   },
+   {
+    "id": "D4.7",
+    "label": "Dir 4.7",
+    "category": "required",
+    "text": "Fonksiyonların döndürdüğü hata bilgisi sınanmalı",
+    "coverage": "partial",
+    "note": "hata döndüren standart kütüphane fonksiyonları denetlenir",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "D4.8",
+    "label": "Dir 4.8",
+    "category": "advisory",
+    "text": "İçeriği kullanılmayan struct/union tanımı gizlenmeli",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "D4.9",
+    "label": "Dir 4.9",
+    "category": "advisory",
+    "text": "Fonksiyon benzeri makro yerine fonksiyon tercih edilmeli",
+    "coverage": "full",
+    "note": "",
+    "open": 1,
+    "deviated": 0,
+    "status": "violated"
+   },
+   {
+    "id": "D4.10",
+    "label": "Dir 4.10",
+    "category": "required",
+    "text": "Başlık dosyaları tekrar içerilmeye karşı korunmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "D4.11",
+    "label": "Dir 4.11",
+    "category": "required",
+    "text": "Kütüphane fonksiyonlarına verilen değerlerin geçerliliği denetlenmeli",
+    "coverage": "partial",
+    "note": "NULL ve değer aralığı bilinen argümanlar denetlenir",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "D4.12",
+    "label": "Dir 4.12",
+    "category": "required",
+    "text": "Dinamik bellek kullanılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "D4.13",
+    "label": "Dir 4.13",
+    "category": "advisory",
+    "text": "Kaynak fonksiyonları doğru sırada çağrılmalı",
+    "coverage": "partial",
+    "note": "aynı fonksiyon içindeki lock/unlock, open/close gibi isim çiftleri izlenir",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "D4.14",
+    "label": "Dir 4.14",
+    "category": "required",
+    "text": "Dış kaynaklı değerler doğrulanmalı",
+    "coverage": "partial",
+    "note": "fonksiyon içi veri akışı izlenir (scanf, getenv, fgets, argv ...)",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "1.1",
+    "label": "Rule 1.1",
+    "category": "required",
+    "text": "Standart C sözdizimi ve kısıtlarına uyulmalı, çeviri sınırları aşılmamalı",
+    "coverage": "partial",
+    "note": "sözdizimi, tip ve bildirim kısıtları ile başlıca çeviri sınırları denetlenir",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "1.2",
+    "label": "Rule 1.2",
+    "category": "advisory",
+    "text": "Dil uzantıları kullanılmamalı",
+    "coverage": "partial",
+    "note": "yaygın GNU/ARM/C11 uzantıları tanınır",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "1.3",
+    "label": "Rule 1.3",
+    "category": "required",
+    "text": "Tanımsız ya da kritik belirsiz davranış olmamalı",
+    "coverage": "partial",
+    "note": "sabit ifadelerde ve değer aralığı bilinen işlemlerde aranır",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "1.4",
+    "label": "Rule 1.4",
+    "category": "required",
+    "text": "Yeni (C11) dil özellikleri kullanılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "2.1",
+    "label": "Rule 2.1",
+    "category": "required",
+    "text": "Erişilemeyen kod olmamalı",
+    "coverage": "partial",
+    "note": "fonksiyon içi akış analizi; çağrılmayan fonksiyonlar bildirilmez",
+    "open": 1,
+    "deviated": 0,
+    "status": "violated"
+   },
+   {
+    "id": "2.2",
+    "label": "Rule 2.2",
+    "category": "required",
+    "text": "Etkisiz (ölü) kod olmamalı",
+    "coverage": "partial",
+    "note": "sonucu kullanılmayan işlemler ve okunmayan yerel atamalar",
+    "open": 2,
+    "deviated": 0,
+    "status": "violated"
+   },
+   {
+    "id": "2.3",
+    "label": "Rule 2.3",
+    "category": "advisory",
+    "text": "Kullanılmayan tip bildirimi olmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "2.4",
+    "label": "Rule 2.4",
+    "category": "advisory",
+    "text": "Kullanılmayan etiket (tag) bildirimi olmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "2.5",
+    "label": "Rule 2.5",
+    "category": "advisory",
+    "text": "Kullanılmayan makro olmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 1,
+    "deviated": 0,
+    "status": "violated"
+   },
+   {
+    "id": "2.6",
+    "label": "Rule 2.6",
+    "category": "advisory",
+    "text": "Kullanılmayan etiket (label) olmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "2.7",
+    "label": "Rule 2.7",
+    "category": "advisory",
+    "text": "Kullanılmayan parametre olmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "3.1",
+    "label": "Rule 3.1",
+    "category": "required",
+    "text": "Yorum içinde /* ya da // bulunmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "3.2",
+    "label": "Rule 3.2",
+    "category": "required",
+    "text": "// yorumu satır birleştirme ile sürmemeli",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "4.1",
+    "label": "Rule 4.1",
+    "category": "required",
+    "text": "Sekizlik ve onaltılık kaçış dizileri sonlandırılmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "4.2",
+    "label": "Rule 4.2",
+    "category": "advisory",
+    "text": "Trigraph kullanılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "5.1",
+    "label": "Rule 5.1",
+    "category": "required",
+    "text": "Harici isimler ilk 31 karakterde ayrışmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "5.2",
+    "label": "Rule 5.2",
+    "category": "required",
+    "text": "Aynı kapsamdaki isimler ilk 63 karakterde ayrışmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "5.3",
+    "label": "Rule 5.3",
+    "category": "required",
+    "text": "İç kapsamdaki isim dıştakini gizlememeli",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "5.4",
+    "label": "Rule 5.4",
+    "category": "required",
+    "text": "Makro isimleri ilk 63 karakterde ayrışmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "5.5",
+    "label": "Rule 5.5",
+    "category": "required",
+    "text": "İsimler makro isimlerinden farklı olmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "5.6",
+    "label": "Rule 5.6",
+    "category": "required",
+    "text": "typedef ismi tekil olmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "5.7",
+    "label": "Rule 5.7",
+    "category": "required",
+    "text": "Etiket (tag) ismi tekil olmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "5.8",
+    "label": "Rule 5.8",
+    "category": "required",
+    "text": "Harici bağlantılı isimler tekil olmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "5.9",
+    "label": "Rule 5.9",
+    "category": "advisory",
+    "text": "Dahili bağlantılı isimler tekil olmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "6.1",
+    "label": "Rule 6.1",
+    "category": "required",
+    "text": "Bit alanları uygun tipte bildirilmeli",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "6.2",
+    "label": "Rule 6.2",
+    "category": "required",
+    "text": "Tek bitlik isimli bit alanı işaretli olmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "7.1",
+    "label": "Rule 7.1",
+    "category": "required",
+    "text": "Sekizlik sabit kullanılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 1,
+    "deviated": 0,
+    "status": "violated"
+   },
+   {
+    "id": "7.2",
+    "label": "Rule 7.2",
+    "category": "required",
+    "text": "İşaretsiz tipteki tamsayı sabitlerinde u/U son eki olmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "7.3",
+    "label": "Rule 7.3",
+    "category": "required",
+    "text": "Sabit son ekinde küçük l kullanılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "7.4",
+    "label": "Rule 7.4",
+    "category": "required",
+    "text": "Dizgi sabiti yalnızca const char göstericisine atanmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "8.1",
+    "label": "Rule 8.1",
+    "category": "required",
+    "text": "Tipler açıkça belirtilmeli",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "8.2",
+    "label": "Rule 8.2",
+    "category": "required",
+    "text": "Fonksiyon tipleri isimli parametreli prototip olmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "8.3",
+    "label": "Rule 8.3",
+    "category": "required",
+    "text": "Tüm bildirimlerde aynı isim ve niteleyiciler kullanılmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "8.4",
+    "label": "Rule 8.4",
+    "category": "required",
+    "text": "Harici bağlantılı tanımın görünür bir bildirimi olmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "8.5",
+    "label": "Rule 8.5",
+    "category": "required",
+    "text": "Harici nesne/fonksiyon tek bir dosyada bir kez bildirilmeli",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "8.6",
+    "label": "Rule 8.6",
+    "category": "required",
+    "text": "Harici ismin tam olarak bir tanımı olmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "8.7",
+    "label": "Rule 8.7",
+    "category": "advisory",
+    "text": "Tek birimde kullanılan isim harici bağlantılı olmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "8.8",
+    "label": "Rule 8.8",
+    "category": "required",
+    "text": "Dahili bağlantılı tüm bildirimlerde static bulunmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "8.9",
+    "label": "Rule 8.9",
+    "category": "advisory",
+    "text": "Tek fonksiyonda kullanılan nesne blok kapsamında tanımlanmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "8.10",
+    "label": "Rule 8.10",
+    "category": "required",
+    "text": "inline fonksiyon static olmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "8.11",
+    "label": "Rule 8.11",
+    "category": "advisory",
+    "text": "Harici dizinin boyutu açıkça belirtilmeli",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "8.12",
+    "label": "Rule 8.12",
+    "category": "required",
+    "text": "Örtük enum değeri başka bir değerle çakışmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "8.13",
+    "label": "Rule 8.13",
+    "category": "advisory",
+    "text": "Gösterici mümkünse const nitelikli tipi göstermeli",
+    "coverage": "partial",
+    "note": "göstericinin fonksiyon içindeki kullanımları incelenir",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "8.14",
+    "label": "Rule 8.14",
+    "category": "required",
+    "text": "restrict kullanılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "9.1",
+    "label": "Rule 9.1",
+    "category": "mandatory",
+    "text": "Otomatik nesne değer almadan okunmamalı",
+    "coverage": "partial",
+    "note": "dizi ve struct nesneleri tek parça olarak izlenir",
+    "open": 1,
+    "deviated": 0,
+    "status": "violated"
+   },
+   {
+    "id": "9.2",
+    "label": "Rule 9.2",
+    "category": "required",
+    "text": "Bileşik nesnelerin ilk değerleri süslü parantezle yazılmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "9.3",
+    "label": "Rule 9.3",
+    "category": "required",
+    "text": "Diziler kısmen ilklendirilmemeli",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "9.4",
+    "label": "Rule 9.4",
+    "category": "required",
+    "text": "Bir eleman birden fazla kez ilklendirilmemeli",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "9.5",
+    "label": "Rule 9.5",
+    "category": "required",
+    "text": "Belirteçle ilklendirilen dizinin boyutu açık olmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "10.1",
+    "label": "Rule 10.1",
+    "category": "required",
+    "text": "İşlenenler uygun temel (essential) tipte olmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 1,
+    "deviated": 0,
+    "status": "violated"
+   },
+   {
+    "id": "10.2",
+    "label": "Rule 10.2",
+    "category": "required",
+    "text": "Karakter tipleri toplama/çıkarmada uygunsuz kullanılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "10.3",
+    "label": "Rule 10.3",
+    "category": "required",
+    "text": "Daha dar ya da farklı kategorideki temel tipe atama yapılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "10.4",
+    "label": "Rule 10.4",
+    "category": "required",
+    "text": "İki işlenen aynı temel tip kategorisinde olmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "10.5",
+    "label": "Rule 10.5",
+    "category": "advisory",
+    "text": "Uygunsuz temel tipe dönüştürme yapılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "10.6",
+    "label": "Rule 10.6",
+    "category": "required",
+    "text": "Bileşik ifade daha geniş temel tipe atanmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "10.7",
+    "label": "Rule 10.7",
+    "category": "required",
+    "text": "Bileşik ifadenin diğer işleneni daha geniş olmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "10.8",
+    "label": "Rule 10.8",
+    "category": "required",
+    "text": "Bileşik ifade farklı kategoriye ya da geniş tipe dönüştürülmemeli",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "11.1",
+    "label": "Rule 11.1",
+    "category": "required",
+    "text": "Fonksiyon göstericisi başka tipe dönüştürülmemeli",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "11.2",
+    "label": "Rule 11.2",
+    "category": "required",
+    "text": "Tamamlanmamış tip göstericisi başka tipe dönüştürülmemeli",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "11.3",
+    "label": "Rule 11.3",
+    "category": "required",
+    "text": "Farklı nesne tiplerinin göstericileri arasında dönüşüm yapılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "11.4",
+    "label": "Rule 11.4",
+    "category": "advisory",
+    "text": "Nesne göstericisi ile tamsayı arasında dönüşüm yapılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "11.5",
+    "label": "Rule 11.5",
+    "category": "advisory",
+    "text": "void * nesne göstericisine dönüştürülmemeli",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "11.6",
+    "label": "Rule 11.6",
+    "category": "required",
+    "text": "void * ile aritmetik tip arasında dönüşüm yapılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "11.7",
+    "label": "Rule 11.7",
+    "category": "required",
+    "text": "Nesne göstericisi ile tamsayı olmayan tip arasında dönüşüm yapılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "11.8",
+    "label": "Rule 11.8",
+    "category": "required",
+    "text": "Dönüşüm const ya da volatile niteliğini kaldırmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "11.9",
+    "label": "Rule 11.9",
+    "category": "required",
+    "text": "Boş gösterici sabiti olarak yalnızca NULL kullanılmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "12.1",
+    "label": "Rule 12.1",
+    "category": "advisory",
+    "text": "İşlem önceliği parantezle açıkça gösterilmeli",
+    "coverage": "full",
+    "note": "",
+    "open": 2,
+    "deviated": 0,
+    "status": "violated"
+   },
+   {
+    "id": "12.2",
+    "label": "Rule 12.2",
+    "category": "required",
+    "text": "Kaydırma miktarı temel tipin bit genişliği içinde olmalı",
+    "coverage": "partial",
+    "note": "sabitler ve değer aralığı bilinen yerel değişkenler denetlenir",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "12.3",
+    "label": "Rule 12.3",
+    "category": "advisory",
+    "text": "Virgül işleci kullanılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "12.4",
+    "label": "Rule 12.4",
+    "category": "advisory",
+    "text": "Sabit ifadede işaretsiz sarma olmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "12.5",
+    "label": "Rule 12.5",
+    "category": "mandatory",
+    "text": "sizeof, dizi olarak bildirilen parametreye uygulanmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "13.1",
+    "label": "Rule 13.1",
+    "category": "required",
+    "text": "İlk değer listesinde kalıcı yan etki olmamalı",
+    "coverage": "partial",
+    "note": "kaynağı olmayan fonksiyonlar 'olası' olarak bildirilir",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "13.2",
+    "label": "Rule 13.2",
+    "category": "required",
+    "text": "İfadenin değeri değerlendirme sırasına bağlı olmamalı",
+    "coverage": "partial",
+    "note": "takma isimler (gösterici üzerinden aynı nesne) izlenmez",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "13.3",
+    "label": "Rule 13.3",
+    "category": "advisory",
+    "text": "++/-- içeren ifadede başka yan etki olmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "13.4",
+    "label": "Rule 13.4",
+    "category": "advisory",
+    "text": "Atamanın sonucu kullanılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 1,
+    "deviated": 0,
+    "status": "violated"
+   },
+   {
+    "id": "13.5",
+    "label": "Rule 13.5",
+    "category": "required",
+    "text": "&& ve || sağ işleneninde kalıcı yan etki olmamalı",
+    "coverage": "partial",
+    "note": "kaynağı olmayan fonksiyonlar 'olası' olarak bildirilir",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "13.6",
+    "label": "Rule 13.6",
+    "category": "mandatory",
+    "text": "sizeof işleneninde yan etki olmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "14.1",
+    "label": "Rule 14.1",
+    "category": "required",
+    "text": "Döngü sayacı kayan noktalı olmamalı",
+    "coverage": "partial",
+    "note": "for sayaçları ve kendini güncelleyen while/do sayaçları",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "14.2",
+    "label": "Rule 14.2",
+    "category": "required",
+    "text": "for döngüsü düzgün biçimli olmalı",
+    "coverage": "partial",
+    "note": "sayacın gösterici üzerinden değişmesi izlenmez",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "14.3",
+    "label": "Rule 14.3",
+    "category": "required",
+    "text": "Denetim ifadesi değişmez olmamalı",
+    "coverage": "partial",
+    "note": "sabitler ve yerel tamsayıların değer aralıkları kullanılır",
+    "open": 1,
+    "deviated": 0,
+    "status": "violated"
+   },
+   {
+    "id": "14.4",
+    "label": "Rule 14.4",
+    "category": "required",
+    "text": "if ve döngü koşulları mantıksal (Boolean) tipte olmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 1,
+    "deviated": 0,
+    "status": "violated"
+   },
+   {
+    "id": "15.1",
+    "label": "Rule 15.1",
+    "category": "advisory",
+    "text": "goto kullanılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 1,
+    "deviated": 0,
+    "status": "violated"
+   },
+   {
+    "id": "15.2",
+    "label": "Rule 15.2",
+    "category": "required",
+    "text": "goto yalnızca ileriye atlamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "15.3",
+    "label": "Rule 15.3",
+    "category": "required",
+    "text": "goto etiketi aynı ya da kapsayan blokta olmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "15.4",
+    "label": "Rule 15.4",
+    "category": "advisory",
+    "text": "Döngü en fazla bir break/goto ile sonlandırılmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "15.5",
+    "label": "Rule 15.5",
+    "category": "advisory",
+    "text": "Fonksiyonun sonunda tek bir çıkış noktası olmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 3,
+    "deviated": 1,
+    "status": "violated"
+   },
+   {
+    "id": "15.6",
+    "label": "Rule 15.6",
+    "category": "required",
+    "text": "Döngü ve seçim gövdeleri süslü parantezli olmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 1,
+    "deviated": 0,
+    "status": "violated"
+   },
+   {
+    "id": "15.7",
+    "label": "Rule 15.7",
+    "category": "required",
+    "text": "if ... else if zinciri else ile bitmeli",
+    "coverage": "full",
+    "note": "",
+    "open": 1,
+    "deviated": 0,
+    "status": "violated"
+   },
+   {
+    "id": "16.1",
+    "label": "Rule 16.1",
+    "category": "required",
+    "text": "switch düzgün biçimli olmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "16.2",
+    "label": "Rule 16.2",
+    "category": "required",
+    "text": "case/default yalnızca switch gövdesinin en dış bloğunda olmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "16.3",
+    "label": "Rule 16.3",
+    "category": "required",
+    "text": "Her switch dalı koşulsuz break ile bitmeli",
+    "coverage": "full",
+    "note": "",
+    "open": 1,
+    "deviated": 0,
+    "status": "violated"
+   },
+   {
+    "id": "16.4",
+    "label": "Rule 16.4",
+    "category": "required",
+    "text": "Her switch içinde default bulunmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 1,
+    "deviated": 0,
+    "status": "violated"
+   },
+   {
+    "id": "16.5",
+    "label": "Rule 16.5",
+    "category": "required",
+    "text": "default ilk ya da son etiket olmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "16.6",
+    "label": "Rule 16.6",
+    "category": "required",
+    "text": "switch en az iki dal içermeli",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "16.7",
+    "label": "Rule 16.7",
+    "category": "required",
+    "text": "switch ifadesi mantıksal tipte olmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "17.1",
+    "label": "Rule 17.1",
+    "category": "required",
+    "text": "<stdarg.h> özellikleri kullanılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "17.2",
+    "label": "Rule 17.2",
+    "category": "required",
+    "text": "Özyineleme olmamalı",
+    "coverage": "partial",
+    "note": "fonksiyon göstericisi üzerinden çağrılar izlenmez",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "17.3",
+    "label": "Rule 17.3",
+    "category": "mandatory",
+    "text": "Fonksiyon bildirilmeden çağrılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "17.4",
+    "label": "Rule 17.4",
+    "category": "mandatory",
+    "text": "void olmayan fonksiyonun tüm çıkışları değer döndürmeli",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "17.5",
+    "label": "Rule 17.5",
+    "category": "advisory",
+    "text": "Dizi parametresine yeterli elemanlı dizi verilmeli",
+    "coverage": "partial",
+    "note": "boyutu bilinen dizi argümanları denetlenir",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "17.6",
+    "label": "Rule 17.6",
+    "category": "mandatory",
+    "text": "Dizi parametresinde [static] kullanılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "17.7",
+    "label": "Rule 17.7",
+    "category": "required",
+    "text": "Dönen değer kullanılmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 2,
+    "deviated": 0,
+    "status": "violated"
+   },
+   {
+    "id": "17.8",
+    "label": "Rule 17.8",
+    "category": "advisory",
+    "text": "Parametre değiştirilmemeli",
+    "coverage": "partial",
+    "note": "adresi üzerinden yapılan değişiklik izlenmez",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "18.1",
+    "label": "Rule 18.1",
+    "category": "required",
+    "text": "Gösterici aritmetiği dizi sınırları içinde kalmalı",
+    "coverage": "partial",
+    "note": "boyutu ve indis aralığı bilinen erişimler denetlenir",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "18.2",
+    "label": "Rule 18.2",
+    "category": "required",
+    "text": "Yalnızca aynı dizinin göstericileri çıkarılmalı",
+    "coverage": "partial",
+    "note": "gösterdiği nesne fonksiyon içinde bilinen göstericiler",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "18.3",
+    "label": "Rule 18.3",
+    "category": "required",
+    "text": "Yalnızca aynı nesnenin göstericileri büyüklükçe karşılaştırılmalı",
+    "coverage": "partial",
+    "note": "gösterdiği nesne fonksiyon içinde bilinen göstericiler",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "18.4",
+    "label": "Rule 18.4",
+    "category": "advisory",
+    "text": "Göstericilere + - += -= uygulanmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "18.5",
+    "label": "Rule 18.5",
+    "category": "advisory",
+    "text": "Bildirimde ikiden fazla gösterici düzeyi olmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "18.6",
+    "label": "Rule 18.6",
+    "category": "required",
+    "text": "Otomatik nesnenin adresi ömründen uzun yaşayan yere kopyalanmamalı",
+    "coverage": "partial",
+    "note": "return, statik nesne ve çıkış parametresi üzerinden kaçışlar",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "18.7",
+    "label": "Rule 18.7",
+    "category": "required",
+    "text": "Esnek dizi üyesi kullanılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "18.8",
+    "label": "Rule 18.8",
+    "category": "required",
+    "text": "Değişken uzunluklu dizi kullanılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "19.1",
+    "label": "Rule 19.1",
+    "category": "mandatory",
+    "text": "Nesne, örtüşen bir nesneye kopyalanmamalı",
+    "coverage": "partial",
+    "note": "union üyeleri ve aynı dizi içindeki memcpy denetlenir",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "19.2",
+    "label": "Rule 19.2",
+    "category": "advisory",
+    "text": "union kullanılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "20.1",
+    "label": "Rule 20.1",
+    "category": "advisory",
+    "text": "#include öncesinde yalnızca direktif ve yorum olmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "20.2",
+    "label": "Rule 20.2",
+    "category": "required",
+    "text": "Başlık adında ' \" \\ /* // bulunmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "20.3",
+    "label": "Rule 20.3",
+    "category": "required",
+    "text": "#include sonrasında <dosya> ya da \"dosya\" gelmeli",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "20.4",
+    "label": "Rule 20.4",
+    "category": "required",
+    "text": "Makro ismi anahtar sözcük olmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "20.5",
+    "label": "Rule 20.5",
+    "category": "advisory",
+    "text": "#undef kullanılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "20.6",
+    "label": "Rule 20.6",
+    "category": "required",
+    "text": "Makro argümanında direktif benzeri satır olmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "20.7",
+    "label": "Rule 20.7",
+    "category": "required",
+    "text": "Makro parametreleri açılımda parantezli olmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "20.8",
+    "label": "Rule 20.8",
+    "category": "required",
+    "text": "#if/#elif ifadesi 0 ya da 1 olmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "20.9",
+    "label": "Rule 20.9",
+    "category": "required",
+    "text": "#if/#elif içindeki isimler tanımlı olmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "20.10",
+    "label": "Rule 20.10",
+    "category": "advisory",
+    "text": "# ve ## işleçleri kullanılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "20.11",
+    "label": "Rule 20.11",
+    "category": "required",
+    "text": "# işleneninden sonra ## gelmemeli",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "20.12",
+    "label": "Rule 20.12",
+    "category": "required",
+    "text": "# / ## işleneni olan parametre ayrıca açılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "20.13",
+    "label": "Rule 20.13",
+    "category": "required",
+    "text": "# ile başlayan satır geçerli bir direktif olmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "20.14",
+    "label": "Rule 20.14",
+    "category": "required",
+    "text": "#else, #elif, #endif ilgili #if ile aynı dosyada olmalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "21.1",
+    "label": "Rule 21.1",
+    "category": "required",
+    "text": "Ayrılmış isimlere #define/#undef uygulanmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "21.2",
+    "label": "Rule 21.2",
+    "category": "required",
+    "text": "Ayrılmış isimler bildirilmemeli",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "21.3",
+    "label": "Rule 21.3",
+    "category": "required",
+    "text": "<stdlib.h> bellek yönetimi kullanılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "21.4",
+    "label": "Rule 21.4",
+    "category": "required",
+    "text": "<setjmp.h> kullanılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "21.5",
+    "label": "Rule 21.5",
+    "category": "required",
+    "text": "<signal.h> kullanılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "21.6",
+    "label": "Rule 21.6",
+    "category": "required",
+    "text": "Standart giriş/çıkış fonksiyonları kullanılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 1,
+    "deviated": 0,
+    "status": "violated"
+   },
+   {
+    "id": "21.7",
+    "label": "Rule 21.7",
+    "category": "required",
+    "text": "atof, atoi, atol, atoll kullanılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "21.8",
+    "label": "Rule 21.8",
+    "category": "required",
+    "text": "abort, exit, _Exit, quick_exit kullanılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "21.9",
+    "label": "Rule 21.9",
+    "category": "required",
+    "text": "bsearch ve qsort kullanılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "21.10",
+    "label": "Rule 21.10",
+    "category": "required",
+    "text": "Tarih ve zaman fonksiyonları kullanılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "21.11",
+    "label": "Rule 21.11",
+    "category": "required",
+    "text": "<tgmath.h> kullanılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "21.12",
+    "label": "Rule 21.12",
+    "category": "advisory",
+    "text": "<fenv.h> kural dışı durum özellikleri kullanılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "21.13",
+    "label": "Rule 21.13",
+    "category": "mandatory",
+    "text": "<ctype.h> argümanı unsigned char aralığında ya da EOF olmalı",
+    "coverage": "partial",
+    "note": "argümanın temel tipi ve bilinen değer aralığı kullanılır",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "21.14",
+    "label": "Rule 21.14",
+    "category": "required",
+    "text": "memcmp ile dizgi karşılaştırılmamalı",
+    "coverage": "partial",
+    "note": "dizgi sabitleri ve char dizileri/göstericileri",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "21.15",
+    "label": "Rule 21.15",
+    "category": "required",
+    "text": "memcpy, memmove, memcmp argümanları uyumlu tipleri göstermeli",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "21.16",
+    "label": "Rule 21.16",
+    "category": "required",
+    "text": "memcmp argümanları uygun tipleri göstermeli",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "21.17",
+    "label": "Rule 21.17",
+    "category": "mandatory",
+    "text": "<string.h> dizgi fonksiyonları sınır dışına erişmemeli",
+    "coverage": "partial",
+    "note": "boyutu bilinen diziler ve dizgi sabitleri",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "21.18",
+    "label": "Rule 21.18",
+    "category": "mandatory",
+    "text": "<string.h> boyut argümanı geçerli olmalı",
+    "coverage": "partial",
+    "note": "sabit boyutlar ve boyutu bilinen nesneler",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "21.19",
+    "label": "Rule 21.19",
+    "category": "mandatory",
+    "text": "getenv, setlocale, localeconv, strerror sonucu const gibi kullanılmalı",
+    "coverage": "partial",
+    "note": "doğrudan atama ve doğrudan yazma denetlenir",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "21.20",
+    "label": "Rule 21.20",
+    "category": "mandatory",
+    "text": "asctime, ctime, ... sonucu yeni çağrıdan sonra kullanılmamalı",
+    "coverage": "partial",
+    "note": "fonksiyon içi akış izlenir",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "21.21",
+    "label": "Rule 21.21",
+    "category": "required",
+    "text": "system kullanılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "22.1",
+    "label": "Rule 22.1",
+    "category": "required",
+    "text": "Dinamik kaynaklar açıkça serbest bırakılmalı",
+    "coverage": "partial",
+    "note": "fonksiyon içi akış; başka yere verilen kaynak izlenmez",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "22.2",
+    "label": "Rule 22.2",
+    "category": "mandatory",
+    "text": "Yalnızca kütüphanenin ayırdığı bellek serbest bırakılmalı",
+    "coverage": "partial",
+    "note": "fonksiyon içi akış izlenir",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "22.3",
+    "label": "Rule 22.3",
+    "category": "required",
+    "text": "Aynı dosya aynı anda okuma ve yazma için açılmamalı",
+    "coverage": "partial",
+    "note": "dosya adı sabit olan fopen çağrıları",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "22.4",
+    "label": "Rule 22.4",
+    "category": "mandatory",
+    "text": "Salt okunur akışa yazılmamalı",
+    "coverage": "partial",
+    "note": "fonksiyon içi akış izlenir",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "22.5",
+    "label": "Rule 22.5",
+    "category": "mandatory",
+    "text": "FILE göstericisi doğrudan ya da dolaylı kullanılmamalı",
+    "coverage": "full",
+    "note": "",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "22.6",
+    "label": "Rule 22.6",
+    "category": "mandatory",
+    "text": "Kapatılan akış kullanılmamalı",
+    "coverage": "partial",
+    "note": "fonksiyon içi akış izlenir",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "22.7",
+    "label": "Rule 22.7",
+    "category": "required",
+    "text": "EOF yalnızca değiştirilmemiş dönüş değeriyle karşılaştırılmalı",
+    "coverage": "partial",
+    "note": "dar tipe çevrilmiş ya da dar değişkende tutulan değerler",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "22.8",
+    "label": "Rule 22.8",
+    "category": "required",
+    "text": "errno, onu ayarlayan fonksiyondan önce sıfırlanmalı",
+    "coverage": "partial",
+    "note": "fonksiyon içi akış izlenir",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "22.9",
+    "label": "Rule 22.9",
+    "category": "required",
+    "text": "errno, onu ayarlayan fonksiyondan sonra sınanmalı",
+    "coverage": "partial",
+    "note": "fonksiyon içi akış izlenir",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   },
+   {
+    "id": "22.10",
+    "label": "Rule 22.10",
+    "category": "required",
+    "text": "errno yalnızca onu ayarlayan fonksiyondan sonra sınanmalı",
+    "coverage": "partial",
+    "note": "fonksiyon içi akış izlenir",
+    "open": 0,
+    "deviated": 0,
+    "status": "no findings"
+   }
+  ]
+ },
+ "tests": {
+  "project": "pompa_kontrol",
+  "platform": "lp64",
+  "compiler": "gcc",
+  "summary": {
+   "functions": 18,
+   "tested": 17,
+   "skipped": 1,
+   "tests": 88,
+   "valid": 52,
+   "error": 32,
+   "silent": 4,
+   "undefined": 8,
+   "branches_covered": 70,
+   "branches_total": 75,
+   "passed": 88,
+   "failed": 0
+  },
+  "files": [
+   {
+    "file": "src/adc.c",
+    "program": "test_src_adc",
+    "skipped": null,
+    "functions": [
+     {
+      "name": "adc_read",
+      "line": 9,
+      "skipped": null,
+      "branches": {
+       "covered": 3,
+       "total": 4,
+       "missed": [
+        {
+         "line": 16,
+         "outcome": "true"
+        }
+       ]
+      },
+      "tests": [
+       {
+        "id": "001",
+        "function": "adc_read",
+        "group": "valid",
+        "inputs": "channel = 0, raw = geçerli",
+        "checks": [
+         "dönüş == 1",
+         "raw[0] == 100U",
+         "raw[1] == 2U",
+         "raw[2] == 3U"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "002",
+        "function": "adc_read",
+        "group": "error",
+        "inputs": "channel = 1, raw = NULL",
+        "checks": [
+         "dönüş == 0"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "003",
+        "function": "adc_read",
+        "group": "error",
+        "inputs": "channel = 255, raw = geçerli",
+        "checks": [
+         "dönüş == 0",
+         "raw[0] == 1U",
+         "raw[1] == 2U"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "004",
+        "function": "adc_read",
+        "group": "error",
+        "inputs": "channel = 4, raw = geçerli",
+        "checks": [
+         "dönüş == 0",
+         "raw[0] == 1U",
+         "raw[1] == 2U"
+        ],
+        "result": "pass"
+       }
+      ],
+      "undefined": []
+     }
+    ],
+    "run": {
+     "compiled": true,
+     "output": "src/adc.c\n[RUN ] 001 [GECERLI] adc_read: channel = 0, raw = gecerli\n[ OK ] 001\n[RUN ] 002 [HATA] adc_read: channel = 1, raw = NULL\n[ OK ] 002\n[RUN ] 003 [HATA] adc_read: channel = 255, raw = gecerli\n[ OK ] 003\n[RUN ] 004 [HATA] adc_read: channel = 4, raw = gecerli\n[ OK ] 004\nTOTAL run=4 passed=4 failed=0 skipped=0\n",
+     "passed": 4,
+     "failed": 0
+    }
+   },
+   {
+    "file": "src/command.c",
+    "program": "test_src_command",
+    "skipped": null,
+    "functions": [
+     {
+      "name": "command_value",
+      "line": 9,
+      "skipped": null,
+      "branches": {
+       "covered": 8,
+       "total": 8,
+       "missed": []
+      },
+      "tests": [
+       {
+        "id": "001",
+        "function": "command_value",
+        "group": "valid",
+        "inputs": "text = geçerli, text[] = \"S09\"",
+        "checks": [
+         "dönüş == 9"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "002",
+        "function": "command_value",
+        "group": "error",
+        "inputs": "text = geçerli, text[] = \"SSS\"",
+        "checks": [
+         "dönüş == -1"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "003",
+        "function": "command_value",
+        "group": "error",
+        "inputs": "text = geçerli, text[] = \"a\"",
+        "checks": [
+         "dönüş == -1"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "004",
+        "function": "command_value",
+        "group": "valid",
+        "inputs": "text = geçerli, text[] = \"S\"",
+        "checks": [
+         "dönüş == 0"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "005",
+        "function": "command_value",
+        "group": "error",
+        "inputs": "text = NULL",
+        "checks": [
+         "dönüş == -1"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "006",
+        "function": "command_value",
+        "group": "error",
+        "inputs": "text = geçerli, text[] = \"\"",
+        "checks": [
+         "dönüş == -1"
+        ],
+        "result": "pass"
+       }
+      ],
+      "undefined": []
+     },
+     {
+      "name": "command_kind",
+      "line": 31,
+      "skipped": null,
+      "branches": {
+       "covered": 6,
+       "total": 6,
+       "missed": []
+      },
+      "tests": [
+       {
+        "id": "007",
+        "function": "command_kind",
+        "group": "valid",
+        "inputs": "text = geçerli, text[] = \"a\"",
+        "checks": [
+         "dönüş == 0"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "008",
+        "function": "command_kind",
+        "group": "valid",
+        "inputs": "text = geçerli, text[] = \"SRX\"",
+        "checks": [
+         "dönüş == 1"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "009",
+        "function": "command_kind",
+        "group": "silent",
+        "inputs": "text = NULL",
+        "checks": [
+         "dönüş == 0"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "010",
+        "function": "command_kind",
+        "group": "valid",
+        "inputs": "text = geçerli, text[] = \"R12\"",
+        "checks": [
+         "dönüş == 3"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "011",
+        "function": "command_kind",
+        "group": "valid",
+        "inputs": "text = geçerli, text[] = \"X12\"",
+        "checks": [
+         "dönüş == 3"
+        ],
+        "result": "pass"
+       }
+      ],
+      "undefined": []
+     },
+     {
+      "name": "command_copy",
+      "line": 53,
+      "skipped": null,
+      "branches": {
+       "covered": 0,
+       "total": 0,
+       "missed": []
+      },
+      "tests": [
+       {
+        "id": "012",
+        "function": "command_copy",
+        "group": "valid",
+        "inputs": "dst = geçerli, dst[] = \"a\", text = geçerli, text[] = \"a\"",
+        "checks": [
+         "dst[0] == 'a'",
+         "dst[1] == 0"
+        ],
+        "result": "pass"
+       }
+      ],
+      "undefined": [
+       {
+        "id": "U001",
+        "function": "command_copy",
+        "group": "undefined",
+        "inputs": "dst = NULL, text = geçerli, text[] = \"a\"",
+        "checks": [],
+        "reason": "kütüphane fonksiyonuna NULL verildi",
+        "line": 55,
+        "file": "src/command.c",
+        "result": "not run"
+       }
+      ]
+     },
+     {
+      "name": "command_percent",
+      "line": 59,
+      "skipped": null,
+      "branches": {
+       "covered": 0,
+       "total": 0,
+       "missed": []
+      },
+      "tests": [
+       {
+        "id": "013",
+        "function": "command_percent",
+        "group": "valid",
+        "inputs": "used = 1, total = 2147483647",
+        "checks": [
+         "dönüş == 0"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "014",
+        "function": "command_percent",
+        "group": "valid",
+        "inputs": "used = 1, total = -2147483648",
+        "checks": [
+         "dönüş == 0"
+        ],
+        "result": "pass"
+       }
+      ],
+      "undefined": [
+       {
+        "id": "U002",
+        "function": "command_percent",
+        "group": "undefined",
+        "inputs": "used = 1, total = 0",
+        "checks": [],
+        "reason": "sıfıra bölme",
+        "line": 61,
+        "file": "src/command.c",
+        "result": "not run"
+       },
+       {
+        "id": "U003",
+        "function": "command_percent",
+        "group": "undefined",
+        "inputs": "used = 2147483647, total = 1",
+        "checks": [],
+        "reason": "işaretli tamsayı taşması ('*')",
+        "line": 61,
+        "file": "src/command.c",
+        "result": "not run"
+       }
+      ]
+     }
+    ],
+    "run": {
+     "compiled": true,
+     "output": "src/command.c\n[RUN ] 001 [GECERLI] command_value: text = gecerli, text[] = \"S09\"\n[ OK ] 001\n[RUN ] 002 [HATA] command_value: text = gecerli, text[] = \"SSS\"\n[ OK ] 002\n[RUN ] 003 [HATA] command_value: text = gecerli, text[] = \"a\"\n[ OK ] 003\n[RUN ] 004 [GECERLI] command_value: text = gecerli, text[] = \"S\"\n[ OK ] 004\n[RUN ] 005 [HATA] command_value: text = NULL\n[ OK ] 005\n[RUN ] 006 [HATA] command_value: text = gecerli, text[] = \"\"\n[ OK ] 006\n[RUN ] 007 [GECERLI] command_kind: text = gecerli, text[] = \"a\"\n[ OK ] 007\n[RUN ] 008 [GECERLI] command_kind: text = gecerli, text[] = \"SRX\"\n[ OK ] 008\n[RUN ] 009 [SESSIZ] command_kind: text = NULL\n[ OK ] 009\n[RUN ] 010 [GECERLI] command_kind: text = gecerli, text[] = \"R12\"\n[ OK ] 010\n[RUN ] 011 [GECERLI] command_kind: text = gecerli, text[] = \"X12\"\n[ OK ] 011\n[RUN ] 012 [GECERLI] command_copy: dst = gecerli, dst[] = \"a\", text = gecerli, text[] = \"a\"\n[ OK ] 012\n[RUN ] 013 [GECERLI] command_percent: used = 1, total = 2147483647\n[ OK ] 013\n[RUN ] 014 [GECERLI] command_percent: used = 1, total = -2147483648\n[ OK ] 014\n[SKIP] U001 [TANIMSIZ] command_copy: dst = NULL, text = gecerli, text[] = \"a\" (calistirilmadi, davranis tanimsiz)\n[SKIP] U002 [TANIMSIZ] command_percent: used = 1, total = 0 (calistirilmadi, davranis tanimsiz)\n[SKIP] U003 [TANIMSIZ] command_percent: used = 2147483647, total = 1 (calistirilmadi, davranis tanimsiz)\nTOTAL run=14 passed=14 failed=0 skipped=3\n",
+     "passed": 14,
+     "failed": 0
+    }
+   },
+   {
+    "file": "src/legacy.c",
+    "program": "test_src_legacy",
+    "skipped": null,
+    "functions": [
+     {
+      "name": "legacy_checksum",
+      "line": 9,
+      "skipped": null,
+      "branches": {
+       "covered": 3,
+       "total": 4,
+       "missed": [
+        {
+         "line": 19,
+         "outcome": "true"
+        }
+       ]
+      },
+      "tests": [
+       {
+        "id": "001",
+        "function": "legacy_checksum",
+        "group": "valid",
+        "inputs": "data = geçerli, length = 1",
+        "checks": [
+         "dönüş == 0U",
+         "legacy_errors == 0U"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "002",
+        "function": "legacy_checksum",
+        "group": "silent",
+        "inputs": "data = NULL, length = 0",
+        "checks": [
+         "dönüş == 0U",
+         "legacy_errors == 0U"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "003",
+        "function": "legacy_checksum",
+        "group": "valid",
+        "inputs": "data = geçerli, length = 2",
+        "checks": [
+         "dönüş == 0U",
+         "legacy_errors == 0U"
+        ],
+        "result": "pass"
+       }
+      ],
+      "undefined": [
+       {
+        "id": "U001",
+        "function": "legacy_checksum",
+        "group": "undefined",
+        "inputs": "data = geçerli, length = 65535",
+        "checks": [],
+        "reason": "'data' sınırlarının dışına erişim; testte 8 eleman var",
+        "line": 16,
+        "file": "src/legacy.c",
+        "result": "not run"
+       },
+       {
+        "id": "U002",
+        "function": "legacy_checksum",
+        "group": "undefined",
+        "inputs": "data = NULL, length = 1",
+        "checks": [],
+        "reason": "NULL gösterici indisleniyor",
+        "line": 16,
+        "file": "src/legacy.c",
+        "result": "not run"
+       }
+      ]
+     },
+     {
+      "name": "legacy_scale",
+      "line": 26,
+      "skipped": null,
+      "branches": {
+       "covered": 0,
+       "total": 0,
+       "missed": []
+      },
+      "tests": [
+       {
+        "id": "004",
+        "function": "legacy_scale",
+        "group": "valid",
+        "inputs": "value = 1, shift = 0",
+        "checks": [
+         "dönüş == 1"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "005",
+        "function": "legacy_scale",
+        "group": "valid",
+        "inputs": "value = 0, shift = 3",
+        "checks": [
+         "dönüş == 0"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "006",
+        "function": "legacy_scale",
+        "group": "valid",
+        "inputs": "value = 1, shift = 4",
+        "checks": [
+         "dönüş == 16"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "007",
+        "function": "legacy_scale",
+        "group": "valid",
+        "inputs": "value = 2147483647, shift = 0",
+        "checks": [
+         "dönüş == 2147483647"
+        ],
+        "result": "pass"
+       }
+      ],
+      "undefined": [
+       {
+        "id": "U003",
+        "function": "legacy_scale",
+        "group": "undefined",
+        "inputs": "value = 2147483647, shift = 1",
+        "checks": [],
+        "reason": "işaretli tamsayı taşması ('<<')",
+        "line": 29,
+        "file": "src/legacy.c",
+        "result": "not run"
+       },
+       {
+        "id": "U004",
+        "function": "legacy_scale",
+        "group": "undefined",
+        "inputs": "value = -2147483648, shift = 1",
+        "checks": [],
+        "reason": "negatif değer sola kaydırılıyor",
+        "line": 29,
+        "file": "src/legacy.c",
+        "result": "not run"
+       }
+      ]
+     },
+     {
+      "name": "legacy_mode",
+      "line": 32,
+      "skipped": null,
+      "branches": {
+       "covered": 2,
+       "total": 2,
+       "missed": []
+      },
+      "tests": [
+       {
+        "id": "008",
+        "function": "legacy_mode",
+        "group": "valid",
+        "inputs": "flags = 0",
+        "checks": [
+         "dönüş == 2U"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "009",
+        "function": "legacy_mode",
+        "group": "valid",
+        "inputs": "flags = 255",
+        "checks": [
+         "dönüş == 8U"
+        ],
+        "result": "pass"
+       }
+      ],
+      "undefined": []
+     },
+     {
+      "name": "legacy_limit",
+      "line": 45,
+      "skipped": null,
+      "branches": {
+       "covered": 1,
+       "total": 4,
+       "missed": [
+        {
+         "line": 49,
+         "outcome": "false"
+        },
+        {
+         "line": 53,
+         "outcome": "true"
+        },
+        {
+         "line": 53,
+         "outcome": "false"
+        }
+       ]
+      },
+      "tests": [
+       {
+        "id": "010",
+        "function": "legacy_limit",
+        "group": "valid",
+        "inputs": "value = 1",
+        "checks": [
+         "dönüş == 1"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "011",
+        "function": "legacy_limit",
+        "group": "valid",
+        "inputs": "value = 2147483647",
+        "checks": [
+         "dönüş == 2147483647"
+        ],
+        "result": "pass"
+       }
+      ],
+      "undefined": [
+       {
+        "id": "U005",
+        "function": "legacy_limit",
+        "group": "undefined",
+        "inputs": "value = 0",
+        "checks": [],
+        "reason": "ilk değer verilmemiş nesne okunuyor ('result')",
+        "line": 57,
+        "file": "src/legacy.c",
+        "result": "not run"
+       }
+      ]
+     }
+    ],
+    "run": {
+     "compiled": true,
+     "output": "src/legacy.c\n[RUN ] 001 [GECERLI] legacy_checksum: data = gecerli, length = 1\n[ OK ] 001\n[RUN ] 002 [SESSIZ] legacy_checksum: data = NULL, length = 0\n[ OK ] 002\n[RUN ] 003 [GECERLI] legacy_checksum: data = gecerli, length = 2\n[ OK ] 003\n[RUN ] 004 [GECERLI] legacy_scale: value = 1, shift = 0\n[ OK ] 004\n[RUN ] 005 [GECERLI] legacy_scale: value = 0, shift = 3\n[ OK ] 005\n[RUN ] 006 [GECERLI] legacy_scale: value = 1, shift = 4\n[ OK ] 006\n[RUN ] 007 [GECERLI] legacy_scale: value = 2147483647, shift = 0\n[ OK ] 007\n[RUN ] 008 [GECERLI] legacy_mode: flags = 0\n[ OK ] 008\n[RUN ] 009 [GECERLI] legacy_mode: flags = 255\n[ OK ] 009\n[RUN ] 010 [GECERLI] legacy_limit: value = 1\n[ OK ] 010\n[RUN ] 011 [GECERLI] legacy_limit: value = 2147483647\n[ OK ] 011\n[SKIP] U001 [TANIMSIZ] legacy_checksum: data = gecerli, length = 65535 (calistirilmadi, davranis tanimsiz)\n[SKIP] U002 [TANIMSIZ] legacy_checksum: data = NULL, length = 1 (calistirilmadi, davranis tanimsiz)\n[SKIP] U003 [TANIMSIZ] legacy_scale: value = 2147483647, shift = 1 (calistirilmadi, davranis tanimsiz)\n[SKIP] U004 [TANIMSIZ] legacy_scale: value = -2147483648, shift = 1 (calistirilmadi, davranis tanimsiz)\n[SKIP] U005 [TANIMSIZ] legacy_limit: value = 0 (calistirilmadi, davranis tanimsiz)\nTOTAL run=11 passed=11 failed=0 skipped=5\n",
+     "passed": 11,
+     "failed": 0
+    }
+   },
+   {
+    "file": "src/main.c",
+    "program": "test_src_main",
+    "skipped": null,
+    "functions": [
+     {
+      "name": "commands_ok",
+      "line": 13,
+      "skipped": null,
+      "branches": {
+       "covered": 0,
+       "total": 0,
+       "missed": []
+      },
+      "tests": [
+       {
+        "id": "001",
+        "function": "commands_ok",
+        "group": "valid",
+        "inputs": "command_value() = 1, command_percent() = 50, legacy_checksum() = 0, legacy_scale() = 4, legacy_limit() = 1, legacy_mode() = 1, command_kind() = 1",
+        "checks": [
+         "dönüş == 0",
+         "legacy_errors == 0U",
+         "command_value: 1 çağrı",
+         "command_percent: 1 çağrı",
+         "command_percent(): argüman 1 == 1",
+         "command_percent(): argüman 2 == 240",
+         "legacy_checksum: 1 çağrı",
+         "legacy_checksum(): argüman 2 == 3U",
+         "legacy_scale: 1 çağrı",
+         "legacy_scale(): argüman 1 == 1",
+         "legacy_scale(): argüman 2 == 2U",
+         "legacy_limit: 1 çağrı",
+         "legacy_limit(): argüman 1 == 1",
+         "legacy_mode: 1 çağrı",
+         "legacy_mode(): argüman 1 == 1U",
+         "command_copy: 1 çağrı",
+         "command_kind: 1 çağrı"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "002",
+        "function": "commands_ok",
+        "group": "valid",
+        "inputs": "command_value() = 1, command_percent() = 1, legacy_checksum() = 1, legacy_scale() = 1, legacy_limit() = 1, legacy_mode() = 1, command_kind() = 1",
+        "checks": [
+         "dönüş == 0",
+         "legacy_errors == 0U",
+         "command_value: 1 çağrı",
+         "command_percent: 1 çağrı",
+         "command_percent(): argüman 1 == 1",
+         "command_percent(): argüman 2 == 240",
+         "legacy_checksum: 1 çağrı",
+         "legacy_checksum(): argüman 2 == 3U",
+         "legacy_scale: 1 çağrı",
+         "legacy_scale(): argüman 1 == 1",
+         "legacy_scale(): argüman 2 == 2U",
+         "legacy_limit: 1 çağrı",
+         "legacy_limit(): argüman 1 == 1",
+         "legacy_mode: 1 çağrı",
+         "legacy_mode(): argüman 1 == 1U",
+         "command_copy: 1 çağrı",
+         "command_kind: 1 çağrı"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "003",
+        "function": "commands_ok",
+        "group": "valid",
+        "inputs": "command_value() = 1, command_percent() = 50, legacy_checksum() = 0, legacy_scale() = 4, legacy_limit() = 1, legacy_mode() = 8, command_kind() = 1",
+        "checks": [
+         "dönüş == 1",
+         "legacy_errors == 0U",
+         "command_value: 1 çağrı",
+         "command_percent: 1 çağrı",
+         "command_percent(): argüman 1 == 1",
+         "command_percent(): argüman 2 == 240",
+         "legacy_checksum: 1 çağrı",
+         "legacy_checksum(): argüman 2 == 3U",
+         "legacy_scale: 1 çağrı",
+         "legacy_scale(): argüman 1 == 1",
+         "legacy_scale(): argüman 2 == 2U",
+         "legacy_limit: 1 çağrı",
+         "legacy_limit(): argüman 1 == 1",
+         "legacy_mode: 1 çağrı",
+         "legacy_mode(): argüman 1 == 1U",
+         "command_copy: 1 çağrı",
+         "command_kind: 1 çağrı"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "004",
+        "function": "commands_ok",
+        "group": "valid",
+        "inputs": "command_value() = 1, command_percent() = 1, legacy_checksum() = 1, legacy_scale() = 1, legacy_limit() = 1, legacy_mode() = 1, command_kind() = 0",
+        "checks": [
+         "dönüş == 0",
+         "legacy_errors == 0U",
+         "command_value: 1 çağrı",
+         "command_percent: 1 çağrı",
+         "command_percent(): argüman 1 == 1",
+         "command_percent(): argüman 2 == 240",
+         "legacy_checksum: 1 çağrı",
+         "legacy_checksum(): argüman 2 == 3U",
+         "legacy_scale: 1 çağrı",
+         "legacy_scale(): argüman 1 == 1",
+         "legacy_scale(): argüman 2 == 2U",
+         "legacy_limit: 1 çağrı",
+         "legacy_limit(): argüman 1 == 1",
+         "legacy_mode: 1 çağrı",
+         "legacy_mode(): argüman 1 == 1U",
+         "command_copy: 1 çağrı",
+         "command_kind: 1 çağrı"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "005",
+        "function": "commands_ok",
+        "group": "valid",
+        "inputs": "command_value() = 1, command_percent() = 50, legacy_checksum() = 1, legacy_scale() = 1, legacy_limit() = 1, legacy_mode() = 1, command_kind() = 1",
+        "checks": [
+         "dönüş == 0",
+         "legacy_errors == 0U",
+         "command_value: 1 çağrı",
+         "command_percent: 1 çağrı",
+         "command_percent(): argüman 1 == 1",
+         "command_percent(): argüman 2 == 240",
+         "legacy_checksum: 1 çağrı",
+         "legacy_checksum(): argüman 2 == 3U",
+         "legacy_scale: 1 çağrı",
+         "legacy_scale(): argüman 1 == 1",
+         "legacy_scale(): argüman 2 == 2U",
+         "legacy_limit: 1 çağrı",
+         "legacy_limit(): argüman 1 == 1",
+         "legacy_mode: 1 çağrı",
+         "legacy_mode(): argüman 1 == 1U",
+         "command_copy: 1 çağrı",
+         "command_kind: 1 çağrı"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "006",
+        "function": "commands_ok",
+        "group": "valid",
+        "inputs": "command_value() = 1, command_percent() = 50, legacy_checksum() = 0, legacy_scale() = 1, legacy_limit() = 1, legacy_mode() = 1, command_kind() = 1",
+        "checks": [
+         "dönüş == 0",
+         "legacy_errors == 0U",
+         "command_value: 1 çağrı",
+         "command_percent: 1 çağrı",
+         "command_percent(): argüman 1 == 1",
+         "command_percent(): argüman 2 == 240",
+         "legacy_checksum: 1 çağrı",
+         "legacy_checksum(): argüman 2 == 3U",
+         "legacy_scale: 1 çağrı",
+         "legacy_scale(): argüman 1 == 1",
+         "legacy_scale(): argüman 2 == 2U",
+         "legacy_limit: 1 çağrı",
+         "legacy_limit(): argüman 1 == 1",
+         "legacy_mode: 1 çağrı",
+         "legacy_mode(): argüman 1 == 1U",
+         "command_copy: 1 çağrı",
+         "command_kind: 1 çağrı"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "007",
+        "function": "commands_ok",
+        "group": "valid",
+        "inputs": "command_value() = 1, command_percent() = 50, legacy_checksum() = 0, legacy_scale() = 4, legacy_limit() = 0, legacy_mode() = 1, command_kind() = 1",
+        "checks": [
+         "dönüş == 0",
+         "legacy_errors == 0U",
+         "command_value: 1 çağrı",
+         "command_percent: 1 çağrı",
+         "command_percent(): argüman 1 == 1",
+         "command_percent(): argüman 2 == 240",
+         "legacy_checksum: 1 çağrı",
+         "legacy_checksum(): argüman 2 == 3U",
+         "legacy_scale: 1 çağrı",
+         "legacy_scale(): argüman 1 == 1",
+         "legacy_scale(): argüman 2 == 2U",
+         "legacy_limit: 1 çağrı",
+         "legacy_limit(): argüman 1 == 1",
+         "legacy_mode: 1 çağrı",
+         "legacy_mode(): argüman 1 == 1U",
+         "command_copy: 1 çağrı",
+         "command_kind: 1 çağrı"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "008",
+        "function": "commands_ok",
+        "group": "valid",
+        "inputs": "command_value() = 1, command_percent() = 1, legacy_checksum() = 1, legacy_scale() = 1, legacy_limit() = 1, legacy_mode() = 1, command_kind() = 2147483647",
+        "checks": [
+         "dönüş == 0",
+         "legacy_errors == 0U",
+         "command_value: 1 çağrı",
+         "command_percent: 1 çağrı",
+         "command_percent(): argüman 1 == 1",
+         "command_percent(): argüman 2 == 240",
+         "legacy_checksum: 1 çağrı",
+         "legacy_checksum(): argüman 2 == 3U",
+         "legacy_scale: 1 çağrı",
+         "legacy_scale(): argüman 1 == 1",
+         "legacy_scale(): argüman 2 == 2U",
+         "legacy_limit: 1 çağrı",
+         "legacy_limit(): argüman 1 == 1",
+         "legacy_mode: 1 çağrı",
+         "legacy_mode(): argüman 1 == 1U",
+         "command_copy: 1 çağrı",
+         "command_kind: 1 çağrı"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "009",
+        "function": "commands_ok",
+        "group": "valid",
+        "inputs": "command_value() = 1, command_percent() = 2147483647, legacy_checksum() = 1, legacy_scale() = 1, legacy_limit() = 1, legacy_mode() = 1, command_kind() = 1",
+        "checks": [
+         "dönüş == 0",
+         "legacy_errors == 0U",
+         "command_value: 1 çağrı",
+         "command_percent: 1 çağrı",
+         "command_percent(): argüman 1 == 1",
+         "command_percent(): argüman 2 == 240",
+         "legacy_checksum: 1 çağrı",
+         "legacy_checksum(): argüman 2 == 3U",
+         "legacy_scale: 1 çağrı",
+         "legacy_scale(): argüman 1 == 1",
+         "legacy_scale(): argüman 2 == 2U",
+         "legacy_limit: 1 çağrı",
+         "legacy_limit(): argüman 1 == 1",
+         "legacy_mode: 1 çağrı",
+         "legacy_mode(): argüman 1 == 1U",
+         "command_copy: 1 çağrı",
+         "command_kind: 1 çağrı"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "010",
+        "function": "commands_ok",
+        "group": "valid",
+        "inputs": "command_value() = 1, command_percent() = 50, legacy_checksum() = 0, legacy_scale() = 2147483647, legacy_limit() = 1, legacy_mode() = 1, command_kind() = 1",
+        "checks": [
+         "dönüş == 0",
+         "legacy_errors == 0U",
+         "command_value: 1 çağrı",
+         "command_percent: 1 çağrı",
+         "command_percent(): argüman 1 == 1",
+         "command_percent(): argüman 2 == 240",
+         "legacy_checksum: 1 çağrı",
+         "legacy_checksum(): argüman 2 == 3U",
+         "legacy_scale: 1 çağrı",
+         "legacy_scale(): argüman 1 == 1",
+         "legacy_scale(): argüman 2 == 2U",
+         "legacy_limit: 1 çağrı",
+         "legacy_limit(): argüman 1 == 1",
+         "legacy_mode: 1 çağrı",
+         "legacy_mode(): argüman 1 == 1U",
+         "command_copy: 1 çağrı",
+         "command_kind: 1 çağrı"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "011",
+        "function": "commands_ok",
+        "group": "valid",
+        "inputs": "command_value() = 1, command_percent() = 50, legacy_checksum() = 0, legacy_scale() = 4, legacy_limit() = 1, legacy_mode() = 255, command_kind() = 1",
+        "checks": [
+         "dönüş == 0",
+         "legacy_errors == 0U",
+         "command_value: 1 çağrı",
+         "command_percent: 1 çağrı",
+         "command_percent(): argüman 1 == 1",
+         "command_percent(): argüman 2 == 240",
+         "legacy_checksum: 1 çağrı",
+         "legacy_checksum(): argüman 2 == 3U",
+         "legacy_scale: 1 çağrı",
+         "legacy_scale(): argüman 1 == 1",
+         "legacy_scale(): argüman 2 == 2U",
+         "legacy_limit: 1 çağrı",
+         "legacy_limit(): argüman 1 == 1",
+         "legacy_mode: 1 çağrı",
+         "legacy_mode(): argüman 1 == 1U",
+         "command_copy: 1 çağrı",
+         "command_kind: 1 çağrı"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "012",
+        "function": "commands_ok",
+        "group": "valid",
+        "inputs": "command_value() = 1, command_percent() = 50, legacy_checksum() = 0, legacy_scale() = 4, legacy_limit() = 2147483647, legacy_mode() = 1, command_kind() = 1",
+        "checks": [
+         "dönüş == 0",
+         "legacy_errors == 0U",
+         "command_value: 1 çağrı",
+         "command_percent: 1 çağrı",
+         "command_percent(): argüman 1 == 1",
+         "command_percent(): argüman 2 == 240",
+         "legacy_checksum: 1 çağrı",
+         "legacy_checksum(): argüman 2 == 3U",
+         "legacy_scale: 1 çağrı",
+         "legacy_scale(): argüman 1 == 1",
+         "legacy_scale(): argüman 2 == 2U",
+         "legacy_limit: 1 çağrı",
+         "legacy_limit(): argüman 1 == 1",
+         "legacy_mode: 1 çağrı",
+         "legacy_mode(): argüman 1 == 1U",
+         "command_copy: 1 çağrı",
+         "command_kind: 1 çağrı"
+        ],
+        "result": "pass"
+       }
+      ],
+      "undefined": []
+     },
+     {
+      "name": "control_step",
+      "line": 32,
+      "skipped": null,
+      "branches": {
+       "covered": 4,
+       "total": 4,
+       "missed": []
+      },
+      "tests": [
+       {
+        "id": "013",
+        "function": "control_step",
+        "group": "silent",
+        "inputs": "history = NULL, state = geçerli, state[0] = (pump_state_t)4, sensor_read_mbar() = PK_OK, pump_step() = PK_OK, rb_push() = PK_OK, pump_duty() = 1",
+        "checks": [
+         "dönüş == 1",
+         "state[0] == PUMP_STOPPED",
+         "state[1] == PUMP_STOPPED",
+         "state[2] == PUMP_STOPPED",
+         "sensor_read_mbar: 1 çağrı",
+         "sensor_read_mbar(): argüman 1 == 0U",
+         "pump_step: 1 çağrı",
+         "pump_step(): argüman 2 == 1U",
+         "rb_push: 1 çağrı",
+         "rb_push(): argüman 2 == 1",
+         "pump_duty: 1 çağrı",
+         "pump_duty(): argüman 1 == 1U"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "014",
+        "function": "control_step",
+        "group": "error",
+        "inputs": "history = geçerli, state = geçerli, sensor_read_mbar() = PK_OK, pump_step() = PK_OK, rb_push() = PK_ERR_NULL, pump_duty() = 1",
+        "checks": [
+         "dönüş == 0",
+         "history.data[0] == 0",
+         "history.data[1] == 0",
+         "history.data[2] == 0",
+         "history.data[3] == 0",
+         "history.data[4] == 0",
+         "history.data[5] == 0",
+         "history.data[6] == 0",
+         "history.data[7] == 0",
+         "history.head == 0U",
+         "history.count == 0U",
+         "state[0] == PUMP_STOPPED",
+         "state[1] == PUMP_STOPPED",
+         "sensor_read_mbar: 1 çağrı",
+         "sensor_read_mbar(): argüman 1 == 0U",
+         "pump_step: 1 çağrı",
+         "pump_step(): argüman 2 == 1U",
+         "rb_push: 1 çağrı",
+         "rb_push(): argüman 2 == 1",
+         "pump_duty: 0 çağrı"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "015",
+        "function": "control_step",
+        "group": "error",
+        "inputs": "history = geçerli, state = geçerli, sensor_read_mbar() = PK_ERR_NULL, pump_step() = PK_OK, rb_push() = PK_OK, pump_duty() = 1",
+        "checks": [
+         "dönüş == 0",
+         "history.data[0] == 0",
+         "history.data[1] == 0",
+         "history.data[2] == 0",
+         "history.data[3] == 0",
+         "history.data[4] == 0",
+         "history.data[5] == 0",
+         "history.data[6] == 0",
+         "history.data[7] == 0",
+         "history.head == 0U",
+         "history.count == 0U",
+         "state[0] == PUMP_STOPPED",
+         "state[1] == PUMP_STOPPED",
+         "sensor_read_mbar: 1 çağrı",
+         "sensor_read_mbar(): argüman 1 == 0U",
+         "pump_step: 0 çağrı",
+         "rb_push: 0 çağrı",
+         "pump_duty: 0 çağrı"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "016",
+        "function": "control_step",
+        "group": "error",
+        "inputs": "history = geçerli, state = NULL, sensor_read_mbar() = PK_ERR_RANGE, pump_step() = PK_ERR_SENSOR, rb_push() = PK_ERR_SENSOR, pump_duty() = 1",
+        "checks": [
+         "dönüş == 0",
+         "history.data[0] == 0",
+         "history.data[1] == 0",
+         "history.data[2] == 0",
+         "history.data[3] == 0",
+         "history.data[4] == 0",
+         "history.data[5] == 0",
+         "history.data[6] == 0",
+         "history.data[7] == 0",
+         "history.head == 0U",
+         "history.count == 0U",
+         "sensor_read_mbar: 1 çağrı",
+         "sensor_read_mbar(): argüman 1 == 0U",
+         "pump_step: 0 çağrı",
+         "rb_push: 0 çağrı",
+         "pump_duty: 0 çağrı"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "017",
+        "function": "control_step",
+        "group": "error",
+        "inputs": "history = geçerli, state = geçerli, sensor_read_mbar() = PK_ERR_FULL, pump_step() = PK_ERR_RANGE, rb_push() = PK_ERR_RANGE, pump_duty() = 1",
+        "checks": [
+         "dönüş == 0",
+         "history.data[0] == 0",
+         "history.data[1] == 0",
+         "history.data[2] == 0",
+         "history.data[3] == 0",
+         "history.data[4] == 0",
+         "history.data[5] == 0",
+         "history.data[6] == 0",
+         "history.data[7] == 0",
+         "history.head == 0U",
+         "history.count == 0U",
+         "state[0] == PUMP_STOPPED",
+         "state[1] == PUMP_STOPPED",
+         "sensor_read_mbar: 1 çağrı",
+         "sensor_read_mbar(): argüman 1 == 0U",
+         "pump_step: 0 çağrı",
+         "rb_push: 0 çağrı",
+         "pump_duty: 0 çağrı"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "018",
+        "function": "control_step",
+        "group": "error",
+        "inputs": "history = geçerli, state = geçerli, sensor_read_mbar() = PK_ERR_EMPTY, pump_step() = PK_ERR_NULL, rb_push() = PK_ERR_FULL, pump_duty() = 1",
+        "checks": [
+         "dönüş == 0",
+         "history.data[0] == 0",
+         "history.data[1] == 0",
+         "history.data[2] == 0",
+         "history.data[3] == 0",
+         "history.data[4] == 0",
+         "history.data[5] == 0",
+         "history.data[6] == 0",
+         "history.data[7] == 0",
+         "history.head == 0U",
+         "history.count == 0U",
+         "state[0] == PUMP_STOPPED",
+         "state[1] == PUMP_STOPPED",
+         "sensor_read_mbar: 1 çağrı",
+         "sensor_read_mbar(): argüman 1 == 0U",
+         "pump_step: 0 çağrı",
+         "rb_push: 0 çağrı",
+         "pump_duty: 0 çağrı"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "019",
+        "function": "control_step",
+        "group": "error",
+        "inputs": "history = geçerli, state = geçerli, sensor_read_mbar() = PK_OK, pump_step() = PK_OK, rb_push() = PK_OK, pump_duty() = 101",
+        "checks": [
+         "dönüş == 0",
+         "history.data[0] == 0",
+         "history.data[1] == 0",
+         "history.data[2] == 0",
+         "history.data[3] == 0",
+         "history.data[4] == 0",
+         "history.data[5] == 0",
+         "history.data[6] == 0",
+         "history.data[7] == 0",
+         "history.head == 0U",
+         "history.count == 0U",
+         "state[0] == PUMP_STOPPED",
+         "state[1] == PUMP_STOPPED",
+         "sensor_read_mbar: 1 çağrı",
+         "sensor_read_mbar(): argüman 1 == 0U",
+         "pump_step: 1 çağrı",
+         "pump_step(): argüman 2 == 1U",
+         "rb_push: 1 çağrı",
+         "rb_push(): argüman 2 == 1",
+         "pump_duty: 1 çağrı",
+         "pump_duty(): argüman 1 == 1U"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "020",
+        "function": "control_step",
+        "group": "error",
+        "inputs": "history = geçerli, state = geçerli, sensor_read_mbar() = PK_OK, pump_step() = PK_ERR_FULL, rb_push() = PK_ERR_EMPTY, pump_duty() = 1",
+        "checks": [
+         "dönüş == 0",
+         "history.data[0] == 0",
+         "history.data[1] == 0",
+         "history.data[2] == 0",
+         "history.data[3] == 0",
+         "history.data[4] == 0",
+         "history.data[5] == 0",
+         "history.data[6] == 0",
+         "history.data[7] == 0",
+         "history.head == 0U",
+         "history.count == 0U",
+         "state[0] == PUMP_STOPPED",
+         "state[1] == PUMP_STOPPED",
+         "sensor_read_mbar: 1 çağrı",
+         "sensor_read_mbar(): argüman 1 == 0U",
+         "pump_step: 1 çağrı",
+         "pump_step(): argüman 2 == 1U",
+         "rb_push: 0 çağrı",
+         "pump_duty: 0 çağrı"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "021",
+        "function": "control_step",
+        "group": "error",
+        "inputs": "history = geçerli, state = geçerli, sensor_read_mbar() = PK_ERR_SENSOR, pump_step() = PK_ERR_EMPTY, rb_push() = PK_OK, pump_duty() = 1",
+        "checks": [
+         "dönüş == 0",
+         "history.data[0] == 0",
+         "history.data[1] == 0",
+         "history.data[2] == 0",
+         "history.data[3] == 0",
+         "history.data[4] == 0",
+         "history.data[5] == 0",
+         "history.data[6] == 0",
+         "history.data[7] == 0",
+         "history.head == 0U",
+         "history.count == 0U",
+         "state[0] == PUMP_STOPPED",
+         "state[1] == PUMP_STOPPED",
+         "sensor_read_mbar: 1 çağrı",
+         "sensor_read_mbar(): argüman 1 == 0U",
+         "pump_step: 0 çağrı",
+         "rb_push: 0 çağrı",
+         "pump_duty: 0 çağrı"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "022",
+        "function": "control_step",
+        "group": "valid",
+        "inputs": "history = geçerli, state = geçerli, sensor_read_mbar() = PK_OK, pump_step() = PK_OK, rb_push() = PK_OK, pump_duty() = 100",
+        "checks": [
+         "dönüş == 1",
+         "history.data[0] == 0",
+         "history.data[1] == 0",
+         "history.data[2] == 0",
+         "history.data[3] == 0",
+         "history.data[4] == 0",
+         "history.data[5] == 0",
+         "history.data[6] == 0",
+         "history.data[7] == 0",
+         "history.head == 0U",
+         "history.count == 0U",
+         "state[0] == PUMP_STOPPED",
+         "state[1] == PUMP_STOPPED",
+         "sensor_read_mbar: 1 çağrı",
+         "sensor_read_mbar(): argüman 1 == 0U",
+         "pump_step: 1 çağrı",
+         "pump_step(): argüman 2 == 1U",
+         "rb_push: 1 çağrı",
+         "rb_push(): argüman 2 == 1",
+         "pump_duty: 1 çağrı",
+         "pump_duty(): argüman 1 == 1U"
+        ],
+        "result": "pass"
+       }
+      ],
+      "undefined": []
+     },
+     {
+      "name": "main",
+      "line": 48,
+      "skipped": "main programın giriş noktasıdır, birim testi yapılmaz",
+      "branches": {
+       "covered": 0,
+       "total": 8,
+       "missed": [
+        {
+         "line": 57,
+         "outcome": "true"
+        },
+        {
+         "line": 57,
+         "outcome": "false"
+        },
+        {
+         "line": 61,
+         "outcome": "true"
+        },
+        {
+         "line": 61,
+         "outcome": "false"
+        },
+        {
+         "line": 63,
+         "outcome": "true"
+        },
+        {
+         "line": 63,
+         "outcome": "false"
+        },
+        {
+         "line": 69,
+         "outcome": "true"
+        },
+        {
+         "line": 69,
+         "outcome": "false"
+        }
+       ]
+      },
+      "tests": [],
+      "undefined": []
+     }
+    ],
+    "run": {
+     "compiled": true,
+     "output": "src/main.c\n[RUN ] 001 [GECERLI] commands_ok: command_value() = 1, command_percent() = 50, legacy_checksum() = 0, legacy_scale() = 4, legacy_limit() = 1, legacy_mode() = 1, command_kind() = 1\n[ OK ] 001\n[RUN ] 002 [GECERLI] commands_ok: command_value() = 1, command_percent() = 1, legacy_checksum() = 1, legacy_scale() = 1, legacy_limit() = 1, legacy_mode() = 1, command_kind() = 1\n[ OK ] 002\n[RUN ] 003 [GECERLI] commands_ok: command_value() = 1, command_percent() = 50, legacy_checksum() = 0, legacy_scale() = 4, legacy_limit() = 1, legacy_mode() = 8, command_kind() = 1\n[ OK ] 003\n[RUN ] 004 [GECERLI] commands_ok: command_value() = 1, command_percent() = 1, legacy_checksum() = 1, legacy_scale() = 1, legacy_limit() = 1, legacy_mode() = 1, command_kind() = 0\n[ OK ] 004\n[RUN ] 005 [GECERLI] commands_ok: command_value() = 1, command_percent() = 50, legacy_checksum() = 1, legacy_scale() = 1, legacy_limit() = 1, legacy_mode() = 1, command_kind() = 1\n[ OK ] 005\n[RUN ] 006 [GECERLI] commands_ok: command_value() = 1, command_percent() = 50, legacy_checksum() = 0, legacy_scale() = 1, legacy_limit() = 1, legacy_mode() = 1, command_kind() = 1\n[ OK ] 006\n[RUN ] 007 [GECERLI] commands_ok: command_value() = 1, command_percent() = 50, legacy_checksum() = 0, legacy_scale() = 4, legacy_limit() = 0, legacy_mode() = 1, command_kind() = 1\n[ OK ] 007\n[RUN ] 008 [GECERLI] commands_ok: command_value() = 1, command_percent() = 1, legacy_checksum() = 1, legacy_scale() = 1, legacy_limit() = 1, legacy_mode() = 1, command_kind() = 2147483647\n[ OK ] 008\n[RUN ] 009 [GECERLI] commands_ok: command_value() = 1, command_percent() = 2147483647, legacy_checksum() = 1, legacy_scale() = 1, legacy_limit() = 1, legacy_mode() = 1, command_kind() = 1\n[ OK ] 009\n[RUN ] 010 [GECERLI] commands_ok: command_value() = 1, command_percent() = 50, legacy_checksum() = 0, legacy_scale() = 2147483647, legacy_limit() = 1, legacy_mode() = 1, command_kind() = 1\n[ OK ] 010\n[RUN ] 011 [GECERLI] commands_ok: command_value() = 1, command_percent() = 50, legacy_checksum() = 0, legacy_scale() = 4, legacy_limit() = 1, legacy_mode() = 255, command_kind() = 1\n[ OK ] 011\n[RUN ] 012 [GECERLI] commands_ok: command_value() = 1, command_percent() = 50, legacy_checksum() = 0, legacy_scale() = 4, legacy_limit() = 2147483647, legacy_mode() = 1, command_kind() = 1\n[ OK ] 012\n[RUN ] 013 [SESSIZ] control_step: history = NULL, state = gecerli, state[0] = (pump_state_t)4, sensor_read_mbar() = PK_OK, pump_step() = PK_OK, rb_push() = PK_OK, pump_duty() = 1\n[ OK ] 013\n[RUN ] 014 [HATA] control_step: history = gecerli, state = gecerli, sensor_read_mbar() = PK_OK, pump_step() = PK_OK, rb_push() = PK_ERR_NULL, pump_duty() = 1\n[ OK ] 014\n[RUN ] 015 [HATA] control_step: history = gecerli, state = gecerli, sensor_read_mbar() = PK_ERR_NULL, pump_step() = PK_OK, rb_push() = PK_OK, pump_duty() = 1\n[ OK ] 015\n[RUN ] 016 [HATA] control_step: history = gecerli, state = NULL, sensor_read_mbar() = PK_ERR_RANGE, pump_step() = PK_ERR_SENSOR, rb_push() = PK_ERR_SENSOR, pump_duty() = 1\n[ OK ] 016\n[RUN ] 017 [HATA] control_step: history = gecerli, state = gecerli, sensor_read_mbar() = PK_ERR_FULL, pump_step() = PK_ERR_RANGE, rb_push() = PK_ERR_RANGE, pump_duty() = 1\n[ OK ] 017\n[RUN ] 018 [HATA] control_step: history = gecerli, state = gecerli, sensor_read_mbar() = PK_ERR_EMPTY, pump_step() = PK_ERR_NULL, rb_push() = PK_ERR_FULL, pump_duty() = 1\n[ OK ] 018\n[RUN ] 019 [HATA] control_step: history = gecerli, state = gecerli, sensor_read_mbar() = PK_OK, pump_step() = PK_OK, rb_push() = PK_OK, pump_duty() = 101\n[ OK ] 019\n[RUN ] 020 [HATA] control_step: history = gecerli, state = gecerli, sensor_read_mbar() = PK_OK, pump_step() = PK_ERR_FULL, rb_push() = PK_ERR_EMPTY, pump_duty() = 1\n[ OK ] 020\n[RUN ] 021 [HATA] control_step: history = gecerli, state = gecerli, sensor_read_mbar() = PK_ERR_SENSOR, pump_step() = PK_ERR_EMPTY, rb_push() = PK_OK, pump_duty() = 1\n[ OK ] 021\n[RUN ] 022 [GECERLI] control_step: history = gecerli, state = gecerli, sensor_read_mbar() = PK_OK, pump_step() = PK_OK, rb_push() = PK_OK, pump_duty() = 100\n[ OK ] 022\nTOTAL run=22 passed=22 failed=0 skipped=0\n",
+     "passed": 22,
+     "failed": 0
+    }
+   },
+   {
+    "file": "src/pump.c",
+    "program": "test_src_pump",
+    "skipped": null,
+    "functions": [
+     {
+      "name": "pump_step",
+      "line": 9,
+      "skipped": null,
+      "branches": {
+       "covered": 13,
+       "total": 13,
+       "missed": []
+      },
+      "tests": [
+       {
+        "id": "001",
+        "function": "pump_step",
+        "group": "valid",
+        "inputs": "state = geçerli, mbar = 0",
+        "checks": [
+         "dönüş == PK_OK",
+         "state[0] == PUMP_STARTING",
+         "state[1] == PUMP_STOPPED",
+         "state[2] == PUMP_STOPPED"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "002",
+        "function": "pump_step",
+        "group": "valid",
+        "inputs": "state = geçerli, state[0] = PUMP_RUNNING, mbar = 9000",
+        "checks": [
+         "dönüş == PK_OK",
+         "state[0] == PUMP_STOPPED",
+         "state[1] == PUMP_STOPPED",
+         "state[2] == PUMP_STOPPED"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "003",
+        "function": "pump_step",
+        "group": "silent",
+        "inputs": "state = geçerli, state[0] = (pump_state_t)4, mbar = 4294967295",
+        "checks": [
+         "dönüş == PK_OK",
+         "state[0] == PUMP_FAULT",
+         "state[1] == PUMP_STOPPED",
+         "state[2] == PUMP_STOPPED"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "004",
+        "function": "pump_step",
+        "group": "error",
+        "inputs": "state = NULL, mbar = 1",
+        "checks": [
+         "dönüş == PK_ERR_NULL"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "005",
+        "function": "pump_step",
+        "group": "valid",
+        "inputs": "state = geçerli, mbar = 9000",
+        "checks": [
+         "dönüş == PK_OK",
+         "state[0] == PUMP_STOPPED",
+         "state[1] == PUMP_STOPPED"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "006",
+        "function": "pump_step",
+        "group": "valid",
+        "inputs": "state = geçerli, state[0] = PUMP_RUNNING, mbar = 1",
+        "checks": [
+         "dönüş == PK_OK",
+         "state[0] == PUMP_RUNNING",
+         "state[1] == PUMP_STOPPED"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "007",
+        "function": "pump_step",
+        "group": "error",
+        "inputs": "state = geçerli, state[0] = (pump_state_t)4, mbar = 1",
+        "checks": [
+         "dönüş == PK_ERR_RANGE",
+         "state[0] == (pump_state_t)4",
+         "state[1] == PUMP_STOPPED"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "008",
+        "function": "pump_step",
+        "group": "valid",
+        "inputs": "state = geçerli, mbar = 2000",
+        "checks": [
+         "dönüş == PK_OK",
+         "state[0] == PUMP_STOPPED",
+         "state[1] == PUMP_STOPPED"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "009",
+        "function": "pump_step",
+        "group": "valid",
+        "inputs": "state = geçerli, state[0] = PUMP_STARTING, mbar = 1",
+        "checks": [
+         "dönüş == PK_OK",
+         "state[0] == PUMP_RUNNING",
+         "state[1] == PUMP_STOPPED",
+         "state[2] == PUMP_STOPPED"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "010",
+        "function": "pump_step",
+        "group": "valid",
+        "inputs": "state = geçerli, state[0] = PUMP_FAULT, mbar = 1",
+        "checks": [
+         "dönüş == PK_OK",
+         "state[0] == PUMP_FAULT",
+         "state[1] == PUMP_STOPPED"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "011",
+        "function": "pump_step",
+        "group": "valid",
+        "inputs": "state = geçerli, state[0] = PUMP_RUNNING, mbar = 6000",
+        "checks": [
+         "dönüş == PK_OK",
+         "state[0] == PUMP_STOPPED",
+         "state[1] == PUMP_STOPPED",
+         "state[2] == PUMP_STOPPED"
+        ],
+        "result": "pass"
+       }
+      ],
+      "undefined": []
+     },
+     {
+      "name": "pump_duty",
+      "line": 52,
+      "skipped": null,
+      "branches": {
+       "covered": 4,
+       "total": 4,
+       "missed": []
+      },
+      "tests": [
+       {
+        "id": "012",
+        "function": "pump_duty",
+        "group": "valid",
+        "inputs": "mbar = 4294967295",
+        "checks": [
+         "dönüş == 0U"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "013",
+        "function": "pump_duty",
+        "group": "valid",
+        "inputs": "mbar = 0",
+        "checks": [
+         "dönüş == 100U"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "014",
+        "function": "pump_duty",
+        "group": "valid",
+        "inputs": "mbar = 2000",
+        "checks": [
+         "dönüş == 100U"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "015",
+        "function": "pump_duty",
+        "group": "valid",
+        "inputs": "mbar = 6000",
+        "checks": [
+         "dönüş == 0U"
+        ],
+        "result": "pass"
+       }
+      ],
+      "undefined": []
+     }
+    ],
+    "run": {
+     "compiled": true,
+     "output": "src/pump.c\n[RUN ] 001 [GECERLI] pump_step: state = gecerli, mbar = 0\n[ OK ] 001\n[RUN ] 002 [GECERLI] pump_step: state = gecerli, state[0] = PUMP_RUNNING, mbar = 9000\n[ OK ] 002\n[RUN ] 003 [SESSIZ] pump_step: state = gecerli, state[0] = (pump_state_t)4, mbar = 4294967295\n[ OK ] 003\n[RUN ] 004 [HATA] pump_step: state = NULL, mbar = 1\n[ OK ] 004\n[RUN ] 005 [GECERLI] pump_step: state = gecerli, mbar = 9000\n[ OK ] 005\n[RUN ] 006 [GECERLI] pump_step: state = gecerli, state[0] = PUMP_RUNNING, mbar = 1\n[ OK ] 006\n[RUN ] 007 [HATA] pump_step: state = gecerli, state[0] = (pump_state_t)4, mbar = 1\n[ OK ] 007\n[RUN ] 008 [GECERLI] pump_step: state = gecerli, mbar = 2000\n[ OK ] 008\n[RUN ] 009 [GECERLI] pump_step: state = gecerli, state[0] = PUMP_STARTING, mbar = 1\n[ OK ] 009\n[RUN ] 010 [GECERLI] pump_step: state = gecerli, state[0] = PUMP_FAULT, mbar = 1\n[ OK ] 010\n[RUN ] 011 [GECERLI] pump_step: state = gecerli, state[0] = PUMP_RUNNING, mbar = 6000\n[ OK ] 011\n[RUN ] 012 [GECERLI] pump_duty: mbar = 4294967295\n[ OK ] 012\n[RUN ] 013 [GECERLI] pump_duty: mbar = 0\n[ OK ] 013\n[RUN ] 014 [GECERLI] pump_duty: mbar = 2000\n[ OK ] 014\n[RUN ] 015 [GECERLI] pump_duty: mbar = 6000\n[ OK ] 015\nTOTAL run=15 passed=15 failed=0 skipped=0\n",
+     "passed": 15,
+     "failed": 0
+    }
+   },
+   {
+    "file": "src/ring_buffer.c",
+    "program": "test_src_ring_buffer",
+    "skipped": null,
+    "functions": [
+     {
+      "name": "rb_init",
+      "line": 5,
+      "skipped": null,
+      "branches": {
+       "covered": 2,
+       "total": 2,
+       "missed": []
+      },
+      "tests": [
+       {
+        "id": "001",
+        "function": "rb_init",
+        "group": "error",
+        "inputs": "rb = NULL",
+        "checks": [
+         "dönüş == PK_ERR_NULL"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "002",
+        "function": "rb_init",
+        "group": "valid",
+        "inputs": "rb = geçerli",
+        "checks": [
+         "dönüş == PK_OK",
+         "rb.data[0] == 0",
+         "rb.data[1] == 0",
+         "rb.data[2] == 0",
+         "rb.data[3] == 0",
+         "rb.data[4] == 0",
+         "rb.data[5] == 0",
+         "rb.data[6] == 0",
+         "rb.data[7] == 0",
+         "rb.head == 0U",
+         "rb.count == 0U"
+        ],
+        "result": "pass"
+       }
+      ],
+      "undefined": []
+     },
+     {
+      "name": "rb_push",
+      "line": 22,
+      "skipped": null,
+      "branches": {
+       "covered": 8,
+       "total": 8,
+       "missed": []
+      },
+      "tests": [
+       {
+        "id": "003",
+        "function": "rb_push",
+        "group": "valid",
+        "inputs": "rb = geçerli, value = 32767",
+        "checks": [
+         "dönüş == PK_OK",
+         "rb.data[0] == 1",
+         "rb.data[1] == 32767",
+         "rb.data[2] == 1",
+         "rb.data[3] == 1",
+         "rb.data[4] == 1",
+         "rb.data[5] == 1",
+         "rb.data[6] == 1",
+         "rb.data[7] == 1",
+         "rb.head == 2U",
+         "rb.count == 2U"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "004",
+        "function": "rb_push",
+        "group": "error",
+        "inputs": "rb = geçerli, rb->count = 8, value = -32768",
+        "checks": [
+         "dönüş == PK_ERR_FULL",
+         "rb.data[0] == 1",
+         "rb.data[1] == 1",
+         "rb.data[2] == 1",
+         "rb.data[3] == 1",
+         "rb.data[4] == 1",
+         "rb.data[5] == 1",
+         "rb.data[6] == 1",
+         "rb.data[7] == 1",
+         "rb.head == 1U",
+         "rb.count == 8U"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "005",
+        "function": "rb_push",
+        "group": "error",
+        "inputs": "rb = geçerli, rb->head = 8, value = 1",
+        "checks": [
+         "dönüş == PK_ERR_RANGE",
+         "rb.data[0] == 1",
+         "rb.data[1] == 1",
+         "rb.data[2] == 1",
+         "rb.data[3] == 1",
+         "rb.data[4] == 1",
+         "rb.data[5] == 1",
+         "rb.data[6] == 1",
+         "rb.data[7] == 1",
+         "rb.head == 8U",
+         "rb.count == 1U"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "006",
+        "function": "rb_push",
+        "group": "error",
+        "inputs": "rb = NULL, value = 1",
+        "checks": [
+         "dönüş == PK_ERR_NULL"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "007",
+        "function": "rb_push",
+        "group": "valid",
+        "inputs": "rb = geçerli, rb->head = 7, value = 1",
+        "checks": [
+         "dönüş == PK_OK",
+         "rb.data[0] == 1",
+         "rb.data[1] == 1",
+         "rb.data[2] == 1",
+         "rb.data[3] == 1",
+         "rb.data[4] == 1",
+         "rb.data[5] == 1",
+         "rb.data[6] == 1",
+         "rb.data[7] == 1",
+         "rb.head == 0U",
+         "rb.count == 2U"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "008",
+        "function": "rb_push",
+        "group": "error",
+        "inputs": "rb = geçerli, rb->count = 9, value = 1",
+        "checks": [
+         "dönüş == PK_ERR_FULL",
+         "rb.data[0] == 1",
+         "rb.data[1] == 1",
+         "rb.data[2] == 1",
+         "rb.data[3] == 1",
+         "rb.data[4] == 1",
+         "rb.data[5] == 1",
+         "rb.data[6] == 1",
+         "rb.data[7] == 1",
+         "rb.head == 1U",
+         "rb.count == 9U"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "009",
+        "function": "rb_push",
+        "group": "error",
+        "inputs": "rb = geçerli, rb->head = 9, value = 1",
+        "checks": [
+         "dönüş == PK_ERR_RANGE",
+         "rb.data[0] == 1",
+         "rb.data[1] == 1",
+         "rb.data[2] == 1",
+         "rb.data[3] == 1",
+         "rb.data[4] == 1",
+         "rb.data[5] == 1",
+         "rb.data[6] == 1",
+         "rb.data[7] == 1",
+         "rb.head == 9U",
+         "rb.count == 1U"
+        ],
+        "result": "pass"
+       }
+      ],
+      "undefined": []
+     },
+     {
+      "name": "rb_average",
+      "line": 51,
+      "skipped": null,
+      "branches": {
+       "covered": 8,
+       "total": 8,
+       "missed": []
+      },
+      "tests": [
+       {
+        "id": "010",
+        "function": "rb_average",
+        "group": "valid",
+        "inputs": "rb = geçerli, average = geçerli",
+        "checks": [
+         "dönüş == PK_OK",
+         "average[0] == 1",
+         "average[1] == 2"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "011",
+        "function": "rb_average",
+        "group": "error",
+        "inputs": "rb = geçerli, average = NULL",
+        "checks": [
+         "dönüş == PK_ERR_NULL"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "012",
+        "function": "rb_average",
+        "group": "error",
+        "inputs": "rb = geçerli, rb->count = 0, average = geçerli",
+        "checks": [
+         "dönüş == PK_ERR_EMPTY",
+         "average[0] == 1",
+         "average[1] == 2"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "013",
+        "function": "rb_average",
+        "group": "error",
+        "inputs": "rb = geçerli, rb->count = 9, average = geçerli",
+        "checks": [
+         "dönüş == PK_ERR_RANGE",
+         "average[0] == 1",
+         "average[1] == 2"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "014",
+        "function": "rb_average",
+        "group": "valid",
+        "inputs": "rb = geçerli, rb->count = 8, average = geçerli",
+        "checks": [
+         "dönüş == PK_OK",
+         "average[0] == 1",
+         "average[1] == 2"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "015",
+        "function": "rb_average",
+        "group": "error",
+        "inputs": "rb = NULL, average = geçerli",
+        "checks": [
+         "dönüş == PK_ERR_NULL",
+         "average[0] == 1",
+         "average[1] == 2"
+        ],
+        "result": "pass"
+       }
+      ],
+      "undefined": []
+     }
+    ],
+    "run": {
+     "compiled": true,
+     "output": "src/ring_buffer.c\n[RUN ] 001 [HATA] rb_init: rb = NULL\n[ OK ] 001\n[RUN ] 002 [GECERLI] rb_init: rb = gecerli\n[ OK ] 002\n[RUN ] 003 [GECERLI] rb_push: rb = gecerli, value = 32767\n[ OK ] 003\n[RUN ] 004 [HATA] rb_push: rb = gecerli, rb->count = 8, value = -32768\n[ OK ] 004\n[RUN ] 005 [HATA] rb_push: rb = gecerli, rb->head = 8, value = 1\n[ OK ] 005\n[RUN ] 006 [HATA] rb_push: rb = NULL, value = 1\n[ OK ] 006\n[RUN ] 007 [GECERLI] rb_push: rb = gecerli, rb->head = 7, value = 1\n[ OK ] 007\n[RUN ] 008 [HATA] rb_push: rb = gecerli, rb->count = 9, value = 1\n[ OK ] 008\n[RUN ] 009 [HATA] rb_push: rb = gecerli, rb->head = 9, value = 1\n[ OK ] 009\n[RUN ] 010 [GECERLI] rb_average: rb = gecerli, average = gecerli\n[ OK ] 010\n[RUN ] 011 [HATA] rb_average: rb = gecerli, average = NULL\n[ OK ] 011\n[RUN ] 012 [HATA] rb_average: rb = gecerli, rb->count = 0, average = gecerli\n[ OK ] 012\n[RUN ] 013 [HATA] rb_average: rb = gecerli, rb->count = 9, average = gecerli\n[ OK ] 013\n[RUN ] 014 [GECERLI] rb_average: rb = gecerli, rb->count = 8, average = gecerli\n[ OK ] 014\n[RUN ] 015 [HATA] rb_average: rb = NULL, average = gecerli\n[ OK ] 015\nTOTAL run=15 passed=15 failed=0 skipped=0\n",
+     "passed": 15,
+     "failed": 0
+    }
+   },
+   {
+    "file": "src/sensor.c",
+    "program": "test_src_sensor",
+    "skipped": null,
+    "functions": [
+     {
+      "name": "sensor_read_mbar",
+      "line": 11,
+      "skipped": null,
+      "branches": {
+       "covered": 8,
+       "total": 8,
+       "missed": []
+      },
+      "tests": [
+       {
+        "id": "001",
+        "function": "sensor_read_mbar",
+        "group": "valid",
+        "inputs": "channel = 0, mbar = geçerli, adc_read() = 1",
+        "checks": [
+         "dönüş == PK_OK",
+         "mbar[0] == 2U",
+         "mbar[1] == 2U",
+         "mbar[2] == 3U",
+         "adc_read: 1 çağrı",
+         "adc_read(): argüman 1 == 0U"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "002",
+        "function": "sensor_read_mbar",
+        "group": "error",
+        "inputs": "channel = 255, mbar = geçerli, adc_read() = 1",
+        "checks": [
+         "dönüş == PK_ERR_RANGE",
+         "mbar[0] == 1U",
+         "mbar[1] == 2U",
+         "adc_read: 0 çağrı"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "003",
+        "function": "sensor_read_mbar",
+        "group": "error",
+        "inputs": "channel = 1, mbar = geçerli, adc_read() = 1, adc_read():*raw = 65535",
+        "checks": [
+         "dönüş == PK_ERR_SENSOR",
+         "mbar[0] == 1U",
+         "mbar[1] == 2U",
+         "adc_read: 1 çağrı",
+         "adc_read(): argüman 1 == 1U"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "004",
+        "function": "sensor_read_mbar",
+        "group": "error",
+        "inputs": "channel = 1, mbar = NULL, adc_read() = 1",
+        "checks": [
+         "dönüş == PK_ERR_NULL",
+         "adc_read: 0 çağrı"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "005",
+        "function": "sensor_read_mbar",
+        "group": "valid",
+        "inputs": "channel = 1, mbar = geçerli, adc_read() = 1, adc_read():*raw = 4095",
+        "checks": [
+         "dönüş == PK_OK",
+         "mbar[0] == 10000U",
+         "mbar[1] == 2U",
+         "mbar[2] == 3U",
+         "adc_read: 1 çağrı",
+         "adc_read(): argüman 1 == 1U"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "006",
+        "function": "sensor_read_mbar",
+        "group": "error",
+        "inputs": "channel = 1, mbar = geçerli, adc_read() = 0",
+        "checks": [
+         "dönüş == PK_ERR_SENSOR",
+         "mbar[0] == 1U",
+         "mbar[1] == 2U",
+         "adc_read: 1 çağrı",
+         "adc_read(): argüman 1 == 1U"
+        ],
+        "result": "pass"
+       },
+       {
+        "id": "007",
+        "function": "sensor_read_mbar",
+        "group": "error",
+        "inputs": "channel = 4, mbar = geçerli, adc_read() = 1",
+        "checks": [
+         "dönüş == PK_ERR_RANGE",
+         "mbar[0] == 1U",
+         "mbar[1] == 2U",
+         "adc_read: 0 çağrı"
+        ],
+        "result": "pass"
+       }
+      ],
+      "undefined": []
+     }
+    ],
+    "run": {
+     "compiled": true,
+     "output": "src/sensor.c\n[RUN ] 001 [GECERLI] sensor_read_mbar: channel = 0, mbar = gecerli, adc_read() = 1\n[ OK ] 001\n[RUN ] 002 [HATA] sensor_read_mbar: channel = 255, mbar = gecerli, adc_read() = 1\n[ OK ] 002\n[RUN ] 003 [HATA] sensor_read_mbar: channel = 1, mbar = gecerli, adc_read() = 1, adc_read():*raw = 65535\n[ OK ] 003\n[RUN ] 004 [HATA] sensor_read_mbar: channel = 1, mbar = NULL, adc_read() = 1\n[ OK ] 004\n[RUN ] 005 [GECERLI] sensor_read_mbar: channel = 1, mbar = gecerli, adc_read() = 1, adc_read():*raw = 4095\n[ OK ] 005\n[RUN ] 006 [HATA] sensor_read_mbar: channel = 1, mbar = gecerli, adc_read() = 0\n[ OK ] 006\n[RUN ] 007 [HATA] sensor_read_mbar: channel = 4, mbar = gecerli, adc_read() = 1\n[ OK ] 007\nTOTAL run=7 passed=7 failed=0 skipped=0\n",
+     "passed": 7,
+     "failed": 0
+    }
+   }
+  ]
+ }
+}
