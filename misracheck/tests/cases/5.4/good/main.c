@@ -1,0 +1,2 @@
+#define engine_exhaust_gas_temperature_raw 1
+#define engine_exhaust_gas_temperature_scaled 2

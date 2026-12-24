@@ -1,0 +1,2 @@
+const char *a = "(Date should be in the form ??-??-??)"; /* HATA */
+int b??(2??); /* HATA */
