@@ -1,0 +1,5 @@
+# Output and personal files of MCUXpresso IDE
+Debug/
+Release/
+*.launch
+.settings/language.settings.xml
