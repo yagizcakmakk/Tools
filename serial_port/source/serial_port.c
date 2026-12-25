@@ -7,53 +7,56 @@
 
 #include <stddef.h>
 
-#define LENGTH_OFFSET (SERIAL_PORT_HEADER_SIZE)                 /* Position of the length field in a packet */
-#define DATA_OFFSET   (LENGTH_OFFSET + SERIAL_PORT_LENGTH_SIZE) /* Position of the data in a packet */
-#define ALL_BITS      (0xFFU)                                   /* XOR with this inverts a byte */
+#define LENGTH_OFFSET   (SERIAL_PORT_HEADER_SIZE)                               /* Position of the length field in a packet */
+#define DATA_OFFSET     (LENGTH_OFFSET + SERIAL_PORT_LENGTH_SIZE)               /* Position of the data in a packet */
+#define PACKET_SIZE_MAX (SERIAL_PORT_DATA_SIZE_MAX + SERIAL_PORT_OVERHEAD_SIZE) /* Longest packet of all ports in bytes */
 
-/* Field that is being received. The values differ from each other in at least 8 bits. */
+/* Field that is being received. The values differ from each other in at least 8 bits, so a bit error is no other state. */
 #define STATE_HEADER (0x55AAU) /* Searching for the header */
 #define STATE_LENGTH (0xAA55U) /* Receiving the length field */
 #define STATE_DATA   (0x5AA5U) /* Receiving the data */
 #define STATE_CRC    (0xA55AU) /* Receiving the CRC field */
+#define STATE_NONE   (0x0000U) /* Not a state: the byte cannot be stored */
 
-static SerialPort_Status_t        CheckConfig(const SerialPort_Config_t *config);
-static SerialPort_Status_t        CheckSizes(const SerialPort_Config_t *config);
-static void                       SetConfig(SerialPort_t *port, const SerialPort_Config_t *config);
-static const SerialPort_Config_t *GetConfig(const SerialPort_t *port);
-static void                       RepairConfig(SerialPort_t *port, const SerialPort_Config_t *config);
-static void                       SetVariable(SerialPort_Variable_t *variable, uint32_t value);
-static uint32_t                   GetWrongBits(const SerialPort_Variable_t *variable);
-static void                       CopyBytes(volatile uint8_t *destination, const uint8_t *source, uint32_t size);
-static void                       WriteField(volatile uint8_t *field, uint32_t size, SerialPort_ByteOrder_t byteOrder,
-                                             uint32_t value);
-static uint32_t                   ReadField(const uint8_t *field, uint32_t size, SerialPort_ByteOrder_t byteOrder);
-static SerialPort_Status_t        SendPacket(const SerialPort_Config_t *config, const uint8_t *data, uint16_t length);
-static uint32_t                   BuildPacket(const SerialPort_Config_t *config, const uint8_t *data, uint16_t length);
-static void                       WriteContents(const SerialPort_Config_t *config, const uint8_t *data, uint16_t length);
-static void                       ClearFlags(SerialPort_Flags_t *flags);
-static void                       UpdateCommError(SerialPort_Flags_t *flags);
-static void                       ResetReceiver(SerialPort_t *port);
-static void                       RestartParser(SerialPort_t *port);
-static void                       CheckReceiver(SerialPort_t *port);
-static void                       RepairReceiver(SerialPort_t *port);
-static void                       ReadBytes(SerialPort_t *port, const SerialPort_Config_t *config);
-static void                       ParseByte(SerialPort_t *port, const SerialPort_Config_t *config, uint8_t data);
-static void                       ParseHeader(SerialPort_t *port, const SerialPort_Config_t *config, uint32_t count);
-static void                       ParseLength(SerialPort_t *port, const SerialPort_Config_t *config, uint32_t count);
-static void                       ParseData(SerialPort_t *port, uint32_t count);
-static void                       ParseCrc(SerialPort_t *port, const SerialPort_Config_t *config, uint32_t count);
-static SerialPort_Flag_t          IsCrcRight(const SerialPort_Config_t *config, uint32_t crcOffset);
-static void                       KeepData(SerialPort_t *port, const SerialPort_Config_t *config, uint32_t length);
-static void                       CopyToRxData(const SerialPort_Config_t *config, uint32_t length);
-static void                       UpdateTimeout(SerialPort_t *port, const SerialPort_Config_t *config);
-static SerialPort_Flag_t          IsDataIntact(const SerialPort_Config_t *config, const uint8_t *data, uint32_t length);
-static SerialPort_Status_t        TakeData(SerialPort_t *port, const SerialPort_Config_t *config, uint8_t *data,
-                                           uint32_t dataSize, uint16_t *length);
+#define AREAS_PER_PORT (3U)                                           /* Buffers of a port: txBuffer, rxBuffer and rxData */
+#define AREA_COUNT     (1U + (AREAS_PER_PORT * SERIAL_PORT_ID_COUNT)) /* The object and the buffers of all ports */
 
-SerialPort_Status_t SerialPort_Init(SerialPort_t *port, const SerialPort_Config_t *config)
+/* Part of the memory: start .. start + size - 1 */
+typedef struct
 {
-    SerialPort_Status_t status; /* Return value */
+    uintptr_t start; /* First address */
+    uintptr_t size;  /* Number of bytes */
+} memoryArea_t;
+
+static serialPortStatus_t checkConfig(const serialPort_t *port, const serialPortConfig_t *config);
+static serialPortStatus_t checkSizes(const serialPortConfig_t *config);
+static serialPortStatus_t checkMemory(const serialPort_t *port, const serialPortConfig_t *config);
+static void setAreas(memoryArea_t *areas, const serialPortConfig_t *config);
+static const serialPortConfig_t *getConfig(const serialPort_t *port);
+static void copyBytes(uint8_t *destination, const uint8_t *source, uint32_t size);
+static void writeField(uint8_t *field, uint32_t size, serialPortByteOrder_t byteOrder, uint32_t value);
+static uint32_t readField(const uint8_t *field, uint32_t size, serialPortByteOrder_t byteOrder);
+static uint32_t buildPacket(const serialPortConfig_t *config, const uint8_t *data, uint16_t length);
+static void clearFlags(serialPortFlags_t *flags);
+static void updateCommError(serialPortFlags_t *flags);
+static void mirrorFlags(serialPort_t *port);
+static uint32_t getWrongFlagBits(const serialPort_t *port);
+static void setUnreadLength(serialPort_t *port, uint32_t length);
+static void restartParser(serialPort_t *port);
+static void readBytes(serialPort_t *port, const serialPortConfig_t *config);
+static void parseByte(serialPort_t *port, const serialPortConfig_t *config, uint8_t data);
+static void parseHeader(serialPort_t *port, const serialPortConfig_t *config);
+static void parseLength(serialPort_t *port, const serialPortConfig_t *config);
+static void parseData(serialPort_t *port);
+static void parseCrc(serialPort_t *port, const serialPortConfig_t *config);
+static void keepData(serialPort_t *port, const serialPortConfig_t *config, uint32_t length);
+static void updateTimeout(serialPort_t *port, const serialPortConfig_t *config);
+static serialPortStatus_t takeData(serialPort_t *port, const serialPortConfig_t *config, uint8_t *data, uint32_t dataSize,
+                                   uint16_t *length);
+
+serialPortStatus_t serialPortInit(serialPort_t *port, const serialPortConfig_t *config)
+{
+    serialPortStatus_t status; /* Return value */
 
     /* SP-05, SP-06, SP-15 */
     if ((port == NULL) || (config == NULL))
@@ -62,47 +65,66 @@ SerialPort_Status_t SerialPort_Init(SerialPort_t *port, const SerialPort_Config_
     }
     else
     {
-        status = CheckConfig(config);
-        SetConfig(port, (status == SERIAL_PORT_OK) ? config : NULL);
-        ClearFlags(&port->flags);
-        ResetReceiver(port);
-        SetVariable(&port->unreadLength, 0U);
+        status              = checkConfig(port, config);
+        port->isInitialized = (status == SERIAL_PORT_OK) ? SERIAL_PORT_TRUE : SERIAL_PORT_FALSE;
+        port->config        = config;
+        port->configMirror  = config;
+        clearFlags(&port->flags);
+        mirrorFlags(port);
+        setUnreadLength(port, 0U);
+        restartParser(port);
+        port->callsWithoutPacket = 0U;
+        port->callsInPacket      = 0U;
     }
 
     return status;
 }
 
-SerialPort_Status_t SerialPort_Send(const SerialPort_t *port, const uint8_t *data, uint16_t length)
+serialPortStatus_t serialPortSend(const serialPort_t *port, const uint8_t *data, uint16_t length)
 {
-    SerialPort_Status_t        status; /* Return value */
-    const SerialPort_Config_t *config; /* Settings of the port, NULL if they are not valid */
+    serialPortStatus_t        status;     /* Return value */
+    const serialPortConfig_t *config;     /* Settings of the port, NULL if it cannot be used */
+    uint32_t                  packetSize; /* Size of the packet in bytes @range 10 .. SERIAL_PORT_DATA_SIZE_MAX + 9 */
 
-    /* SP-15, SP-17 */
+    /* SP-15, SP-17, SP-18, SP-19 */
     if ((port == NULL) || (data == NULL))
     {
         status = SERIAL_PORT_ERROR_NULL_POINTER;
     }
     else
     {
-        config = GetConfig(port);
+        config = getConfig(port);
 
         if (config == NULL)
         {
             status = SERIAL_PORT_ERROR_NOT_INITIALIZED;
         }
+        else if ((length == 0U) || (((uint32_t)length + SERIAL_PORT_OVERHEAD_SIZE) > config->txBufferSize))
+        {
+            status = SERIAL_PORT_ERROR_TX_LENGTH;
+        }
         else
         {
-            status = SendPacket(config, data, length);
+            packetSize = buildPacket(config, data, length);
+
+            if (serialPortConfigSend(config->id, config->txBuffer, packetSize) == SERIAL_PORT_TRUE)
+            {
+                status = SERIAL_PORT_OK;
+            }
+            else
+            {
+                status = SERIAL_PORT_ERROR_TX_HARDWARE;
+            }
         }
     }
 
     return status;
 }
 
-SerialPort_Status_t SerialPort_Receive(SerialPort_t *port)
+serialPortStatus_t serialPortReceive(serialPort_t *port)
 {
-    SerialPort_Status_t        status; /* Return value */
-    const SerialPort_Config_t *config; /* Settings of the port, NULL if they are not valid */
+    serialPortStatus_t        status; /* Return value */
+    const serialPortConfig_t *config; /* Settings of the port, NULL if it cannot be used */
 
     /* SP-15, SP-20, SP-21 */
     if (port == NULL)
@@ -111,8 +133,8 @@ SerialPort_Status_t SerialPort_Receive(SerialPort_t *port)
     }
     else
     {
-        config = GetConfig(port);
-        ClearFlags(&port->flags);
+        clearFlags(&port->flags);
+        config = getConfig(port);
 
         if (config == NULL)
         {
@@ -121,22 +143,48 @@ SerialPort_Status_t SerialPort_Receive(SerialPort_t *port)
         }
         else
         {
-            RepairConfig(port, config);
-            ReadBytes(port, config);
-            UpdateTimeout(port, config);
+            readBytes(port, config);
+            updateTimeout(port, config);
             status = SERIAL_PORT_OK;
         }
 
-        UpdateCommError(&port->flags);
+        updateCommError(&port->flags);
+        mirrorFlags(port);
     }
 
     return status;
 }
 
-SerialPort_Status_t SerialPort_ReadData(SerialPort_t *port, uint8_t *data, uint32_t dataSize, uint16_t *length)
+serialPortStatus_t serialPortGetFlags(const serialPort_t *port, serialPortFlags_t *flags)
 {
-    SerialPort_Status_t        status; /* Return value */
-    const SerialPort_Config_t *config; /* Settings of the port, NULL if they are not valid */
+    serialPortStatus_t status; /* Return value */
+
+    /* SP-48 */
+    if ((port == NULL) || (flags == NULL))
+    {
+        status = SERIAL_PORT_ERROR_NULL_POINTER;
+    }
+    else
+    {
+        *flags = port->flags;
+
+        if (getWrongFlagBits(port) != 0U)
+        {
+            flags->dataValid  = SERIAL_PORT_FALSE;
+            flags->commError  = SERIAL_PORT_TRUE;
+            flags->stateError = SERIAL_PORT_TRUE;
+        }
+
+        status = SERIAL_PORT_OK;
+    }
+
+    return status;
+}
+
+serialPortStatus_t serialPortReadData(serialPort_t *port, uint8_t *data, uint32_t dataSize, uint16_t *length)
+{
+    serialPortStatus_t        status; /* Return value */
+    const serialPortConfig_t *config; /* Settings of the port, NULL if it cannot be used */
 
     /* SP-15, SP-40 */
     if ((port == NULL) || (data == NULL) || (length == NULL))
@@ -145,7 +193,7 @@ SerialPort_Status_t SerialPort_ReadData(SerialPort_t *port, uint8_t *data, uint3
     }
     else
     {
-        config = GetConfig(port);
+        config = getConfig(port);
 
         if (config == NULL)
         {
@@ -153,7 +201,7 @@ SerialPort_Status_t SerialPort_ReadData(SerialPort_t *port, uint8_t *data, uint3
         }
         else
         {
-            status = TakeData(port, config, data, dataSize, length);
+            status = takeData(port, config, data, dataSize, length);
         }
     }
 
@@ -161,15 +209,16 @@ SerialPort_Status_t SerialPort_ReadData(SerialPort_t *port, uint8_t *data, uint3
 }
 
 /**
- * @brief Checks the addresses and the selections in the settings (SP-07 .. SP-10).
+ * @brief Checks all settings (SP-07, SP-08, SP-10).
+ * @param[in] port    Object that will use the settings
  * @param[in] config  Settings to check
  * @return SERIAL_PORT_OK, or the first error found
  */
-static SerialPort_Status_t CheckConfig(const SerialPort_Config_t *config)
+static serialPortStatus_t checkConfig(const serialPort_t *port, const serialPortConfig_t *config)
 {
-    SerialPort_Status_t status; /* Return value */
+    serialPortStatus_t status; /* Return value */
 
-    if ((config->txBuffer == NULL) || (config->rxBuffer == NULL) || (config->rxData == NULL) || (config->rxDataMirror == NULL))
+    if ((config->txBuffer == NULL) || (config->rxBuffer == NULL) || (config->rxData == NULL))
     {
         status = SERIAL_PORT_ERROR_NULL_POINTER;
     }
@@ -177,36 +226,38 @@ static SerialPort_Status_t CheckConfig(const SerialPort_Config_t *config)
     {
         status = SERIAL_PORT_ERROR_ID;
     }
-    else if ((config->txBuffer == config->rxBuffer) || (config->txBuffer == config->rxData) ||
-             (config->txBuffer == config->rxDataMirror) || (config->rxBuffer == config->rxData) ||
-             (config->rxBuffer == config->rxDataMirror) || (config->rxData == config->rxDataMirror))
-    {
-        status = SERIAL_PORT_ERROR_SHARED_BUFFER;
-    }
     else if ((config->byteOrder != SERIAL_PORT_MSB_FIRST) && (config->byteOrder != SERIAL_PORT_LSB_FIRST))
     {
         status = SERIAL_PORT_ERROR_BYTE_ORDER;
     }
     else
     {
-        status = CheckSizes(config);
+        status = checkSizes(config);
+
+        if (status == SERIAL_PORT_OK)
+        {
+            status = checkMemory(port, config);
+        }
     }
 
     return status;
 }
 
 /**
- * @brief Checks the sizes in the settings (SP-11 .. SP-14, SP-36).
+ * @brief Checks the sizes in the settings (SP-11 .. SP-14).
+ *
+ * The upper limits make sure that all loops over a packet end after at most
+ * PACKET_SIZE_MAX steps, and that data from rxBuffer always fits into rxData.
+ *
  * @param[in] config  Settings to check
  * @return SERIAL_PORT_OK, or the first error found
  */
-static SerialPort_Status_t CheckSizes(const SerialPort_Config_t *config)
+static serialPortStatus_t checkSizes(const serialPortConfig_t *config)
 {
-    const uint32_t      longestData   = config->rxLengthMax;                     /* Longest data to receive @range 0 .. 65535 */
-    const uint32_t      longestPacket = longestData + SERIAL_PORT_OVERHEAD_SIZE; /* Longest packet @range 9 .. 65544 */
-    SerialPort_Status_t status;                                                  /* Return value */
+    const uint32_t     longestPacket = (uint32_t)config->rxLengthMax + SERIAL_PORT_OVERHEAD_SIZE; /* @range 9 .. 65544 */
+    serialPortStatus_t status;                                                                    /* Return value */
 
-    if (config->txBufferSize <= SERIAL_PORT_OVERHEAD_SIZE)
+    if ((config->txBufferSize <= SERIAL_PORT_OVERHEAD_SIZE) || (config->txBufferSize > PACKET_SIZE_MAX))
     {
         status = SERIAL_PORT_ERROR_TX_BUFFER_SIZE;
     }
@@ -214,17 +265,13 @@ static SerialPort_Status_t CheckSizes(const SerialPort_Config_t *config)
     {
         status = SERIAL_PORT_ERROR_RX_LENGTH_RANGE;
     }
-    else if (config->rxBufferSize < longestPacket)
+    else if ((config->rxBufferSize < longestPacket) || (config->rxBufferSize > PACKET_SIZE_MAX))
     {
         status = SERIAL_PORT_ERROR_RX_BUFFER_SIZE;
     }
-    else if (config->rxDataSize < longestData)
+    else if (config->rxDataSize < (config->rxBufferSize - SERIAL_PORT_OVERHEAD_SIZE))
     {
         status = SERIAL_PORT_ERROR_RX_DATA_SIZE;
-    }
-    else if (config->rxReadLimit < (2U * longestPacket))
-    {
-        status = SERIAL_PORT_ERROR_RX_READ_LIMIT;
     }
     else
     {
@@ -235,85 +282,81 @@ static SerialPort_Status_t CheckSizes(const SerialPort_Config_t *config)
 }
 
 /**
- * @brief Writes the address of the settings to all copies (SP-05, SP-43).
- * @param[in,out] port    Serial port object
- * @param[in]     config  Settings of the port, NULL if they are not valid
+ * @brief Checks that the object, its buffers and the buffers of all other ports share no memory (SP-09).
+ * @param[in] port    Object that will use the settings
+ * @param[in] config  Settings to check, used instead of the settings with the same id in serialPortConfigTable
+ * @return SERIAL_PORT_OK or SERIAL_PORT_ERROR_BUFFER_OVERLAP
  */
-static void SetConfig(SerialPort_t *port, const SerialPort_Config_t *config)
+static serialPortStatus_t checkMemory(const serialPort_t *port, const serialPortConfig_t *config)
 {
-    port->config        = config;
-    port->configMirror1 = config;
-    port->configMirror2 = config;
+    serialPortStatus_t status = SERIAL_PORT_OK; /* Return value */
+    memoryArea_t       areas[AREA_COUNT];       /* Memory of the object and of all buffers */
+    uint32_t           id;                      /* Port number */
+    uint32_t           i;                       /* Index of an area */
+    uint32_t           k;                       /* Index of an area in front of it */
+
+    areas[0].start = (uintptr_t)port;
+    areas[0].size  = sizeof(*port);
+
+    for (id = 0U; id < SERIAL_PORT_ID_COUNT; id++)
+    {
+        setAreas(&areas[1U + (AREAS_PER_PORT * id)], (id == config->id) ? config : &serialPortConfigTable[id]);
+    }
+
+    for (i = 0U; i < AREA_COUNT; i++)
+    {
+        if (areas[i].size > (UINTPTR_MAX - areas[i].start))
+        {
+            status = SERIAL_PORT_ERROR_BUFFER_OVERLAP; /* start + size wraps around */
+        }
+
+        for (k = 0U; k < i; k++)
+        {
+            if ((areas[i].start < (areas[k].start + areas[k].size)) && (areas[k].start < (areas[i].start + areas[i].size)))
+            {
+                status = SERIAL_PORT_ERROR_BUFFER_OVERLAP;
+            }
+        }
+    }
+
+    return status;
 }
 
 /**
- * @brief Returns the address of the settings that is stored in at least two of the three copies (SP-15, SP-43).
+ * @brief Describes the memory of the three buffers of a port (SP-09).
+ * @param[out] areas   Receives AREAS_PER_PORT areas @range not NULL
+ * @param[in]  config  Settings of the port
+ */
+static void setAreas(memoryArea_t *areas, const serialPortConfig_t *config)
+{
+    areas[0].start = (uintptr_t)config->txBuffer;
+    areas[0].size  = config->txBufferSize;
+    areas[1].start = (uintptr_t)config->rxBuffer;
+    areas[1].size  = config->rxBufferSize;
+    areas[2].start = (uintptr_t)config->rxData;
+    areas[2].size  = config->rxDataSize;
+}
+
+/**
+ * @brief Returns the settings if the port can be used. Called once in every interface function (SP-15, SP-43).
  * @param[in] port  Serial port object
- * @return Settings of the port, NULL if SerialPort_Init() has not succeeded or if all copies are different
+ * @return Settings, or NULL if serialPortInit() has not succeeded or if the address of the settings has a bit error
  */
-static const SerialPort_Config_t *GetConfig(const SerialPort_t *port)
+static const serialPortConfig_t *getConfig(const serialPort_t *port)
 {
-    const SerialPort_Config_t *config  = port->config;        /* Return value */
-    const SerialPort_Config_t *mirror1 = port->configMirror1; /* Second copy */
-    const SerialPort_Config_t *mirror2 = port->configMirror2; /* Third copy */
+    const serialPortConfig_t *config = port->config;       /* Address to check */
+    const serialPortConfig_t *mirror = port->configMirror; /* Second copy */
 
-    if ((config != mirror1) && (config != mirror2))
-    {
-        config = (mirror1 == mirror2) ? mirror1 : NULL;
-    }
-
-    return config;
+    return ((port->isInitialized == SERIAL_PORT_TRUE) && (config == mirror)) ? config : NULL;
 }
 
 /**
- * @brief Repairs a copy of the address with a bit error and reports it (SP-43).
- * @param[in,out] port    Serial port object
- * @param[in]     config  Settings of the port from GetConfig() @range not NULL
- */
-static void RepairConfig(SerialPort_t *port, const SerialPort_Config_t *config)
-{
-    const SerialPort_Config_t *copy    = port->config;        /* First copy */
-    const SerialPort_Config_t *mirror1 = port->configMirror1; /* Second copy */
-    const SerialPort_Config_t *mirror2 = port->configMirror2; /* Third copy */
-
-    if ((copy != config) || (mirror1 != config) || (mirror2 != config))
-    {
-        SetConfig(port, config);
-        port->flags.stateError = SERIAL_PORT_TRUE;
-    }
-}
-
-/**
- * @brief Writes a variable and its mirror (SP-44, SP-45).
- * @param[out] variable  Variable of the object @range not NULL
- * @param[in]  value     New value
- */
-static void SetVariable(SerialPort_Variable_t *variable, uint32_t value)
-{
-    variable->value  = value;
-    variable->mirror = ~value;
-}
-
-/**
- * @brief Compares a variable with its mirror (SP-44).
- * @param[in] variable  Variable of the object @range not NULL
- * @return Bits that differ, 0 if there are none
- */
-static uint32_t GetWrongBits(const SerialPort_Variable_t *variable)
-{
-    const uint32_t value  = variable->value;  /* Value of the variable */
-    const uint32_t mirror = variable->mirror; /* The same value with all bits inverted */
-
-    return value ^ ~mirror;
-}
-
-/**
- * @brief Copies bytes (SP-16, SP-39).
- * @param[out] destination  Address to copy to. volatile, so that the bytes are really written @range not NULL
+ * @brief Copies bytes (SP-16, SP-27, SP-39).
+ * @param[out] destination  Address to copy to @range not NULL
  * @param[in]  source       Address to copy from @range not NULL
- * @param[in]  size         Number of bytes
+ * @param[in]  size         Number of bytes @range 0 .. SERIAL_PORT_DATA_SIZE_MAX
  */
-static void CopyBytes(volatile uint8_t *destination, const uint8_t *source, uint32_t size)
+static void copyBytes(uint8_t *destination, const uint8_t *source, uint32_t size)
 {
     uint32_t i; /* Index of the byte */
 
@@ -325,27 +368,19 @@ static void CopyBytes(volatile uint8_t *destination, const uint8_t *source, uint
 
 /**
  * @brief Writes a number into a packet field (SP-03).
- * @param[out] field      First byte of the field. volatile, so that the bytes are really written @range not NULL
+ * @param[out] field      First byte of the field @range not NULL
  * @param[in]  size       Size of the field in bytes @range 1 .. 4
  * @param[in]  byteOrder  Byte order of the field
  * @param[in]  value      Number to write
  */
-static void WriteField(volatile uint8_t *field, uint32_t size, SerialPort_ByteOrder_t byteOrder, uint32_t value)
+static void writeField(uint8_t *field, uint32_t size, serialPortByteOrder_t byteOrder, uint32_t value)
 {
     uint32_t remaining = value; /* Part of the number that is not written yet */
     uint32_t i;                 /* Number of bytes written @range 0 .. 4 */
 
     for (i = 0U; i < size; i++)
     {
-        if (byteOrder == SERIAL_PORT_LSB_FIRST)
-        {
-            field[i] = (uint8_t)(remaining & 0xFFU);
-        }
-        else
-        {
-            field[(size - 1U) - i] = (uint8_t)(remaining & 0xFFU);
-        }
-
+        field[(byteOrder == SERIAL_PORT_LSB_FIRST) ? i : ((size - 1U) - i)] = (uint8_t)(remaining & 0xFFU);
         remaining >>= 8U;
     }
 }
@@ -357,104 +392,46 @@ static void WriteField(volatile uint8_t *field, uint32_t size, SerialPort_ByteOr
  * @param[in] byteOrder  Byte order of the field
  * @return Number in the field
  */
-static uint32_t ReadField(const uint8_t *field, uint32_t size, SerialPort_ByteOrder_t byteOrder)
+static uint32_t readField(const uint8_t *field, uint32_t size, serialPortByteOrder_t byteOrder)
 {
     uint32_t value = 0U; /* Return value */
     uint32_t i;          /* Number of bytes read @range 0 .. 4 */
 
     for (i = 0U; i < size; i++)
     {
-        if (byteOrder == SERIAL_PORT_LSB_FIRST)
-        {
-            value = (value << 8U) | (uint32_t)field[(size - 1U) - i];
-        }
-        else
-        {
-            value = (value << 8U) | (uint32_t)field[i];
-        }
+        value = (value << 8U) | (uint32_t)field[(byteOrder == SERIAL_PORT_LSB_FIRST) ? ((size - 1U) - i) : i];
     }
 
     return value;
 }
 
 /**
- * @brief Builds a packet and passes it to the hardware (SP-16, SP-18, SP-19).
+ * @brief Builds a packet in txBuffer (SP-01 .. SP-04, SP-16).
  * @param[in] config  Settings of the port
  * @param[in] data    Data of the packet @range not NULL
- * @param[in] length  Number of data bytes
- * @return SERIAL_PORT_OK if the packet was passed to the hardware, otherwise the error
- */
-static SerialPort_Status_t SendPacket(const SerialPort_Config_t *config, const uint8_t *data, uint16_t length)
-{
-    SerialPort_Status_t status;     /* Return value */
-    uint32_t            packetSize; /* Size of the packet in bytes @range 10 .. 65544 */
-
-    if ((length == 0U) || (((uint32_t)length + SERIAL_PORT_OVERHEAD_SIZE) > config->txBufferSize))
-    {
-        status = SERIAL_PORT_ERROR_TX_LENGTH;
-    }
-    else
-    {
-        packetSize = BuildPacket(config, data, length);
-
-        if (SerialPortConfig_Send(config->id, config->txBuffer, packetSize) == SERIAL_PORT_TRUE)
-        {
-            status = SERIAL_PORT_OK;
-        }
-        else
-        {
-            status = SERIAL_PORT_ERROR_TX_HARDWARE;
-        }
-    }
-
-    return status;
-}
-
-/**
- * @brief Builds a packet in txBuffer (SP-01 .. SP-04, SP-46).
- *
- * If a bit in txBuffer changes before or during the calculation of the CRC, the
- * CRC fits to the wrong packet. Therefore the packet is written again afterwards.
- * Then the CRC does not fit any more, and the receiver drops the packet.
- *
- * @param[in] config  Settings of the port
- * @param[in] data    Data of the packet @range not NULL
- * @param[in] length  Number of data bytes @range 1 .. txBufferSize - SERIAL_PORT_OVERHEAD_SIZE
+ * @param[in] length  Number of data bytes @range 1 .. txBufferSize - 9
  * @return Size of the packet in bytes
  */
-static uint32_t BuildPacket(const SerialPort_Config_t *config, const uint8_t *data, uint16_t length)
+static uint32_t buildPacket(const serialPortConfig_t *config, const uint8_t *data, uint16_t length)
 {
-    const uint32_t crcOffset = DATA_OFFSET + (uint32_t)length; /* Position of the CRC in the packet @range 6 .. 65540 */
+    const uint32_t crcOffset = DATA_OFFSET + (uint32_t)length; /* Position of the CRC @range 6 .. txBufferSize - 4 */
+    uint8_t       *packet    = config->txBuffer;               /* First byte of the packet @range not NULL */
     uint32_t       crc;                                        /* CRC of the packet */
 
-    WriteContents(config, data, length);
-    crc = SerialPortConfig_CalculateCrc(config->id, config->txBuffer, crcOffset);
-    WriteContents(config, data, length);
-    WriteField(&config->txBuffer[crcOffset], SERIAL_PORT_CRC_SIZE, config->byteOrder, crc);
+    copyBytes(packet, config->txHeader, SERIAL_PORT_HEADER_SIZE);
+    writeField(&packet[LENGTH_OFFSET], SERIAL_PORT_LENGTH_SIZE, config->byteOrder, length);
+    copyBytes(&packet[DATA_OFFSET], data, length);
+    crc = serialPortConfigCalculateCrc(config->id, 0U, packet, crcOffset);
+    writeField(&packet[crcOffset], SERIAL_PORT_CRC_SIZE, config->byteOrder, crc);
 
     return crcOffset + SERIAL_PORT_CRC_SIZE;
 }
 
 /**
- * @brief Writes everything in front of the CRC to txBuffer: header, length and data (SP-01 .. SP-03, SP-16).
- * @param[in] config  Settings of the port
- * @param[in] data    Data of the packet @range not NULL
- * @param[in] length  Number of data bytes @range 1 .. txBufferSize - SERIAL_PORT_OVERHEAD_SIZE
+ * @brief Sets all flags to SERIAL_PORT_FALSE (SP-05, SP-21).
+ * @param[out] flags  Flags to clear @range not NULL
  */
-static void WriteContents(const SerialPort_Config_t *config, const uint8_t *data, uint16_t length)
-{
-    uint8_t *packet = config->txBuffer; /* First byte of the packet @range not NULL */
-
-    CopyBytes(packet, config->txHeader, SERIAL_PORT_HEADER_SIZE);
-    WriteField(&packet[LENGTH_OFFSET], SERIAL_PORT_LENGTH_SIZE, config->byteOrder, length);
-    CopyBytes(&packet[DATA_OFFSET], data, length);
-}
-
-/**
- * @brief Sets all flags to SERIAL_PORT_FALSE (SP-05, SP-21, SP-42).
- * @param[out] flags  Flags to clear
- */
-static void ClearFlags(SerialPort_Flags_t *flags)
+static void clearFlags(serialPortFlags_t *flags)
 {
     flags->dataValid     = SERIAL_PORT_FALSE;
     flags->commError     = SERIAL_PORT_FALSE;
@@ -469,191 +446,187 @@ static void ClearFlags(SerialPort_Flags_t *flags)
 
 /**
  * @brief Sets commError if there is any other error (SP-31).
- * @param[in,out] flags  Flags of this call
+ * @param[in,out] flags  Flags of this call @range not NULL
  */
-static void UpdateCommError(SerialPort_Flags_t *flags)
+static void updateCommError(serialPortFlags_t *flags)
 {
-    /* Errors on the line */
-    if ((flags->noiseError != SERIAL_PORT_FALSE) || (flags->lengthError != SERIAL_PORT_FALSE) ||
-        (flags->crcError != SERIAL_PORT_FALSE) || (flags->timeoutError != SERIAL_PORT_FALSE))
-    {
-        flags->commError = SERIAL_PORT_TRUE;
-    }
+    uint32_t errors; /* Bits that differ from SERIAL_PORT_FALSE, 0 if there is no error */
 
-    /* Errors on this side */
-    if ((flags->overrunError != SERIAL_PORT_FALSE) || (flags->hardwareError != SERIAL_PORT_FALSE) ||
-        (flags->stateError != SERIAL_PORT_FALSE))
-    {
-        flags->commError = SERIAL_PORT_TRUE;
-    }
+    errors  = (uint32_t)flags->noiseError ^ SERIAL_PORT_FALSE;
+    errors |= (uint32_t)flags->lengthError ^ SERIAL_PORT_FALSE;
+    errors |= (uint32_t)flags->crcError ^ SERIAL_PORT_FALSE;
+    errors |= (uint32_t)flags->timeoutError ^ SERIAL_PORT_FALSE;
+    errors |= (uint32_t)flags->overrunError ^ SERIAL_PORT_FALSE;
+    errors |= (uint32_t)flags->hardwareError ^ SERIAL_PORT_FALSE;
+    errors |= (uint32_t)flags->stateError ^ SERIAL_PORT_FALSE;
+
+    flags->commError = (errors != 0U) ? SERIAL_PORT_TRUE : SERIAL_PORT_FALSE;
 }
 
 /**
- * @brief Sets the receiver to the state after SerialPort_Init() (SP-05, SP-44).
+ * @brief Writes the mirror of the flags (SP-48).
  * @param[in,out] port  Serial port object
  */
-static void ResetReceiver(SerialPort_t *port)
+static void mirrorFlags(serialPort_t *port)
 {
-    RestartParser(port);
-    SetVariable(&port->length, 0U);
-    SetVariable(&port->callsWithoutPacket, 0U);
+    const serialPortFlags_t *flags = &port->flags; /* Flags of this call @range not NULL */
+
+    port->flagsMirror.dataValid     = (uint16_t)~flags->dataValid;
+    port->flagsMirror.commError     = (uint16_t)~flags->commError;
+    port->flagsMirror.noiseError    = (uint16_t)~flags->noiseError;
+    port->flagsMirror.lengthError   = (uint16_t)~flags->lengthError;
+    port->flagsMirror.crcError      = (uint16_t)~flags->crcError;
+    port->flagsMirror.timeoutError  = (uint16_t)~flags->timeoutError;
+    port->flagsMirror.overrunError  = (uint16_t)~flags->overrunError;
+    port->flagsMirror.hardwareError = (uint16_t)~flags->hardwareError;
+    port->flagsMirror.stateError    = (uint16_t)~flags->stateError;
+}
+
+/**
+ * @brief Compares the flags with their mirror (SP-48).
+ * @param[in] port  Serial port object
+ * @return Bits that differ in any of the flags, 0 if there are none
+ */
+static uint32_t getWrongFlagBits(const serialPort_t *port)
+{
+    const serialPortFlags_t *flags = &port->flags; /* Flags of the last call @range not NULL */
+    uint32_t                 equalBits;            /* Bits that are inverted in all mirrors @range 0 .. 0xFFFF */
+
+    equalBits  = (uint32_t)flags->dataValid ^ port->flagsMirror.dataValid;
+    equalBits &= (uint32_t)flags->commError ^ port->flagsMirror.commError;
+    equalBits &= (uint32_t)flags->noiseError ^ port->flagsMirror.noiseError;
+    equalBits &= (uint32_t)flags->lengthError ^ port->flagsMirror.lengthError;
+    equalBits &= (uint32_t)flags->crcError ^ port->flagsMirror.crcError;
+    equalBits &= (uint32_t)flags->timeoutError ^ port->flagsMirror.timeoutError;
+    equalBits &= (uint32_t)flags->overrunError ^ port->flagsMirror.overrunError;
+    equalBits &= (uint32_t)flags->hardwareError ^ port->flagsMirror.hardwareError;
+    equalBits &= (uint32_t)flags->stateError ^ port->flagsMirror.stateError;
+
+    return equalBits ^ 0xFFFFU;
+}
+
+/**
+ * @brief Writes the number of unread bytes in rxData and its mirror (SP-39, SP-45).
+ * @param[in,out] port    Serial port object
+ * @param[in]     length  Number of bytes, 0 for none @range 0 .. rxLengthMax
+ */
+static void setUnreadLength(serialPort_t *port, uint32_t length)
+{
+    port->unreadLength       = length;
+    port->unreadLengthMirror = ~length;
 }
 
 /**
  * @brief Drops the packet being received and starts to search for the next header (SP-23).
  * @param[in,out] port  Serial port object
  */
-static void RestartParser(SerialPort_t *port)
+static void restartParser(serialPort_t *port)
 {
-    SetVariable(&port->state, STATE_HEADER);
-    SetVariable(&port->count, 0U);
-    SetVariable(&port->callsInPacket, 0U);
+    port->rxState = STATE_HEADER;
+    port->rxCount = 0U;
 }
 
 /**
- * @brief Compares the variables of the receiver with their mirrors. To be called before they are used (SP-44).
- * @param[in,out] port  Serial port object
- */
-static void CheckReceiver(SerialPort_t *port)
-{
-    uint32_t wrongBits; /* Bits that differ, 0 if there are none */
-
-    wrongBits  = GetWrongBits(&port->state);
-    wrongBits |= GetWrongBits(&port->count);
-    wrongBits |= GetWrongBits(&port->length);
-    wrongBits |= GetWrongBits(&port->callsWithoutPacket);
-    wrongBits |= GetWrongBits(&port->callsInPacket);
-
-    if (wrongBits != 0U)
-    {
-        RepairReceiver(port);
-    }
-}
-
-/**
- * @brief Restarts the receiver after a bit error and reports it. The packet being received is dropped (SP-30, SP-44).
- * @param[in,out] port  Serial port object
- */
-static void RepairReceiver(SerialPort_t *port)
-{
-    ResetReceiver(port);
-    port->flags.stateError = SERIAL_PORT_TRUE;
-}
-
-/**
- * @brief Reads bytes until no byte is waiting or rxReadLimit is reached (SP-22, SP-28, SP-38).
+ * @brief Handles at most SERIAL_PORT_READ_LIMIT waiting bytes and errors (SP-22, SP-28, SP-38).
  * @param[in,out] port    Serial port object
  * @param[in]     config  Settings of the port
  */
-static void ReadBytes(SerialPort_t *port, const SerialPort_Config_t *config)
+static void readBytes(serialPort_t *port, const serialPortConfig_t *config)
 {
-    SerialPort_RxResult_t result    = SERIAL_PORT_RX_BYTE; /* Result of the last read attempt */
-    uint32_t              readCount = 0U;                  /* Number of read attempts @range 0 .. rxReadLimit */
-    uint8_t               data      = 0U;                  /* Received byte */
+    uint16_t       events[SERIAL_PORT_READ_LIMIT];                      /* Received bytes and errors */
+    const uint32_t count = serialPortConfigReceive(config->id, events); /* Number of events @range 0 .. SERIAL_PORT_READ_LIMIT */
+    uint32_t       i;                                                   /* Index of the event */
 
-    while ((result != SERIAL_PORT_RX_EMPTY) && (readCount < config->rxReadLimit))
+    for (i = 0U; i < count; i++)
     {
-        result = SerialPortConfig_Receive(config->id, &data);
-        readCount++;
-
-        if (result != SERIAL_PORT_RX_EMPTY)
+        if (events[i] <= SERIAL_PORT_BYTE_MAX)
         {
-            CheckReceiver(port);
-
-            if (result == SERIAL_PORT_RX_BYTE)
-            {
-                ParseByte(port, config, data);
-            }
-            else
-            {
-                RestartParser(port);
-                port->flags.hardwareError = SERIAL_PORT_TRUE;
-            }
+            parseByte(port, config, (uint8_t)events[i]);
+        }
+        else
+        {
+            restartParser(port);
+            port->flags.hardwareError = SERIAL_PORT_TRUE;
         }
     }
 
-    if (result != SERIAL_PORT_RX_EMPTY)
+    if (count == SERIAL_PORT_READ_LIMIT)
     {
-        /* A newer packet can still be waiting */
+        /* A newer packet can still be waiting. The next call handles it. */
         port->flags.overrunError = SERIAL_PORT_TRUE;
     }
 }
 
 /**
- * @brief State machine of the parser: stores one byte and checks the field it belongs to (SP-23, SP-30).
- * @param[in,out] port    Serial port object, checked with CheckReceiver()
+ * @brief State machine of the parser: stores one byte and handles the field it belongs to (SP-04, SP-23, SP-30, SP-44).
+ * @param[in,out] port    Serial port object
  * @param[in]     config  Settings of the port
  * @param[in]     data    Received byte
  */
-static void ParseByte(SerialPort_t *port, const SerialPort_Config_t *config, uint8_t data)
+static void parseByte(serialPort_t *port, const serialPortConfig_t *config, uint8_t data)
 {
-    const uint32_t state = port->state.value; /* Field being received */
-    const uint32_t index = port->count.value; /* Position of the byte in rxBuffer @range 0 .. rxBufferSize - 1 */
-    const uint32_t count = index + 1U;        /* Number of bytes in rxBuffer @range 1 .. rxBufferSize */
+    const uint32_t index = port->rxCount; /* Position of the byte in rxBuffer @range 0 .. rxBufferSize - 1 */
+    uint32_t       state = STATE_NONE;    /* Field to which the byte belongs */
 
-    if (index >= config->rxBufferSize)
-    {
-        /* Only possible after a bit error in this moment. The memory behind rxBuffer must not be changed. */
-        RepairReceiver(port);
-    }
-    else
+    if (index < config->rxBufferSize)
     {
         config->rxBuffer[index] = data;
-        SetVariable(&port->count, count);
+        port->rxCount           = index + 1U;
+        state                   = port->rxState;
+    }
 
-        switch (state)
-        {
-            case STATE_HEADER:
-                ParseHeader(port, config, count);
-                break;
+    switch (state)
+    {
+        case STATE_HEADER:
+            parseHeader(port, config);
+            break;
 
-            case STATE_LENGTH:
-                ParseLength(port, config, count);
-                break;
+        case STATE_LENGTH:
+            port->rxCrc = serialPortConfigCalculateCrc(config->id, port->rxCrc, &config->rxBuffer[index], 1U);
+            parseLength(port, config);
+            break;
 
-            case STATE_DATA:
-                ParseData(port, count);
-                break;
+        case STATE_DATA:
+            port->rxCrc = serialPortConfigCalculateCrc(config->id, port->rxCrc, &config->rxBuffer[index], 1U);
+            parseData(port);
+            break;
 
-            case STATE_CRC:
-                ParseCrc(port, config, count);
-                break;
+        case STATE_CRC:
+            parseCrc(port, config);
+            break;
 
-            default:
-                /* Only possible after a bit error in this moment */
-                RepairReceiver(port);
-                break;
-        }
+        default:
+            /* Bit error: rxCount is outside of rxBuffer, or rxState is none of the states */
+            restartParser(port);
+            port->flags.stateError = SERIAL_PORT_TRUE;
+            break;
     }
 }
 
 /**
- * @brief Compares the last three bytes with rxHeader (SP-24).
- *
- * If they differ, only the oldest byte is dropped, because the header can start
- * with one of the other two. This way every header is found, also directly
- * after noise and with repeated bytes such as AA AA 55.
- *
+ * @brief Compares the last three bytes with the header (SP-24).
  * @param[in,out] port    Serial port object
  * @param[in]     config  Settings of the port
- * @param[in]     count   Number of bytes in rxBuffer @range 1 .. 3
  */
-static void ParseHeader(SerialPort_t *port, const SerialPort_Config_t *config, uint32_t count)
+static void parseHeader(serialPort_t *port, const serialPortConfig_t *config)
 {
     uint8_t       *packet = config->rxBuffer; /* Last received bytes @range not NULL */
     const uint8_t *header = config->rxHeader; /* Expected header @range not NULL */
 
-    if (count == SERIAL_PORT_HEADER_SIZE)
+    if (port->rxCount >= SERIAL_PORT_HEADER_SIZE)
     {
         if ((packet[0] == header[0]) && (packet[1] == header[1]) && (packet[2] == header[2]))
         {
-            SetVariable(&port->state, STATE_LENGTH);
+            port->rxState       = STATE_LENGTH;
+            port->rxCount       = SERIAL_PORT_HEADER_SIZE;
+            port->rxCrc         = serialPortConfigCalculateCrc(config->id, 0U, packet, SERIAL_PORT_HEADER_SIZE);
+            port->callsInPacket = 0U;
         }
         else
         {
-            packet[0] = packet[1];
-            packet[1] = packet[2];
-            SetVariable(&port->count, SERIAL_PORT_HEADER_SIZE - 1U);
+            packet[0]              = packet[1];
+            packet[1]              = packet[2];
+            port->rxCount          = SERIAL_PORT_HEADER_SIZE - 1U;
             port->flags.noiseError = SERIAL_PORT_TRUE;
         }
     }
@@ -663,132 +636,88 @@ static void ParseHeader(SerialPort_t *port, const SerialPort_Config_t *config, u
  * @brief Checks the length field when it is complete (SP-25).
  * @param[in,out] port    Serial port object
  * @param[in]     config  Settings of the port
- * @param[in]     count   Number of bytes in rxBuffer @range 4 .. 5
  */
-static void ParseLength(SerialPort_t *port, const SerialPort_Config_t *config, uint32_t count)
+static void parseLength(serialPort_t *port, const serialPortConfig_t *config)
 {
     uint32_t length; /* Received length field @range 0 .. 65535 */
 
-    if (count == DATA_OFFSET)
+    if (port->rxCount == DATA_OFFSET)
     {
-        length = ReadField(&config->rxBuffer[LENGTH_OFFSET], SERIAL_PORT_LENGTH_SIZE, config->byteOrder);
+        length = readField(&config->rxBuffer[LENGTH_OFFSET], SERIAL_PORT_LENGTH_SIZE, config->byteOrder);
 
         if ((length < config->rxLengthMin) || (length > config->rxLengthMax))
         {
-            RestartParser(port);
+            restartParser(port);
             port->flags.lengthError = SERIAL_PORT_TRUE;
         }
         else
         {
-            SetVariable(&port->length, length);
-            SetVariable(&port->state, STATE_DATA);
+            port->rxLength = length;
+            port->rxState  = STATE_DATA;
         }
     }
 }
 
 /**
  * @brief Waits until all data bytes are in rxBuffer (SP-23).
- * @param[in,out] port   Serial port object
- * @param[in]     count  Number of bytes in rxBuffer @range 6 .. rxLengthMax + 5
+ * @param[in,out] port  Serial port object
  */
-static void ParseData(SerialPort_t *port, uint32_t count)
+static void parseData(serialPort_t *port)
 {
-    const uint32_t length = port->length.value; /* Number of data bytes @range 1 .. rxLengthMax */
-
-    if (count == (DATA_OFFSET + length))
+    if (port->rxCount == (DATA_OFFSET + port->rxLength))
     {
-        SetVariable(&port->state, STATE_CRC);
+        port->rxState = STATE_CRC;
     }
 }
 
 /**
- * @brief Checks the CRC when it is complete (SP-26, SP-27).
+ * @brief Compares the CRC field with the calculated CRC when it is complete (SP-26, SP-27, SP-44).
+ *
+ * rxCount is not above rxBufferSize. So if the packet is complete, its length is
+ * not above rxBufferSize - 9 either, even if rxLength has a bit error. All these
+ * comparisons use ==. With >= a wrong rxCount could end a packet before its CRC
+ * has arrived, and the CRC of an equal older packet in rxBuffer would accept it.
+ *
  * @param[in,out] port    Serial port object
  * @param[in]     config  Settings of the port
- * @param[in]     count   Number of bytes in rxBuffer @range 7 .. rxLengthMax + 9
  */
-static void ParseCrc(SerialPort_t *port, const SerialPort_Config_t *config, uint32_t count)
+static void parseCrc(serialPort_t *port, const serialPortConfig_t *config)
 {
-    const uint32_t length    = port->length.value;   /* Number of data bytes @range 1 .. rxLengthMax */
+    const uint32_t length    = port->rxLength;       /* Number of data bytes @range 1 .. rxLengthMax */
     const uint32_t crcOffset = DATA_OFFSET + length; /* Position of the CRC in the packet @range 6 .. rxLengthMax + 5 */
 
-    if (count == (crcOffset + SERIAL_PORT_CRC_SIZE))
+    if (port->rxCount == (crcOffset + SERIAL_PORT_CRC_SIZE))
     {
-        if (IsCrcRight(config, crcOffset) == SERIAL_PORT_TRUE)
+        if (readField(&config->rxBuffer[crcOffset], SERIAL_PORT_CRC_SIZE, config->byteOrder) == port->rxCrc)
         {
-            KeepData(port, config, length);
+            keepData(port, config, length);
         }
         else
         {
             port->flags.crcError = SERIAL_PORT_TRUE;
         }
 
-        RestartParser(port);
+        restartParser(port);
     }
 }
 
 /**
- * @brief Compares the CRC field in rxBuffer with the CRC of the bytes in front of it (SP-26).
- * @param[in] config     Settings of the port
- * @param[in] crcOffset  Position of the CRC in the packet @range 6 .. rxLengthMax + 5
- * @return SERIAL_PORT_TRUE if they are equal, otherwise SERIAL_PORT_FALSE
- */
-static SerialPort_Flag_t IsCrcRight(const SerialPort_Config_t *config, uint32_t crcOffset)
-{
-    const uint32_t receivedCrc   = ReadField(&config->rxBuffer[crcOffset], SERIAL_PORT_CRC_SIZE, config->byteOrder);
-    const uint32_t calculatedCrc = SerialPortConfig_CalculateCrc(config->id, config->rxBuffer, crcOffset);
-
-    return (receivedCrc == calculatedCrc) ? SERIAL_PORT_TRUE : SERIAL_PORT_FALSE;
-}
-
-/**
- * @brief Keeps the data of a valid packet for SerialPort_ReadData() (SP-27, SP-37, SP-47).
- *
- * If a bit in rxBuffer changes after the CRC check, rxData and its mirror both get
- * the wrong bit. Therefore the CRC is checked again after the data was copied.
- *
+ * @brief Keeps the data of a valid packet for serialPortReadData() (SP-27, SP-37, SP-49).
  * @param[in,out] port    Serial port object
  * @param[in]     config  Settings of the port
  * @param[in]     length  Number of data bytes @range 1 .. rxLengthMax
  */
-static void KeepData(SerialPort_t *port, const SerialPort_Config_t *config, uint32_t length)
+static void keepData(serialPort_t *port, const serialPortConfig_t *config, uint32_t length)
 {
-    if (port->flags.dataValid != SERIAL_PORT_FALSE)
+    if (port->flags.dataValid == SERIAL_PORT_TRUE)
     {
         /* This is not the first valid packet of this call */
         port->flags.overrunError = SERIAL_PORT_TRUE;
     }
 
-    CopyToRxData(config, length);
-
-    if (IsCrcRight(config, DATA_OFFSET + length) == SERIAL_PORT_TRUE)
-    {
-        SetVariable(&port->unreadLength, length);
-        port->flags.dataValid = SERIAL_PORT_TRUE;
-    }
-    else
-    {
-        SetVariable(&port->unreadLength, 0U);
-        port->flags.dataValid  = SERIAL_PORT_FALSE;
-        port->flags.stateError = SERIAL_PORT_TRUE;
-    }
-}
-
-/**
- * @brief Copies the data of the packet in rxBuffer to rxData and its mirror (SP-27, SP-45).
- * @param[in] config  Settings of the port
- * @param[in] length  Number of data bytes @range 1 .. rxLengthMax
- */
-static void CopyToRxData(const SerialPort_Config_t *config, uint32_t length)
-{
-    const uint8_t *data = &config->rxBuffer[DATA_OFFSET]; /* First data byte of the packet @range not NULL */
-    uint32_t       i;                                     /* Index of the byte @range 0 .. rxLengthMax */
-
-    for (i = 0U; i < length; i++)
-    {
-        config->rxData[i]       = data[i];
-        config->rxDataMirror[i] = data[i] ^ ALL_BITS;
-    }
+    copyBytes(config->rxData, &config->rxBuffer[DATA_OFFSET], length);
+    setUnreadLength(port, length);
+    port->flags.dataValid = SERIAL_PORT_TRUE;
 }
 
 /**
@@ -800,77 +729,41 @@ static void CopyToRxData(const SerialPort_Config_t *config, uint32_t length)
  * @param[in,out] port    Serial port object
  * @param[in]     config  Settings of the port
  */
-static void UpdateTimeout(SerialPort_t *port, const SerialPort_Config_t *config)
+static void updateTimeout(serialPort_t *port, const serialPortConfig_t *config)
 {
     const uint32_t limit = config->rxTimeoutCalls; /* Calls until a timeout, 0 if it is switched off */
-    uint32_t       state;                          /* Field being received */
-    uint32_t       callsWithoutPacket;             /* Calls since the last valid packet @range 0 .. limit */
-    uint32_t       callsInPacket;                  /* Calls since the header of the packet being received @range 1 .. limit */
-
-    CheckReceiver(port);
 
     if (limit > 0U)
     {
-        state              = port->state.value;
-        callsWithoutPacket = port->callsWithoutPacket.value;
-        callsInPacket      = port->callsInPacket.value + 1U;
-
         if (port->flags.dataValid == SERIAL_PORT_TRUE)
         {
-            callsWithoutPacket = 0U;
+            port->callsWithoutPacket = 0U;
         }
-        else if (callsWithoutPacket < limit)
+        else if (port->callsWithoutPacket < limit)
         {
-            callsWithoutPacket++;
+            port->callsWithoutPacket++;
         }
         else
         {
             /* The timeout stays until the next valid packet */
         }
 
-        SetVariable(&port->callsWithoutPacket, callsWithoutPacket);
-
-        if (callsWithoutPacket >= limit)
+        if (port->callsWithoutPacket >= limit)
         {
             port->flags.timeoutError = SERIAL_PORT_TRUE;
         }
 
-        if (state != STATE_HEADER)
+        port->callsInPacket++;
+
+        if ((port->rxState != STATE_HEADER) && (port->callsInPacket >= limit))
         {
-            if (callsInPacket >= limit)
-            {
-                RestartParser(port);
-            }
-            else
-            {
-                SetVariable(&port->callsInPacket, callsInPacket);
-            }
+            restartParser(port);
         }
     }
 }
 
 /**
- * @brief Compares data with the mirror of rxData (SP-45).
- * @param[in] config  Settings of the port
- * @param[in] data    Data to check @range not NULL
- * @param[in] length  Number of data bytes @range 1 .. rxLengthMax
- * @return SERIAL_PORT_TRUE if they are equal, otherwise SERIAL_PORT_FALSE
- */
-static SerialPort_Flag_t IsDataIntact(const SerialPort_Config_t *config, const uint8_t *data, uint32_t length)
-{
-    uint32_t errors = 0U; /* Bits that differ, 0 if there are none */
-    uint32_t i;           /* Index of the byte @range 0 .. rxLengthMax */
-
-    for (i = 0U; i < length; i++)
-    {
-        errors |= (uint32_t)data[i] ^ (uint32_t)config->rxDataMirror[i] ^ ALL_BITS;
-    }
-
-    return (errors == 0U) ? SERIAL_PORT_TRUE : SERIAL_PORT_FALSE;
-}
-
-/**
- * @brief Copies the unread data and compares the copy with the mirror (SP-39, SP-41, SP-45).
+ * @brief Copies the unread data once (SP-39, SP-41, SP-45).
  * @param[in,out] port      Serial port object
  * @param[in]     config    Settings of the port
  * @param[out]    data      Receives the data @range not NULL
@@ -878,16 +771,16 @@ static SerialPort_Flag_t IsDataIntact(const SerialPort_Config_t *config, const u
  * @param[out]    length    Receives the number of data bytes @range not NULL
  * @return SERIAL_PORT_OK, SERIAL_PORT_NO_DATA or the error
  */
-static SerialPort_Status_t TakeData(SerialPort_t *port, const SerialPort_Config_t *config, uint8_t *data,
-                                    uint32_t dataSize, uint16_t *length)
+static serialPortStatus_t takeData(serialPort_t *port, const serialPortConfig_t *config, uint8_t *data, uint32_t dataSize,
+                                   uint16_t *length)
 {
-    const uint32_t      unreadLength = port->unreadLength.value; /* Number of data bytes @range 0 .. rxLengthMax */
-    SerialPort_Status_t status;                                  /* Return value */
+    const uint32_t     unreadLength = port->unreadLength; /* Number of data bytes @range 0 .. rxLengthMax */
+    serialPortStatus_t status;                            /* Return value */
 
-    if (GetWrongBits(&port->unreadLength) != 0U)
+    if (unreadLength != ~port->unreadLengthMirror)
     {
-        SetVariable(&port->unreadLength, 0U);
-        status = SERIAL_PORT_ERROR_DATA_CORRUPTED;
+        setUnreadLength(port, 0U);
+        status = SERIAL_PORT_ERROR_STATE;
     }
     else if (unreadLength == 0U)
     {
@@ -899,18 +792,10 @@ static SerialPort_Status_t TakeData(SerialPort_t *port, const SerialPort_Config_
     }
     else
     {
-        SetVariable(&port->unreadLength, 0U);
-        CopyBytes(data, config->rxData, unreadLength);
-
-        if (IsDataIntact(config, data, unreadLength) == SERIAL_PORT_TRUE)
-        {
-            *length = (uint16_t)unreadLength;
-            status  = SERIAL_PORT_OK;
-        }
-        else
-        {
-            status = SERIAL_PORT_ERROR_DATA_CORRUPTED;
-        }
+        copyBytes(data, config->rxData, unreadLength);
+        setUnreadLength(port, 0U);
+        *length = (uint16_t)unreadLength;
+        status  = SERIAL_PORT_OK;
     }
 
     return status;

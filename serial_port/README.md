@@ -6,6 +6,8 @@ Aynı paket yapısını konuşan üç parça:
 - **MIMXRT1170-EVKB projesi** (bu klasörün kendisi): sürücüyü kartta çalıştıran MCUXpresso IDE projesi.
 - **PC aracı** (`gui/`): COM port ve baud rate seçip aynı paketleri gönderen, alan ve bilerek bozuk paket üretebilen program.
 
+Mimari, durum makinesi, gereksinimler, zaman bütçesi, sınırlamalar, izlenebilirlik ve eski-yeni ad tablosu [tasarım tanımlamasındadır](docs/design_description.md).
+
 ## Kartta çalıştırma
 
 Ön koşul: MCUXpresso IDE'de **MIMXRT1170-EVKB** SDK'sı kurulu olmalı, IDE işlemci ve flash bilgisini oradan alır. Kaynak dosyaların hepsi projenin içindedir, SDK'dan dosya kopyalamak gerekmez.
@@ -46,11 +48,13 @@ Flag'leri denemek için araçta **Hata üret** listesinden bir hata seçip **Gö
 | `source/serial_port.c/.h` | Paket kurma, alma durum makinesi, datayı okuma, flag'ler | Hayır |
 | `source/serial_port_config.c/.h` | Port ID'leri, ayarlar, gönderme, alma ve CRC fonksiyonları | Evet |
 | `source/uart_driver.c/.h` | EVKB'nin kesmeyle çalışan UART sürücüsü (LPUART1 ve LPUART7) | Kart değişirse |
+| `source/timing_test.c/.h` | Kartta süre ölçümü, yalnızca `TIMING_TEST` tanımlıysa derlenir | Hayır |
 | `source/main.c` | Örnek uygulama, 10 ms'de bir çalışır | Yerine kendi uygulamanız gelir |
 | `board/` | Pin, saat ve MPU ayarları (NXP dosyalarından uyarlandı) | Kart değişirse |
 | `drivers/`, `device/`, `CMSIS/`, `startup/`, `xip/` | MCUXpresso SDK 2.16.100 dosyaları, değiştirilmedi | Kart değişirse |
 | `test/` | Birim testleri ve benzetilmiş UART'lar, karta derlenmez | |
 | `gui/` | PC aracı | |
+| `docs/design_description.md` | Tasarım tanımlaması (DO-178C 11.10) | Kodla birlikte |
 
 ## Paket
 
@@ -66,18 +70,18 @@ Flag'leri denemek için araçta **Hata üret** listesinden bir hata seçip **Gö
 ## Kendi uygulamanızda kullanma
 
 1. `source/serial_port.c/.h` ve `source/serial_port_config.c/.h` dosyalarını projenize ekleyin. RT1170 EVKB'de `source/uart_driver.c/.h` de hazırdır, pinleri `board/pin_mux.c`, saatleri `board/clock_config.c` kurar.
-2. `serial_port_config.h` içinde port ID'lerini ve data boyutlarını, `serial_port_config.c` içinde `SerialPortConfig_Table` satırlarını kendi portlarınıza göre düzenleyin. Her port dört buffer ister: gönderme, alma, data ve datanın mirror'ı.
-3. Başka bir kartta `uart_driver.c` yerine o kartın sürücüsünü yazın ve `Uart_...` fonksiyonlarını aynı bırakın.
+2. `serial_port_config.h` içinde port ID'lerini ve data boyutlarını, `serial_port_config.c` içinde `serialPortConfigTable` satırlarını kendi portlarınıza göre düzenleyin. Her port üç buffer ister: gönderme, alma ve data. `SERIAL_PORT_DATA_SIZE_MAX` en büyük data boyutudur.
+3. Başka bir kartta `uart_driver.c` yerine o kartın sürücüsünü yazın ve `uartWrite()` ve `uartRead()` fonksiyonlarını aynı bırakın.
 
-Her port bir `SerialPort_t` objesidir. Kullanımı:
+Her port bir `serialPort_t` objesidir. Kullanımı:
 
 ```c
-static SerialPort_t s_uart0;
+static serialPort_t uart0;
 
-void App_Init(void)
+void appInit(void)
 {
-    const SerialPort_Status_t status      = SerialPort_Init(&s_uart0, &SerialPortConfig_Table[SERIAL_PORT_ID_UART0]);
-    const Uart_Flag_t         isUartReady = Uart_Init(UART_CHANNEL_0, 115200U);
+    const serialPortStatus_t status      = serialPortInit(&uart0, &serialPortConfigTable[SERIAL_PORT_ID_UART0]);
+    const uartFlag_t         isUartReady = uartInit(UART_CHANNEL_0, 115200U);
 
     if ((status != SERIAL_PORT_OK) || (isUartReady != UART_TRUE))
     {
@@ -85,23 +89,25 @@ void App_Init(void)
     }
 }
 
-void App_Step10ms(void)
+void appStep10ms(void)
 {
-    uint8_t  data[SERIAL_PORT_UART0_RX_DATA_SIZE];
-    uint16_t length;
+    uint8_t           data[SERIAL_PORT_UART0_RX_DATA_SIZE];
+    uint16_t          length;
+    serialPortFlags_t flags;
 
-    (void)SerialPort_Receive(&s_uart0);
+    (void)serialPortReceive(&uart0);
+    (void)serialPortGetFlags(&uart0, &flags);
 
-    if (SerialPort_ReadData(&s_uart0, data, (uint32_t)sizeof(data), &length) == SERIAL_PORT_OK)
+    if (serialPortReadData(&uart0, data, (uint32_t)sizeof(data), &length) == SERIAL_PORT_OK)
     {
         /* Yeni data: data[0] .. data[length - 1] */
     }
 
-    g_modelInput.dataValid    = (s_uart0.flags.dataValid == SERIAL_PORT_TRUE);
-    g_modelInput.commError    = (s_uart0.flags.commError != SERIAL_PORT_FALSE);
-    g_modelInput.overrunError = (s_uart0.flags.overrunError != SERIAL_PORT_FALSE);
+    modelInput.dataValid    = (flags.dataValid == SERIAL_PORT_TRUE);
+    modelInput.commError    = (flags.commError != SERIAL_PORT_FALSE);
+    modelInput.overrunError = (flags.overrunError != SERIAL_PORT_FALSE);
 
-    if (SerialPort_Send(&s_uart0, g_modelOutput.data, (uint16_t)sizeof(g_modelOutput.data)) != SERIAL_PORT_OK)
+    if (serialPortSend(&uart0, modelOutput.data, (uint16_t)sizeof(modelOutput.data)) != SERIAL_PORT_OK)
     {
         /* Gönderilemedi */
     }
@@ -110,7 +116,7 @@ void App_Step10ms(void)
 
 ## Flag'ler
 
-`SerialPort_Receive()` her çağrıda `port->flags` içindeki flag'leri yeniler. Flag'ler boolean değildir: `SERIAL_PORT_TRUE` `0xAA55`, `SERIAL_PORT_FALSE` `0x55AA` değerindedir. İkisi de 0'dan farklı olduğu için **`if (flag)` yazmayın**, her zaman karşılaştırın:
+`serialPortReceive()` flag'leri her çağrıda yeniler, `serialPortGetFlags()` onları mirror'larıyla karşılaştırıp verir. Objenin içindeki flag'leri doğrudan okumayın. Flag'ler boolean değildir: `SERIAL_PORT_TRUE` `0xAA55`, `SERIAL_PORT_FALSE` `0x55AA` değerindedir. İkisi de 0'dan farklı olduğu için **`if (flag)` yazmayın**, her zaman karşılaştırın:
 
 - `dataValid == SERIAL_PORT_TRUE` ise geçerli paket geldi.
 - Hata flag'i `!= SERIAL_PORT_FALSE` ise hata var.
@@ -119,13 +125,13 @@ Böylece biti bozulan bir flag hiçbir zaman "her şey yolunda" anlamına gelmez
 
 | Flag | Anlamı |
 |---|---|
-| `dataValid` | Bu çağrıda geçerli bir paket alındı, sonuncusunun datası `SerialPort_ReadData()` ile okunur |
+| `dataValid` | Bu çağrıda geçerli bir paket alındı, sonuncusunun datası `serialPortReadData()` ile okunur |
 | `commError` | Aşağıdaki hatalardan en az biri var |
 | `noiseError` | Pakete ait olmayan baytlar geldi |
 | `lengthError` | Length alanı izin verilen aralığın dışında |
 | `crcError` | CRC uyuşmuyor |
 | `timeoutError` | `rxTimeoutCalls` çağrıdır geçerli paket gelmedi. Bir sonraki geçerli pakete kadar kalır |
-| `overrunError` | Bu çağrıda birden fazla geçerli paket geldi, yalnızca sonuncusu saklandı. `rxReadLimit` dolunca da verilir, çünkü sürücüde daha yeni bir paket kalmış olabilir |
+| `overrunError` | Bu çağrıda birden fazla geçerli paket geldi, yalnızca sonuncusu saklandı. `SERIAL_PORT_READ_LIMIT` dolunca da verilir: kalan baytlar bir sonraki çağrıda işlenir |
 | `hardwareError` | UART sürücüsü hata bildirdi (framing, parite, noise, taşma) |
 | `stateError` | Portun belleğinde bir bit hatası bulundu veya obje kurulmamış |
 
@@ -133,113 +139,55 @@ Bir çağrıda hem geçerli paket hem hata olabilir. İki geçerli paket üst ü
 
 ## Datayı okuma
 
-`SerialPort_ReadData()` son geçerli paketin datasını ve uzunluğunu verdiğiniz alana kopyalar. Her paket bir kez okunur. Okunmayan data, bir sonraki geçerli paket gelince onunla değişir.
+`serialPortReadData()` son geçerli paketin datasını ve uzunluğunu verdiğiniz alana kopyalar. Her paket bir kez okunur. Okunmayan data, bir sonraki geçerli paket gelince onunla değişir.
 
 | Sonuç | Anlamı |
 |---|---|
 | `SERIAL_PORT_OK` | Yeni data kopyalandı |
 | `SERIAL_PORT_NO_DATA` | Son okumadan beri geçerli paket gelmedi, alanınız değişmedi |
 | `SERIAL_PORT_ERROR_READ_SIZE` | Data alanınızdan uzun. Alanınız değişmedi, data daha büyük bir alanla okunabilir |
-| `SERIAL_PORT_ERROR_DATA_CORRUPTED` | Data alındıktan sonra bellekte bozulmuş. Data atıldı, alanınızdaki değerler geçersiz |
+| `SERIAL_PORT_ERROR_STATE` | Datanın uzunluğu bellekte bozulmuş. Data atıldı, alanınız değişmedi |
 
 ## Bellekteki bit hataları (SEU)
 
-| Ne | Nasıl korunuyor | Bir biti bozulursa |
-|---|---|---|
-| Flag'ler ve dönüş değerleri | Birçok biti farklı değerler: `0xAA55`, `0x55AA` | Hata var veya data geçersiz olarak okunur |
-| Port ayarları | `const`, yani flash'ta. Objede yalnızca adresi, üç kopya halinde durur | Sağlam iki kopya kullanılır, bozuk olan onarılır, `stateError` |
-| Alma değişkenleri (durum, sayaçlar, length) | Her birinin bitleri ters çevrilmiş bir mirror'ı var, kullanmadan önce karşılaştırılır | Alınmakta olan paket atılır, alma baştan başlar, `stateError` |
-| Alınan data ve uzunluğu | Mirror. Okurken karşılaştırılır | Data atılır, `ERROR_DATA_CORRUPTED` |
-| `rxBuffer` | CRC. Data kopyalandıktan sonra bir kez daha kontrol edilir | Paket atılır, `crcError` veya `stateError` |
-| `txBuffer` | CRC. Paket, CRC hesabından sonra yeniden yazılır | Karşı taraf paketi atar |
-| UART sürücüsü | Sayaçlar üç kopya, hazır bilgisi iki kopya. Bekleyen baytları paketin CRC'si korur | Sayaçta etkisi olmaz, baytta paket atılır |
+| Bozulan | Sonuç |
+|---|---|
+| Flag'ler, ayarların adresi, okunmamış datanın uzunluğu | Mirror ile bulunur ve bildirilir |
+| Alma durumu, sayaçlar, length, CRC | Sınır kontrolü ve paketin CRC'si yakalar. Alınmakta olan paket ve ondan sonraki en çok bir `rxBuffer` boyu bayt kaybolabilir |
+| **Data, CRC'ye girdikten sonra** | **Yakalanmaz.** Uygulama bir biti yanlış datayı hatasız alır |
+| **Gönderilen data, CRC hesabından önce** | **Yakalanmaz.** Paket yanlış datayla ama doğru CRC ile gider |
 
-Bu yüzden tek bir bit hatası yanlış datanın geçerli sayılmasına yol açmaz ve portu durdurmaz. Kaybolan paket bildirilir, sonraki paketler alınmaya devam eder.
+Hiçbir durumda buffer dışına yazılmaz. Gerekçeler ve bütün sınırlamalar: [tasarım tanımlaması, Bölüm 7](docs/design_description.md#7-hata-yönetimi-ve-sınırlamalar).
 
-Kapsam dışında kalanlar: stack, işlemci ve UART register'ları, flash ve cache. RT1170'in RAM'i için donanımda ECC vardır (FlexRAM), bu proje onu açmaz. `timeoutError` kalıcı olursa `Uart_Init()` ve `SerialPort_Init()` fonksiyonlarını yeniden çağırın, bozulan UART register'ları da böyle düzelir.
+`serialPortReceive()` `SERIAL_PORT_ERROR_NOT_INITIALIZED` dönerse veya `hardwareError` kalıcı olursa `uartInit()` ve `serialPortInit()` fonksiyonlarını yeniden çağırın. Örnek `main.c` bunu yapmaz.
 
 ## Kullanım koşulları
 
-- `SerialPort_Receive()` periyodik çağrılmalı ve periyodu karşı tarafın gönderme periyodundan kısa olmalı. Uzun olursa paketler üst üste gelir ve `overrunError` oluşur.
+- `serialPortReceive()` periyodik çağrılmalı ve periyodu karşı tarafın gönderme periyodundan kısa olmalı. Uzun olursa paketler üst üste gelir ve `overrunError` oluşur.
 - Timeout süresi, `rxTimeoutCalls` ile çağrı periyodunun çarpımıdır.
+- İki çağrı arasında `SERIAL_PORT_READ_LIMIT` (128) bayttan az gelmeli. 115200 baud'da 10 ms'de 116 bayt gelir. Daha hızlı hatta fonksiyonu daha sık çağırın veya sınırı büyütüp süreyi yeniden ölçün.
 - UART sürücüsü, iki çağrı arasında gelen baytları saklayabilmeli. EVKB sürücüsü 1024 bayt saklar, bu 115200 baud'da 88 ms eder.
-- `rxReadLimit`, UART sürücüsünün saklayabildiği bayttan büyük olmalı (örnekte 1024 + 1). Küçük olursa son paket sürücüde kalabilir.
 - Ayarlar `const` olmalı ve obje kullanıldığı sürece yerinde kalmalı, çünkü obje yalnızca adreslerini saklar.
 - UART sürücüsü arka planda gönderiyorsa (kesme, DMA) baytları kopyalamalı, çünkü `txBuffer` bir sonraki pakette yeniden kullanılır. EVKB sürücüsü kopyalar.
-- Buffer'lar statik olmalı ve hiçbir parçaları başka bir alanla ortak olmamalı. Sürücü yalnızca aynı adresin iki kez verildiğini yakalar.
+- Buffer'lar statik olmalı. `serialPortInit()` obje ve bütün portların buffer'ları arasındaki çakışmayı yakalar, ama ayarda yazan boyutun gerçek dizi boyutu olduğunu bilemez: `sizeof` kullanın.
 - Bir objenin bütün fonksiyonlarını aynı görev (task) çağırmalı. Farklı objeler farklı görevlerde kullanılabilir.
 - Yarım kalan bir paketin eksik baytları, hemen arkasından gelen paketlerden tamamlanır ve hepsi birlikte `crcError` ile atılır. Sonraki paketler sağlam alınır.
 
-## Gereksinimler
+## Süre ölçümü
 
-Kaynak koddaki ve testlerdeki numaralar bu tabloları gösterir. SP paket sürücüsünün, UD EVKB'nin UART sürücüsünün gereksinimleridir. `main.c` örnek uygulamadır, gereksinimi yoktur.
+`source/timing_test.c`, runtime fonksiyonlarının ve UART kesmesinin en kötü süresini kartta DWT CYCCNT ile ölçer. Sınır 50 µs, yani 49.800 çevrimdir. Kablo gerekmez: UART1, gönderdiğini çipin içinde kendisi alır (loopback).
 
-| No | Gereksinim |
-|---|---|
-| SP-01 | Paket sırasıyla 3 bayt header, 2 bayt length, data ve 4 bayt CRC'den oluşur. |
-| SP-02 | Length alanı data baytlarının sayısıdır. |
-| SP-03 | Length ve CRC alanlarının bayt sırası `byteOrder` ayarına uyar. |
-| SP-04 | CRC, `SerialPortConfig_CalculateCrc()` ile CRC'den önceki bütün baytlar üzerinden, port ID'si verilerek hesaplanır. |
-| SP-05 | Ayarlar geçerliyse `SerialPort_Init()` ayarların adresini objede saklar, durum makinesini, okunmamış datayı ve flag'leri sıfırlar, `SERIAL_PORT_OK` döner. |
-| SP-06 | `SerialPort_Init()` obje veya ayar adresi NULL ise `ERROR_NULL_POINTER` döner. |
-| SP-07 | `SerialPort_Init()` dört buffer adresinden biri NULL ise `ERROR_NULL_POINTER` döner. |
-| SP-08 | `SerialPort_Init()` ID, `SERIAL_PORT_ID_COUNT` değerinden küçük değilse `ERROR_ID` döner. |
-| SP-09 | `SerialPort_Init()` buffer'lardan ikisi aynı adresteyse `ERROR_SHARED_BUFFER` döner. |
-| SP-10 | `SerialPort_Init()` `byteOrder` tanımlı bir değer değilse `ERROR_BYTE_ORDER` döner. |
-| SP-11 | `SerialPort_Init()` `txBuffer` 1 bayt datalı paketi alamıyorsa `ERROR_TX_BUFFER_SIZE` döner. |
-| SP-12 | `SerialPort_Init()` `rxLengthMin` 0 ise veya `rxLengthMax` değerinden büyükse `ERROR_RX_LENGTH_RANGE` döner. |
-| SP-13 | `SerialPort_Init()` `rxBuffer` en uzun paketi alamıyorsa `ERROR_RX_BUFFER_SIZE` döner. |
-| SP-14 | `SerialPort_Init()` `rxData` en uzun datayı alamıyorsa `ERROR_RX_DATA_SIZE` döner. |
-| SP-15 | `SerialPort_Init()` başarılı olmadan çağrılan `SerialPort_Send()`, `SerialPort_Receive()` ve `SerialPort_ReadData()` UART'a erişmeden `ERROR_NOT_INITIALIZED` döner. `SerialPort_Receive()` ayrıca `stateError` verir. |
-| SP-16 | `SerialPort_Send()` paketi `txBuffer` içinde kurar; port ID'si, adres ve boyutla `SerialPortConfig_Send()` fonksiyonuna verir. |
-| SP-17 | `SerialPort_Send()` obje veya data adresi NULL ise `ERROR_NULL_POINTER` döner. |
-| SP-18 | `SerialPort_Send()` length 0 ise veya paket `txBuffer`'a sığmıyorsa hiçbir şey göndermeden `ERROR_TX_LENGTH` döner. |
-| SP-19 | `SerialPort_Send()`, `SerialPortConfig_Send()` hata bildirirse `ERROR_TX_HARDWARE` döner. |
-| SP-20 | `SerialPort_Receive()` obje adresi NULL ise `ERROR_NULL_POINTER` döner. |
-| SP-21 | `SerialPort_Receive()` her çağrının başında bütün flag'leri `SERIAL_PORT_FALSE` yapar. |
-| SP-22 | Bir çağrı, bekleyen bayt kalmayınca veya `rxReadLimit` okuma yapılınca biter. |
-| SP-23 | Durum makinesi alanları header, length, data, CRC sırasıyla alır ve paket bitince yeniden header arar. |
-| SP-24 | Son 3 bayt `rxHeader` ile aynıysa paket başlar. Değilse en eski bayt atılır ve `noiseError` verilir. |
-| SP-25 | Length alanı `rxLengthMin` ile `rxLengthMax` arasında değilse `lengthError` verilir ve paket atılır. |
-| SP-26 | CRC farklıysa `crcError` verilir ve paket atılır, `rxData` değişmez. |
-| SP-27 | CRC doğruysa data `rxData` içine yazılır ve `dataValid` verilir. |
-| SP-28 | `SerialPortConfig_Receive()` hata bildirirse `hardwareError` verilir ve alınmakta olan paket atılır. |
-| SP-29 | `rxTimeoutCalls` çağrı boyunca geçerli paket gelmezse `timeoutError` verilir ve bir sonraki geçerli pakete kadar kalır. 0 ise bu denetim kapalıdır. |
-| SP-30 | Durum tanımsız bir değerdeyse veya bayt sayacı `rxBuffer` dışını gösteriyorsa `stateError` verilir, `rxBuffer` dışına yazılmaz ve durum makinesi baştan başlar. |
-| SP-31 | `commError`, diğer hata flag'lerinden en az biri varsa verilir. |
-| SP-32 | Gönderme ve alma fonksiyonları UART'ı port ID'sine göre seçer. Bilinmeyen ID hata döndürür. |
-| SP-33 | Alma fonksiyonu beklemeden hata, bir bayt veya bayt yok sonucunu döndürür. |
-| SP-34 | Örnek CRC fonksiyonu CRC-32 (IEEE 802.3) hesaplar: `"123456789"` için `0xCBF43926`. |
-| SP-35 | Header'ı alınan paket, o çağrı dahil `rxTimeoutCalls` çağrı içinde tamamlanmazsa atılır. 0 ise bu denetim kapalıdır. |
-| SP-36 | `SerialPort_Init()` `rxReadLimit` en uzun iki paketten küçükse `ERROR_RX_READ_LIMIT` döner. |
-| SP-37 | Bir çağrıda birden fazla geçerli paket gelirse sonuncusunun datası saklanır ve `overrunError` verilir. |
-| SP-38 | Bir çağrıda `rxReadLimit` okuma yapılırsa ve bekleyen bayt kalmadığı görülmezse `overrunError` verilir. |
-| SP-39 | `SerialPort_ReadData()` son geçerli paketin datasını ve uzunluğunu kopyalar, `SERIAL_PORT_OK` döner. Her paket bir kez okunur. |
-| SP-40 | `SerialPort_ReadData()` adreslerden biri NULL ise `ERROR_NULL_POINTER` döner. |
-| SP-41 | `SerialPort_ReadData()` okunmamış data yoksa `NO_DATA`, data verilen alandan uzunsa `ERROR_READ_SIZE` döner. İkisinde de hiçbir şey kopyalamaz, sığmayan data okunmamış kalır. |
-| SP-42 | `SERIAL_PORT_TRUE` ile `SERIAL_PORT_FALSE` 16 bitin hepsinde farklıdır. `SERIAL_PORT_OK` diğer dönüş değerlerinden en az 6 bit, alma sonuçları birbirinden 8 bit farklıdır. |
-| SP-43 | Ayarların adresi üç kopya halinde saklanır. Biri bozulursa diğer ikisi kullanılır, `SerialPort_Receive()` bozuk olanı onarır ve `stateError` verir. Üçü de farklıysa obje kurulmamış sayılır. |
-| SP-44 | Alma değişkenleri kullanılmadan önce mirror'larıyla karşılaştırılır. Fark varsa `stateError` verilir, alınmakta olan paket atılır ve durum makinesi baştan başlar. |
-| SP-45 | `SerialPort_ReadData()` datayı ve uzunluğunu mirror'larıyla karşılaştırır. Fark varsa data atılır ve `ERROR_DATA_CORRUPTED` döner. |
-| SP-46 | `txBuffer` CRC hesabından önce veya hesap sırasında bozulursa paketin CRC'si uymaz, böylece karşı taraf paketi atar. |
-| SP-47 | `rxBuffer` CRC kontrolünden sonra, data kopyalanırken bozulursa data verilmez ve `stateError` verilir. |
+1. **Release** yapılandırmasını seçin: projeye sağ tıklayın, **Build Configurations → Set Active → Release**.
+2. **Properties → C/C++ Build → Settings → MCU C Compiler → Preprocessor** içinde **Defined symbols** listesine `TIMING_TEST` ekleyin.
+3. Projeyi derleyip karta yükleyin ve çalıştırın. PC aracını her zamanki gibi UART0'a bağlayın (115200 baud).
+4. Her saniye fonksiyon başına bir paket gelir. İlk sayı cache boşken, ikincisi doluyken görülen en uzun süredir, birimi çevrimdir. 996'ya bölünce µs çıkar:
 
-| No | Gereksinim |
-|---|---|
-| UD-01 | `Uart_Init()` UART'ı istenen baud rate, 8 veri biti, paritesiz ve 1 dur biti ile kurar, bekleyen baytları siler, almayı başlatır ve `UART_TRUE` döner. |
-| UD-02 | `Uart_Init()` kanal yoksa veya baud rate elde edilemiyorsa (0 dahil) `UART_FALSE` döner, kanal kapalı kalır. |
-| UD-03 | Olmayan veya kurulmamış kanalda hiçbir fonksiyon donanıma erişmez. `Uart_Write()` ve `Uart_IsByteWaiting()` `UART_FALSE`, `Uart_ReadAndClearError()` `UART_TRUE`, `Uart_ReadByte()` 0 döner. |
-| UD-04 | `Uart_Write()` baytları kopyalar ve `UART_TRUE` döner. Baytlar arka planda sırayla gönderilir, bitince gönderme kesmesi kapanır. |
-| UD-05 | `Uart_Write()` adres NULL ise veya baytların hepsi buffer'a sığmıyorsa hiçbirini almadan `UART_FALSE` döner. |
-| UD-06 | Alınan baytlar geliş sırasıyla verilir. |
-| UD-07 | Framing, parite veya noise hatalı bayt verilmez, onun yerinde hata bildirilir. |
-| UD-08 | Donanımın alma FIFO'su taşarsa hata, kayıptan önceki son baytın arkasından bildirilir ve alma devam eder. |
-| UD-09 | Alma buffer'ı dolarsa son yerine hata yazılır, yer açılana kadar gelen baytlar atılır. |
-| UD-10 | En eski kayıt hataysa `Uart_ReadAndClearError()` onu siler ve `UART_TRUE` döner. |
-| UD-11 | Bir kesme en çok bir alınan baytı (veya taşmayı) ve bir gönderilecek baytı işler. |
-| UD-12 | Alma ve gönderme sayaçları üç kopya halinde saklanır. Bir kopyadaki bit hatasının etkisi olmaz. |
-| UD-13 | Kanalın hazır bilgisi iki kopya halinde saklanır. Biri bozulursa kanal çalışmaya devam eder ve bozuk olan onarılır. |
-| UD-14 | Alma buffer'ında bozulan bir bit yalnızca o baytı etkiler: bayt değişir veya yerinde hata bildirilir. Hata kaydı bayta dönüşmez. |
+   `serialPortReceive, long packets: 012345 / 012345 cycles` (biçim örneği, ölçüm değil)
+
+   Aynı değerler hata ayıklayıcıda `testResults` dizisinde de görünür.
+5. İş bitince `TIMING_TEST` satırını silin. Tanımlı değilken bu dosyadan üretim koduna hiçbir şey girmez.
+
+`Init` yazan iki satır 50 µs sınırının dışındadır. Sonuçları [zaman bütçesindeki](docs/design_description.md#zaman) tahminlerin yerine yazın.
 
 ## Doğrulama
 
@@ -269,27 +217,31 @@ llvm-cov report build/test_mcdc -instr-profile=build/test_mcdc.profdata --show-m
 
 | Kontrol | Sonuç |
 |---|---|
-| Gereksinim tabanlı birim testleri | Paket sürücüsünde 65 testin 65'i, UART sürücüsünde 17 testin 17'si geçti. Her gereksinimin en az bir testi var |
+| Gereksinim tabanlı birim testleri | Paket sürücüsünde 69 testin 69'u, UART sürücüsünde 20 testin 20'u geçti. SP-50 (süre) dışında her gereksinimin en az bir testi var |
+| PC aracı uyum testi (`test_packet.py`) | 7 testin 7'si geçti |
 | Satır, dallanma ve MC/DC kapsamı (PC'de, kaynak kod düzeyinde) | `serial_port.c`, `serial_port_config.c` ve `uart_driver.c` için %100; clang 18 ve gcc 14 ile ayrı ayrı ölçüldü |
-| Tek bit hataları, birim testlerinde | Portun belleğindeki her bit, gelen her baytta tek tek bozuldu. Yanlış data verilmedi, yalnızca o anda gelen paket kaybolabildi ve bu bildirildi |
-| Tek bit hataları, ARM makine kodunda (-Os, -O0, -O3) | 300.000 denemede rastgele bir komuttan sonra rastgele bir bit bozuldu. Yanlış data verilmedi, gönderilirken bozulan paketlerin CRC'si uymadı, buffer dışına yazılmadı, program durmadı, her kayıp bildirildi |
+| Tek bit hataları, birim testlerinde | Objenin her biti, gelen her baytta tek tek bozuldu. Yanlış data verilmedi, her kayıp bildirildi, alma yeniden çalıştı |
+| Tek bit hataları, ARM makine kodunda (-Os, -O0) | 50.000 denemede rastgele bir komuttan sonra obje veya buffer'larda rastgele bir bit bozuldu. Buffer dışına yazılmadı, program durmadı, objedeki hiçbir hata yanlış data verdirmedi. **Korunmayan yer:** buffer'lardaki hataların 2.300'ünde bir biti yanlış data alındı, 579'unda bir biti yanlış data doğru CRC ile gönderildi |
 | Adres ve tanımsız davranış denetimi (ASan, UBSan) | Bulgu yok |
 | MISRA C:2012 (misracheck ve cppcheck, NXP dosyaları hariç) | Yalnızca aşağıdaki sapmalar |
 | Derleyici uyarıları (gcc, clang, arm-none-eabi-gcc) | Yok |
-| Proje dosyasındaki ayarlarla derleme (arm-none-eabi-gcc 13.2) | Debug ve Release uyarısız. Debug: 37 KB flash, 15 KB RAM (8 KB'ı stack ve heap) |
-| Benzetilmiş RT1176'da çalıştırma (Renode 1.17.1) | Flash'tan açılış, 996 MHz ve 115200 baud doğru. Noise, parite, framing, taşma ve timeout doğru flag'lerle bildirildi. İki UART'a aynı anda tam hızda gönderilen 1000 pakette bayt kaybı olmadı, kart her 10 ms'nin son paketini cevapladı ve `overrunError` bildirdi. Çalışırken bozulan 9.616 bit yanlış cevaba yol açmadı, kart her seferinde çalışmaya devam etti |
-| PC aracı benzetilmiş karta bağlıyken | **Hata üret** listesindeki her hatada kart beklenen flag'i bildirdi, 20 ms arayla gönderilen 501 paketin hepsi geri geldi |
+| Proje dosyasındaki ayarlarla derleme (arm-none-eabi-gcc 13.2) | Debug, Release ve `TIMING_TEST` ile Release uyarısız. Release: 24 KB flash, 15 KB RAM (8 KB'ı stack ve heap) |
+| Benzetilmiş RT1176'da çalıştırma (Renode 1.17.1) | Flash'tan açılış, 996 MHz ve 115200 baud doğru. Noise, parite, framing, taşma ve timeout doğru flag'lerle bildirildi. İki UART'a aynı anda tam hızda gönderilen 1000 pakette bayt kaybı olmadı, kart her 10 ms'nin son paketini cevapladı ve `overrunError` bildirdi. |
+| Tek bit hataları, benzetilmiş kartta program çalışırken | 1.758 bit değiştirildi. Sessiz paket kaybı olmadı, alma her seferinde kendiliğinden toparlandı, bir hatada en çok 4 paket kayboldu. Kurulum bilgisi, ayar adresi veya UART'ın hazır bilgisi bozulunca port kapandı (yeniden init gerekir). **Korunmayan yer:** buffer'lardaki 66 hatada bir biti yanlış data hatasız göründü |
+| PC aracı benzetilmiş karta bağlıyken | **Hata üret** listesindeki bütün seçenekler beklenen flag'i verdi. 20 ms aralıkla 501 paketin 500'ü geri geldi, ikisi aynı 10 ms'lik adıma düşen bir pakette kart `overrunError` bildirdi. İki UART da denendi |
+| Mutasyon testi | Koda tek tek 678 hata eklendi, testler 668'ini yakaladı. Kalan 10'u incelendi: etkisiz veya PC testinde görülemeyen değişiklikler (örneğin kesme sonundaki bariyer) |
+| Süre (SP-50) | **Kartta ölçülmedi.** Makine kodundan tahmin: `serialPortReceive()` en kötü 14 µs, cache boşken 40 µs |
 
 **Proje gerçek kartta çalıştırılmadı ve MCUXpresso IDE'nin kendisinde açılmadı.** Proje dosyası, NXP'nin aynı kart için yayımladığı projelerdeki ayarlarla hazırlandı.
 
 MISRA sapmaları:
 
-- **Dir 4.8** (tavsiye): `SerialPort_t` yapısının içi uygulamaya açık. Objeleri uygulama tanımlar, böylece dinamik bellek gerekmez.
-- **Rule 11.4** (tavsiye): Register adresleri NXP'nin makrolarıyla (`LPUART1`, `GPIO9`) tamsayıdan göstericiye çevrilir.
+- **Dir 4.8** (tavsiye): `serialPort_t` yapısının içi uygulamaya açık. Objeleri uygulama tanımlar, böylece dinamik bellek gerekmez.
+- **Rule 11.4** (tavsiye): Çakışma kontrolü (`checkMemory`, `setAreas`) adresleri karşılaştırmak için `uintptr_t` tipine çevirir; farklı dizilerin göstericilerini doğrudan karşılaştırmak tanımsız davranıştır. Register adresleri NXP'nin makrolarıyla (`LPUART1`, `GPIO9`) tamsayıdan göstericiye çevrilir.
 - **Rule 8.7** (tavsiye): Kesme fonksiyonları tek dosyada kullanılıyor görünür, ama onları `startup/` içindeki kesme tablosu çağırır.
 - **Dir 3.1** (gerekli, yalnızca `main.c`): Örnek uygulamanın gereksinimi yoktur.
 
-Bu paket tek başına DAL A uygunluğu sağlamaz: hedef işlemcide test, WCET ve stack analizi, bağımsız gözden geçirme, kullanılan araçların kalifikasyonu ve object code kapsamı sizin sürecinizde yapılmalıdır. WCET için: `SerialPort_Receive()` en çok `rxReadLimit` bayt okur. CRC, en çok `rxReadLimit` artı en uzun bir paket kadar bayt üzerinden ikişer kez hesaplanır.
+Bu paket tek başına DAL A uygunluğu sağlamaz: hedef işlemcide test, WCET ve stack analizi, bağımsız gözden geçirme, kullanılan araçların kalifikasyonu ve object code kapsamı sizin sürecinizde yapılmalıdır. WCET için başlangıç noktası [zaman bütçesi](docs/design_description.md#zaman) ve [süre ölçümüdür](#süre-ölçümü).
 
 ## PC aracı
 
@@ -307,7 +259,7 @@ Bu paket tek başına DAL A uygunluğu sağlamaz: hedef işlemcide test, WCET ve
 | Beklenen header | `txHeader` |
 | Bayt sırası | `byteOrder` |
 | Alınan data (en az, en çok) | Kartın gönderdiği data boyutu |
-| CRC ve CRC kapsamı | `SerialPortConfig_CalculateCrc()` |
+| CRC ve CRC kapsamı | `serialPortConfigCalculateCrc()` |
 
 - **Tekrarla** paketi verilen aralıkla gönderir. Data değişirse yeni değer hemen kullanılır.
 - **Hata üret** paketi bilerek bozar ve kartta hangi flag'in beklendiğini gösterir. Flag'leri kart üzerinde böyle deneyebilirsiniz.

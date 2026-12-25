@@ -52,7 +52,6 @@ void     LPUART_GetDefaultConfig(lpuart_config_t *config);
 status_t LPUART_Init(LPUART_Type *base, const lpuart_config_t *config, uint32_t srcClock_Hz);
 void     LPUART_EnableInterrupts(LPUART_Type *base, uint32_t mask);
 void     LPUART_DisableInterrupts(LPUART_Type *base, uint32_t mask);
-uint32_t LPUART_GetEnabledInterrupts(LPUART_Type *base);
 uint32_t LPUART_GetStatusFlags(LPUART_Type *base);
 status_t LPUART_ClearStatusFlags(LPUART_Type *base, uint32_t mask);
 void     LPUART_WriteByte(LPUART_Type *base, uint8_t data);

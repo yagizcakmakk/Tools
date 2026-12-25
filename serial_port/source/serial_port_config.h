@@ -11,7 +11,7 @@
 
 #include "serial_port.h"
 
-/* Port numbers. They are also the index into SerialPortConfig_Table. */
+/* Port numbers. They are also the index into serialPortConfigTable. */
 #define SERIAL_PORT_ID_UART0 (0U) /**< Port on UART0 */
 #define SERIAL_PORT_ID_UART1 (1U) /**< Port on UART1 */
 #define SERIAL_PORT_ID_COUNT (2U) /**< Number of ports */
@@ -21,8 +21,22 @@
 #define SERIAL_PORT_UART1_TX_DATA_SIZE (32U) /**< Longest data to send with UART1 in bytes */
 #define SERIAL_PORT_UART1_RX_DATA_SIZE (16U) /**< Longest data to receive with UART1 in bytes */
 
-/** Settings of all ports for SerialPort_Init() */
-extern const SerialPort_Config_t SerialPortConfig_Table[SERIAL_PORT_ID_COUNT];
+/**
+ * Largest of the four sizes above. serialPortInit() accepts no larger data, so this is the upper limit of all
+ * loops over the data. The time limit of 50 us per call has to be checked again if it is raised.
+ */
+#define SERIAL_PORT_DATA_SIZE_MAX (64U)
+
+/**
+ * Most bytes and errors that one serialPortReceive() call handles. The limit bounds the time of the call. It has to
+ * be larger than the number of bytes that arrive between two calls: 116 bytes in 10 ms at 115200 baud.
+ */
+#define SERIAL_PORT_READ_LIMIT (128U)
+
+#define SERIAL_PORT_BYTE_MAX (0x00FFU) /**< Events up to this value are received bytes, all others are errors */
+
+/** Settings of all ports for serialPortInit() */
+extern const serialPortConfig_t serialPortConfigTable[SERIAL_PORT_ID_COUNT];
 
 /**
  * @brief Sends bytes with the UART that belongs to the port.
@@ -32,26 +46,35 @@ extern const SerialPort_Config_t SerialPortConfig_Table[SERIAL_PORT_ID_COUNT];
  *
  * @param[in] id      Port number @range 0 .. SERIAL_PORT_ID_COUNT - 1
  * @param[in] data    Bytes to send @range not NULL
- * @param[in] length  Number of bytes
+ * @param[in] length  Number of bytes @range 10 .. SERIAL_PORT_DATA_SIZE_MAX + 9
  * @return SERIAL_PORT_TRUE if the driver accepted all bytes, otherwise SERIAL_PORT_FALSE
  */
-SerialPort_Flag_t SerialPortConfig_Send(SerialPort_Id_t id, const uint8_t *data, uint32_t length);
+serialPortFlag_t serialPortConfigSend(serialPortId_t id, const uint8_t *data, uint32_t length);
 
 /**
- * @brief Reads one byte from the UART that belongs to the port. Must not wait for a byte.
- * @param[in]  id    Port number @range 0 .. SERIAL_PORT_ID_COUNT - 1
- * @param[out] data  Received byte, only written if the result is SERIAL_PORT_RX_BYTE @range not NULL
- * @return Whether a byte was read, no byte is waiting or the UART reported an error
+ * @brief Reads all bytes that are waiting in the UART of the port, but not more than SERIAL_PORT_READ_LIMIT.
+ *
+ * Must not wait for bytes. Bytes that do not fit have to stay in the driver.
+ *
+ * @param[in]  id      Port number @range 0 .. SERIAL_PORT_ID_COUNT - 1
+ * @param[out] events  Receives the bytes in the order in which they arrived. A value above SERIAL_PORT_BYTE_MAX
+ *                     means that the UART reported an error at this point @range not NULL
+ * @return Number of events @range 0 .. SERIAL_PORT_READ_LIMIT
  */
-SerialPort_RxResult_t SerialPortConfig_Receive(SerialPort_Id_t id, uint8_t *data);
+uint32_t serialPortConfigReceive(serialPortId_t id, uint16_t events[SERIAL_PORT_READ_LIMIT]);
 
 /**
- * @brief Calculates the CRC of a packet.
- * @param[in] id      Port number @range 0 .. SERIAL_PORT_ID_COUNT - 1
- * @param[in] data    First byte of the packet: header, length and data follow each other @range not NULL
- * @param[in] length  Number of bytes in front of the CRC field
- * @return CRC of the bytes
+ * @brief Adds bytes to the CRC of a packet.
+ *
+ * The CRC of a packet can be calculated in one call or in several calls, each of
+ * them continues with the result of the previous one.
+ *
+ * @param[in] id           Port number @range 0 .. SERIAL_PORT_ID_COUNT - 1
+ * @param[in] previousCrc  Result for the bytes in front of these, 0 if there are none
+ * @param[in] data         Bytes to add @range not NULL
+ * @param[in] length       Number of bytes @range 1 .. SERIAL_PORT_DATA_SIZE_MAX + 5
+ * @return CRC of all bytes so far
  */
-uint32_t SerialPortConfig_CalculateCrc(SerialPort_Id_t id, const uint8_t *data, uint32_t length);
+uint32_t serialPortConfigCalculateCrc(serialPortId_t id, uint32_t previousCrc, const uint8_t *data, uint32_t length);
 
 #endif /* SERIAL_PORT_CONFIG_H */

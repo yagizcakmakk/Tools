@@ -20,22 +20,19 @@ import packet                                                   # noqa: E402
 FLAGS = ("dataValid", "commError", "noiseError", "lengthError", "crcError", "timeoutError", "overrunError", "hardwareError",
          "stateError")
 TRUE, OK, NO_DATA = 0xAA55, 0x5AA5, 1
+DATA_SIZE_MAX = 64               # SERIAL_PORT_DATA_SIZE_MAX
+PORT_SIZE = 64                  # Pointers, more than sizeof(serialPort_t)
 
 
 class Config(ctypes.Structure):
     _fields_ = [("id", c_uint8), ("byteOrder", ctypes.c_uint), ("txHeader", c_uint8 * 3), ("txBuffer", POINTER(c_uint8)),
                 ("txBufferSize", c_uint32), ("rxHeader", c_uint8 * 3), ("rxLengthMin", c_uint16), ("rxLengthMax", c_uint16),
                 ("rxBuffer", POINTER(c_uint8)), ("rxBufferSize", c_uint32), ("rxData", POINTER(c_uint8)),
-                ("rxDataMirror", POINTER(c_uint8)), ("rxDataSize", c_uint32), ("rxReadLimit", c_uint32),
-                ("rxTimeoutCalls", c_uint32)]
+                ("rxDataSize", c_uint32), ("rxTimeoutCalls", c_uint32)]
 
 
 class Flags(ctypes.Structure):
     _fields_ = [(name, c_uint16) for name in FLAGS]
-
-
-class Port(ctypes.Structure):
-    _fields_ = [("flags", Flags), ("config", c_void_p * 3), ("variables", c_uint32 * 12)]
 
 
 class Driver:
@@ -43,28 +40,30 @@ class Driver:
 
     def __init__(self, library, fmt):
         self.library = library
-        tx, rx = (c_uint8 * (1000 + packet.OVERHEAD))(), (c_uint8 * (fmt.rx_max + packet.OVERHEAD))()
-        self.data, mirror = (c_uint8 * fmt.rx_max)(), (c_uint8 * fmt.rx_max)()
+        tx, rx = (c_uint8 * (DATA_SIZE_MAX + packet.OVERHEAD))(), (c_uint8 * (fmt.rx_max + packet.OVERHEAD))()
+        self.data = (c_uint8 * fmt.rx_max)()
         self.config = Config(0, 0 if fmt.order == "big" else 1, (c_uint8 * 3)(*fmt.rx_header), tx, len(tx),
-                             (c_uint8 * 3)(*fmt.tx_header), fmt.rx_min, fmt.rx_max, rx, len(rx), self.data, mirror,
-                             len(self.data), 1000, 0)       # the driver keeps the address of the settings
-        self.port = Port()
-        library.UartSim_Reset()
-        assert library.SerialPort_Init(ctypes.byref(self.port), ctypes.byref(self.config)) == OK
+                             (c_uint8 * 3)(*fmt.tx_header), fmt.rx_min, fmt.rx_max, rx, len(rx), self.data,
+                             len(self.data), 0)             # the driver keeps the address of the settings
+        self.port = (c_void_p * PORT_SIZE)()
+        library.uartSimReset()
+        assert library.serialPortInit(ctypes.byref(self.port), ctypes.byref(self.config)) == OK
 
     def send(self, data):
-        assert self.library.SerialPort_Send(ctypes.byref(self.port), bytes(data), len(data)) == OK
+        assert self.library.serialPortSend(ctypes.byref(self.port), bytes(data), len(data)) == OK
         size = c_size_t()
-        return ctypes.string_at(self.library.UartSim_LastWrite(0, ctypes.byref(size)), size.value)
+        return ctypes.string_at(self.library.uartSimLastWrite(0, ctypes.byref(size)), size.value)
 
     def receive(self, data):
         """Returns the flags that are set, and the data of the last valid packet or None."""
-        self.library.UartSim_Arrive(0, bytes(data), len(data))
-        assert self.library.SerialPort_Receive(ctypes.byref(self.port)) == OK
+        self.library.uartSimArrive(0, bytes(data), len(data))
+        assert self.library.serialPortReceive(ctypes.byref(self.port)) == OK
         out, size = (c_uint8 * len(self.data))(), c_uint16()
-        status = self.library.SerialPort_ReadData(ctypes.byref(self.port), out, c_uint32(len(out)), ctypes.byref(size))
+        status = self.library.serialPortReadData(ctypes.byref(self.port), out, c_uint32(len(out)), ctypes.byref(size))
         assert status in (OK, NO_DATA)
-        flags = {name for name in FLAGS if getattr(self.port.flags, name) == TRUE}
+        values = Flags()
+        assert self.library.serialPortGetFlags(ctypes.byref(self.port), ctypes.byref(values)) == OK
+        flags = {name for name in FLAGS if getattr(values, name) == TRUE}
         return flags, bytes(out[:size.value]) if status == OK else None
 
 
@@ -87,9 +86,9 @@ class PacketTest(unittest.TestCase):
                         ROOT / "source/serial_port.c", ROOT / "source/serial_port_config.c", ROOT / "test/uart_driver_sim.c"],
                        check=True)
         cls.library = ctypes.CDLL(str(path))
-        cls.library.UartSim_LastWrite.restype = ctypes.c_void_p
-        cls.library.UartSim_Arrive.argtypes = (c_uint8, ctypes.c_char_p, c_size_t)
-        cls.library.SerialPort_Send.argtypes = (ctypes.c_void_p, ctypes.c_char_p, c_uint16)
+        cls.library.uartSimLastWrite.restype = ctypes.c_void_p
+        cls.library.uartSimArrive.argtypes = (c_uint8, ctypes.c_char_p, c_size_t)
+        cls.library.serialPortSend.argtypes = (ctypes.c_void_p, ctypes.c_char_p, c_uint16)
 
     def test_crc_presets_have_the_published_check_values(self):
         expected = {"CRC-32 (IEEE 802.3)": 0xCBF43926, "CRC-32/MPEG-2": 0x0376E6E7, "CRC-32/BZIP2": 0xFC891918,
@@ -100,7 +99,7 @@ class PacketTest(unittest.TestCase):
         rng = random.Random(1)
         for _ in range(500):
             fmt = random_format(rng)
-            data = random_bytes(rng, rng.randint(1, 1000))
+            data = random_bytes(rng, rng.randint(1, DATA_SIZE_MAX))
             self.assertEqual(Driver(self.library, fmt).send(data), fmt.build(data, fmt.rx_header))
 
     def test_tool_and_driver_accept_and_reject_the_same_bytes(self):

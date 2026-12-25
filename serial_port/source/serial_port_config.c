@@ -3,51 +3,43 @@
  * @brief Application dependent part of the serial port packet layer.
  *
  * The settings below are an example with two ports for the MIMXRT1170-EVKB.
- * Uart_... are the functions of its UART driver in uart_driver.c. For another
- * target, replace these calls with the functions of its driver.
+ * uartWrite() and uartRead() are the functions of its UART driver in
+ * uart_driver.c. For another target, replace these calls with the functions of
+ * its driver.
  */
 #include "serial_port_config.h"
 #include "uart_driver.h"
 
-#define CRC32_POLYNOMIAL (0xEDB88320U) /* CRC-32 polynomial 0x04C11DB7 with the bit order reversed */
-#define CRC32_INITIAL    (0xFFFFFFFFU) /* CRC-32 start value */
-#define CRC32_FINAL_XOR  (0xFFFFFFFFU) /* The CRC-32 is inverted at the end */
-#define BITS_PER_BYTE    (8U)          /* Number of bits in a byte */
+#define CRC_INVERT      (0xFFFFFFFFU) /* CRC-32 is inverted at the start and at the end */
+#define CRC_TABLE_SIZE  (16U)         /* One entry for each value of 4 bits */
+#define CRC_NIBBLE_MASK (0x0FU)       /* Lower 4 bits */
+#define CRC_NIBBLE_BITS (4U)          /* Bits that one step handles */
 
-/* More than the UART driver can store. This way one call always reads everything that is waiting. */
-#define RX_READ_LIMIT (UART_RX_BUFFER_SIZE + 1U)
+static uint8_t uart0TxBuffer[SERIAL_PORT_UART0_TX_DATA_SIZE + SERIAL_PORT_OVERHEAD_SIZE]; /* Packet to send */
+static uint8_t uart0RxBuffer[SERIAL_PORT_UART0_RX_DATA_SIZE + SERIAL_PORT_OVERHEAD_SIZE]; /* Packet being received */
+static uint8_t uart0RxData[SERIAL_PORT_UART0_RX_DATA_SIZE];                               /* Data of the last packet */
 
-static SerialPort_RxResult_t ReadUart(uint8_t channel, uint8_t *data);
+static uint8_t uart1TxBuffer[SERIAL_PORT_UART1_TX_DATA_SIZE + SERIAL_PORT_OVERHEAD_SIZE]; /* Packet to send */
+static uint8_t uart1RxBuffer[SERIAL_PORT_UART1_RX_DATA_SIZE + SERIAL_PORT_OVERHEAD_SIZE]; /* Packet being received */
+static uint8_t uart1RxData[SERIAL_PORT_UART1_RX_DATA_SIZE];                               /* Data of the last packet */
 
-static uint8_t          s_uart0TxBuffer[SERIAL_PORT_UART0_TX_DATA_SIZE + SERIAL_PORT_OVERHEAD_SIZE]; /* Packet to send */
-static uint8_t          s_uart0RxBuffer[SERIAL_PORT_UART0_RX_DATA_SIZE + SERIAL_PORT_OVERHEAD_SIZE]; /* Packet being received */
-static uint8_t          s_uart0RxData[SERIAL_PORT_UART0_RX_DATA_SIZE];                               /* Data of the last packet */
-static volatile uint8_t s_uart0RxDataMirror[SERIAL_PORT_UART0_RX_DATA_SIZE];                         /* Mirror of the data */
-
-static uint8_t          s_uart1TxBuffer[SERIAL_PORT_UART1_TX_DATA_SIZE + SERIAL_PORT_OVERHEAD_SIZE]; /* Packet to send */
-static uint8_t          s_uart1RxBuffer[SERIAL_PORT_UART1_RX_DATA_SIZE + SERIAL_PORT_OVERHEAD_SIZE]; /* Packet being received */
-static uint8_t          s_uart1RxData[SERIAL_PORT_UART1_RX_DATA_SIZE];                               /* Data of the last packet */
-static volatile uint8_t s_uart1RxDataMirror[SERIAL_PORT_UART1_RX_DATA_SIZE];                         /* Mirror of the data */
-
-const SerialPort_Config_t SerialPortConfig_Table[SERIAL_PORT_ID_COUNT] =
+const serialPortConfig_t serialPortConfigTable[SERIAL_PORT_ID_COUNT] =
 {
-    /* Receives packets with 1 to 64 data bytes, one at least every 50 calls of SerialPort_Receive() */
+    /* Receives packets with 1 to 64 data bytes, one at least every 50 calls of serialPortReceive() */
     [SERIAL_PORT_ID_UART0] =
     {
         .id             = SERIAL_PORT_ID_UART0,
         .byteOrder      = SERIAL_PORT_MSB_FIRST,
         .txHeader       = {0xAAU, 0x55U, 0x02U},
-        .txBuffer       = s_uart0TxBuffer,
-        .txBufferSize   = (uint32_t)sizeof(s_uart0TxBuffer),
+        .txBuffer       = uart0TxBuffer,
+        .txBufferSize   = (uint32_t)sizeof(uart0TxBuffer),
         .rxHeader       = {0xAAU, 0x55U, 0x01U},
         .rxLengthMin    = 1U,
         .rxLengthMax    = SERIAL_PORT_UART0_RX_DATA_SIZE,
-        .rxBuffer       = s_uart0RxBuffer,
-        .rxBufferSize   = (uint32_t)sizeof(s_uart0RxBuffer),
-        .rxData         = s_uart0RxData,
-        .rxDataMirror   = s_uart0RxDataMirror,
-        .rxDataSize     = (uint32_t)sizeof(s_uart0RxData),
-        .rxReadLimit    = RX_READ_LIMIT,
+        .rxBuffer       = uart0RxBuffer,
+        .rxBufferSize   = (uint32_t)sizeof(uart0RxBuffer),
+        .rxData         = uart0RxData,
+        .rxDataSize     = (uint32_t)sizeof(uart0RxData),
         .rxTimeoutCalls = 50U
     },
 
@@ -57,72 +49,51 @@ const SerialPort_Config_t SerialPortConfig_Table[SERIAL_PORT_ID_COUNT] =
         .id             = SERIAL_PORT_ID_UART1,
         .byteOrder      = SERIAL_PORT_LSB_FIRST,
         .txHeader       = {0x10U, 0x20U, 0x31U},
-        .txBuffer       = s_uart1TxBuffer,
-        .txBufferSize   = (uint32_t)sizeof(s_uart1TxBuffer),
+        .txBuffer       = uart1TxBuffer,
+        .txBufferSize   = (uint32_t)sizeof(uart1TxBuffer),
         .rxHeader       = {0x10U, 0x20U, 0x30U},
         .rxLengthMin    = SERIAL_PORT_UART1_RX_DATA_SIZE,
         .rxLengthMax    = SERIAL_PORT_UART1_RX_DATA_SIZE,
-        .rxBuffer       = s_uart1RxBuffer,
-        .rxBufferSize   = (uint32_t)sizeof(s_uart1RxBuffer),
-        .rxData         = s_uart1RxData,
-        .rxDataMirror   = s_uart1RxDataMirror,
-        .rxDataSize     = (uint32_t)sizeof(s_uart1RxData),
-        .rxReadLimit    = RX_READ_LIMIT,
+        .rxBuffer       = uart1RxBuffer,
+        .rxBufferSize   = (uint32_t)sizeof(uart1RxBuffer),
+        .rxData         = uart1RxData,
+        .rxDataSize     = (uint32_t)sizeof(uart1RxData),
         .rxTimeoutCalls = 0U
     }
 };
 
-SerialPort_Flag_t SerialPortConfig_Send(SerialPort_Id_t id, const uint8_t *data, uint32_t length)
+/* UART of each port */
+static const uint8_t uartChannel[SERIAL_PORT_ID_COUNT] =
 {
-    Uart_Flag_t isTaken; /* Result of the UART driver */
+    [SERIAL_PORT_ID_UART0] = UART_CHANNEL_0,
+    [SERIAL_PORT_ID_UART1] = UART_CHANNEL_1
+};
 
-    /* SP-32 */
-    switch (id)
-    {
-        case SERIAL_PORT_ID_UART0:
-            isTaken = Uart_Write(UART_CHANNEL_0, data, length);
-            break;
-
-        case SERIAL_PORT_ID_UART1:
-            isTaken = Uart_Write(UART_CHANNEL_1, data, length);
-            break;
-
-        default:
-            isTaken = UART_FALSE;
-            break;
-    }
-
-    return (isTaken == UART_TRUE) ? SERIAL_PORT_TRUE : SERIAL_PORT_FALSE;
+serialPortFlag_t serialPortConfigSend(serialPortId_t id, const uint8_t *data, uint32_t length)
+{
+    /* SP-32. serialPortInit() has checked the id. */
+    return (uartWrite(uartChannel[id], data, length) == UART_TRUE) ? SERIAL_PORT_TRUE : SERIAL_PORT_FALSE;
 }
 
-SerialPort_RxResult_t SerialPortConfig_Receive(SerialPort_Id_t id, uint8_t *data)
+uint32_t serialPortConfigReceive(serialPortId_t id, uint16_t events[SERIAL_PORT_READ_LIMIT])
 {
-    SerialPort_RxResult_t result; /* Return value */
-
-    /* SP-32 */
-    switch (id)
-    {
-        case SERIAL_PORT_ID_UART0:
-            result = ReadUart(UART_CHANNEL_0, data);
-            break;
-
-        case SERIAL_PORT_ID_UART1:
-            result = ReadUart(UART_CHANNEL_1, data);
-            break;
-
-        default:
-            result = SERIAL_PORT_RX_ERROR;
-            break;
-    }
-
-    return result;
+    /* SP-32, SP-33. The events of the driver have the same values. */
+    return uartRead(uartChannel[id], events, SERIAL_PORT_READ_LIMIT);
 }
 
-uint32_t SerialPortConfig_CalculateCrc(SerialPort_Id_t id, const uint8_t *data, uint32_t length)
+uint32_t serialPortConfigCalculateCrc(serialPortId_t id, uint32_t previousCrc, const uint8_t *data, uint32_t length)
 {
-    uint32_t crc = CRC32_INITIAL; /* CRC of the bytes so far */
-    uint32_t i;                   /* Index of the byte */
-    uint32_t bit;                 /* Number of the bit in the byte */
+    /* CRC-32 polynomial 0x04C11DB7 with the bit order reversed, applied to each value of 4 bits */
+    static const uint32_t crcTable[CRC_TABLE_SIZE] =
+    {
+        0x00000000U, 0x1DB71064U, 0x3B6E20C8U, 0x26D930ACU,
+        0x76DC4190U, 0x6B6B51F4U, 0x4DB26158U, 0x5005713CU,
+        0xEDB88320U, 0xF00F9344U, 0xD6D6A3E8U, 0xCB61B38CU,
+        0x9B64C2B0U, 0x86D3D2D4U, 0xA00AE278U, 0xBDBDF21CU
+    };
+
+    uint32_t crc = previousCrc ^ CRC_INVERT; /* CRC of the bytes so far */
+    uint32_t i;                              /* Index of the byte */
 
     (void)id; /* All ports use the same CRC. Select it with id if they differ. */
 
@@ -130,46 +101,9 @@ uint32_t SerialPortConfig_CalculateCrc(SerialPort_Id_t id, const uint8_t *data, 
     for (i = 0U; i < length; i++)
     {
         crc ^= (uint32_t)data[i];
-
-        for (bit = 0U; bit < BITS_PER_BYTE; bit++)
-        {
-            if ((crc & 1U) != 0U)
-            {
-                crc = (crc >> 1U) ^ CRC32_POLYNOMIAL;
-            }
-            else
-            {
-                crc >>= 1U;
-            }
-        }
+        crc  = (crc >> CRC_NIBBLE_BITS) ^ crcTable[crc & CRC_NIBBLE_MASK];
+        crc  = (crc >> CRC_NIBBLE_BITS) ^ crcTable[crc & CRC_NIBBLE_MASK];
     }
 
-    return crc ^ CRC32_FINAL_XOR;
-}
-
-/**
- * @brief Reads one byte from a UART (SP-33).
- * @param[in]  channel  Channel number of the UART driver @range UART_CHANNEL_0, UART_CHANNEL_1
- * @param[out] data     Received byte, only written if the result is SERIAL_PORT_RX_BYTE @range not NULL
- * @return Whether a byte was read, no byte is waiting or the UART reported an error
- */
-static SerialPort_RxResult_t ReadUart(uint8_t channel, uint8_t *data)
-{
-    SerialPort_RxResult_t result; /* Return value */
-
-    if (Uart_ReadAndClearError(channel) != UART_FALSE)
-    {
-        result = SERIAL_PORT_RX_ERROR;
-    }
-    else if (Uart_IsByteWaiting(channel) == UART_TRUE)
-    {
-        *data  = Uart_ReadByte(channel);
-        result = SERIAL_PORT_RX_BYTE;
-    }
-    else
-    {
-        result = SERIAL_PORT_RX_EMPTY;
-    }
-
-    return result;
+    return crc ^ CRC_INVERT;
 }

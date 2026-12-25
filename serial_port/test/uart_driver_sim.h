@@ -9,31 +9,28 @@
 
 #include <stddef.h>
 
-/** Empties both channels and lets Uart_Write() succeed. */
-void UartSim_Reset(void);
+/** Empties both channels and lets uartWrite() succeed. */
+void uartSimReset(void);
 
 /** Appends bytes to the receive line of a channel. */
-void UartSim_Arrive(uint8_t channel, const uint8_t *data, size_t length);
+void uartSimArrive(uint8_t channel, const uint8_t *data, size_t length);
 
 /** Appends a framing/parity/noise/overrun error to the receive line of a channel. */
-void UartSim_ArriveError(uint8_t channel);
+void uartSimArriveError(uint8_t channel);
 
 /** Returns the number of bytes and errors that have not been read yet. */
-size_t UartSim_Waiting(uint8_t channel);
+size_t uartSimWaiting(uint8_t channel);
 
-/** Returns how often the driver was asked for a byte. */
-unsigned int UartSim_PollCount(uint8_t channel);
+/** Sets a function that is called by uartRead(), NULL for none. */
+void uartSimSetReadHook(void (*hook)(void));
 
-/** Sets a function that is called whenever the driver is asked for a byte, NULL for none. */
-void UartSim_SetPollHook(void (*hook)(void));
+/** Sets the return value of uartWrite(). */
+void uartSimSetWriteResult(uartFlag_t result);
 
-/** Sets the return value of Uart_Write(). */
-void UartSim_SetWriteResult(Uart_Flag_t result);
+/** Returns the bytes of the last uartWrite() call and their number. */
+const uint8_t *uartSimLastWrite(uint8_t channel, size_t *length);
 
-/** Returns the bytes of the last Uart_Write() call and their number. */
-const uint8_t *UartSim_LastWrite(uint8_t channel, size_t *length);
-
-/** Returns the number of Uart_Write() calls. */
-unsigned int UartSim_WriteCount(uint8_t channel);
+/** Returns the number of uartWrite() calls. */
+unsigned int uartSimWriteCount(uint8_t channel);
 
 #endif /* UART_DRIVER_SIM_H */
