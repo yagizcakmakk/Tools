@@ -13,10 +13,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from . import VERSION, report
 from .catalog import SelectionError, select, sort_key
+from .cc import INSTALL, find_compiler
 from .cli import CONFIG_NAME, big_stack
 from .config import Config
 from .engine import Project
-from .testwrite import TestSuite, find_compiler
+from .testwrite import TestSuite
 from .typesys import PLATFORMS
 
 IDLE = 15 * 60          # seconds without a sign of life from the page
@@ -53,7 +54,7 @@ class App(object):
         cc = find_compiler()
         return {"version": VERSION, "rules": report.rule_list(self.lang), "project": self.project,
                 "platforms": [{"id": k, "title": TITLES[self.lang][k]} for k in ("ilp32", "arm32", "lp64", "llp64")],
-                "compiler": os.path.basename(cc) if cc else None}
+                "compiler": cc.name if cc else None, "install": INSTALL}
 
     def do_ping(self, d):
         return {}

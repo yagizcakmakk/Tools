@@ -2,19 +2,22 @@
 
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
 from misra.config import Config                                 # noqa: E402
-from misra.testwrite import TestSuite, find_compiler            # noqa: E402
+from misra.cc import find_compiler  # noqa: E402
+from misra.testwrite import TestSuite            # noqa: E402
 
 CC = find_compiler()
-GNU = CC is not None and os.path.splitext(os.path.basename(CC))[0].lower() != "cl"
+GNU = CC is not None and not CC.msvc
 
 # name -> source; every predicted undefined input is given with its line
 DEFINED = r'''
@@ -130,6 +133,12 @@ class Defined(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
+        for _ in range(50):             # Windows keeps the folder of a program busy for a moment after its end
+            try:
+                shutil.rmtree(cls.tmp.name)
+                break
+            except OSError:
+                time.sleep(0.1)
         cls.tmp.cleanup()
 
     def groups(self, name):
@@ -178,6 +187,12 @@ class Undefined(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
+        for _ in range(50):             # Windows keeps the folder of a program busy for a moment after its end
+            try:
+                shutil.rmtree(cls.tmp.name)
+                break
+            except OSError:
+                time.sleep(0.1)
         cls.tmp.cleanup()
 
     def test_every_kind_is_found_where_it_is(self):
@@ -199,7 +214,7 @@ class Undefined(unittest.TestCase):
     def test_sanitizers_confirm_the_predictions(self):
         """Predicted undefined inputs are caught by ASan/UBSan, all others run clean."""
         out, exe = self.s.folder, os.path.join(self.tmp.name, "san")
-        p = subprocess.run([CC, "-std=c99", "-w", "-g", "-DMCT_RUN_UNDEFINED",
+        p = subprocess.run(CC.argv + ["-std=c99", "-w", "-g", "-DMCT_RUN_UNDEFINED",
                             "-fsanitize=address,undefined,float-cast-overflow", "-fno-sanitize-recover=all",
                             "-o", exe, "test_unit.c", "-lm"], cwd=out, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         if p.returncode != 0:

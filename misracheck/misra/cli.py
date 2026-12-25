@@ -7,6 +7,7 @@ import threading
 
 from . import VERSION, report
 from .catalog import SelectionError
+from .cc import INSTALL, host_platform, named
 from .config import Config
 from .engine import Project
 from .typesys import PLATFORMS
@@ -23,7 +24,13 @@ def big_stack(f):
             out["r"] = f()
         except BaseException as e:          # handed over to the caller's thread
             out["e"] = e
-    old = threading.stack_size(256 * 1024 * 1024 if sys.maxsize > 2 ** 32 else 64 * 1024 * 1024)
+    old = threading.stack_size()
+    for mib in (240, 64, 16):               # Windows refuses 256 MiB and more
+        try:
+            threading.stack_size(mib * 1024 * 1024)
+            break
+        except ValueError:
+            pass
     try:
         t = threading.Thread(target=body)
         t.start()
@@ -63,13 +70,13 @@ def parser():
     t.add_argument("--platform", choices=("lp64", "llp64", "ilp32", "arm32"),
                    help="platform the tests are run on (default: this computer)")
     t.add_argument("--run", action="store_true", help="compile and run the tests as well")
-    t.add_argument("--compiler", metavar="CC", help="compiler for --run (default: gcc, clang, cc or cl)")
+    t.add_argument("--compiler", metavar="CC", help="compiler for --run (default: the first one found)")
     b = sub.add_parser("all", help="check the guidelines, generate and run the unit tests, one common report")
     common(b)
     b.add_argument("--rules", metavar="LIST", help="only these guidelines")
     b.add_argument("--exclude-rules", metavar="LIST", help="guidelines to leave out")
     b.add_argument("--platform", choices=sorted(PLATFORMS), help="target platform of the analysis (default: ilp32)")
-    b.add_argument("--compiler", metavar="CC", help="compiler for the tests (default: gcc, clang, cc or cl)")
+    b.add_argument("--compiler", metavar="CC", help="compiler for the tests (default: the first one found)")
     r = sub.add_parser("rules", help="list the guidelines and how far they are checked")
     r.add_argument("--rules", metavar="LIST")
     r.add_argument("--lang", choices=("tr", "en"), default="tr")
@@ -143,18 +150,19 @@ def tests(a):
     cfg = settings(a)
     if not a.out:
         raise ValueError("tests needs an output folder (-o)")
-    s = TestSuite(a.paths, cfg, platform=a.platform)
+    cc = named(a.compiler) if a.compiler else None
+    s = TestSuite(a.paths, cfg, platform=a.platform or (cc and host_platform(cc)))
     if not s.project.sources:
         raise ValueError("no .c files found")
     s.generate(show_progress(a.quiet))
     s.write(a.out)
-    ran = s.run(a.compiler, show_progress(a.quiet)) if a.run else False
+    ran = s.run(cc, show_progress(a.quiet)) if a.run else False
     d = s.data()
     for f in report.write(a.out, report.bundle(None, d, cfg.lang), ("html", "json")):
         print(f)
     summary(d, cfg.lang, ran)
     if a.run and not ran:
-        print("derleyici bulunamadı (gcc, clang ya da cl)" if cfg.lang == "tr" else "no compiler found (gcc, clang or cl)")
+        print(("derleyici bulunamadı; kurmak için: %s" if cfg.lang == "tr" else "no compiler found; to install one: %s") % INSTALL)
         return 2
     broken = any(f.get("run") and not f["run"]["compiled"] for f in d["files"])
     return 1 if broken or d["summary"]["failed"] else 0
@@ -165,15 +173,16 @@ def everything(a):
     if not a.out:
         raise ValueError("all needs an output folder (-o)")
     from .testwrite import TestSuite
+    cc = named(a.compiler) if a.compiler else None
     p = Project(a.paths, cfg)
     if not p.sources:
         raise ValueError("no .c files found")
     p.run(show_progress(a.quiet))
     found = report.analysis(p, cfg.lang)
-    s = TestSuite(a.paths, cfg)
+    s = TestSuite(a.paths, cfg, platform=cc and host_platform(cc))
     s.generate(show_progress(a.quiet))
     s.write(os.path.join(a.out, "tests"))
-    ran = s.run(a.compiler, show_progress(a.quiet))
+    ran = s.run(cc, show_progress(a.quiet))
     d = s.data()
     sys.stdout.write(report.to_text(found, cfg.lang))
     for f in report.write(a.out, report.bundle(found, d, cfg.lang), ("html", "json", "csv", "txt")):

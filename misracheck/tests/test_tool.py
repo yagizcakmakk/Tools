@@ -12,6 +12,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest import mock
 import urllib.error
 import urllib.request
 from http.server import ThreadingHTTPServer
@@ -20,11 +21,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 
-from misra import cli, gui, report                              # noqa: E402
+from misra import cc, cli, gui, report                              # noqa: E402
 from misra.catalog import RULES, SelectionError, select         # noqa: E402
 from misra.config import Config                                 # noqa: E402
 from misra.engine import Project                                # noqa: E402
-from misra.testwrite import TestSuite, find_compiler, host_platform     # noqa: E402
+from misra.cc import find_compiler, host_platform  # noqa: E402
+from misra.testwrite import TestSuite     # noqa: E402
 
 EXAMPLE = os.path.join(ROOT, "examples", "pompa_kontrol")
 RESULTS = os.path.join(ROOT, "examples", "pompa_kontrol_sonuc")
@@ -270,6 +272,52 @@ class Example(unittest.TestCase):
                 s.run()
                 m = s.data()["summary"]
                 self.assertEqual((m["passed"], m["failed"]), (m["tests"], 0))
+
+
+class Computer(Files):
+    """Differences between operating systems and installed compilers."""
+
+    def test_stack_size_that_windows_refuses(self):
+        real, asked = threading.stack_size, []
+
+        def windows(n=0):
+            asked.append(n)
+            if n >= 256 * 1024 * 1024:
+                raise ValueError("size not valid: %d bytes" % n)
+            return real(n) if n else real()
+        with mock.patch("threading.stack_size", windows):
+            self.assertEqual(cli.big_stack(lambda: 7), 7)
+        self.assertGreaterEqual(max(asked), 64 * 1024 * 1024)
+
+    def test_stack_size_that_is_always_refused(self):
+        def never(n=0):
+            if n:
+                raise ValueError(n)
+            return 0
+        with mock.patch("threading.stack_size", never):
+            self.assertEqual(cli.big_stack(lambda: 7), 7)
+
+    def choice(self, *found):
+        with mock.patch.object(cc, "FOUND", []), mock.patch.object(cc, "candidates", lambda: iter(found)):
+            return cc.find_compiler()
+
+    def test_compiler_for_64_bit_programs_is_preferred(self):
+        old, new = cc.Compiler(["old"], bits=32), cc.Compiler(["new"], bits=64)
+        self.assertIs(self.choice(None, old, new), new)
+        self.assertIs(self.choice(None, old), old)
+        self.assertIsNone(self.choice(None))
+
+    def test_compiler_that_was_removed_is_searched_again(self):
+        path = self.put("gcc", "")
+        gone, other = cc.Compiler([path]), cc.Compiler(["other"])
+        with mock.patch.object(cc, "FOUND", [gone]), mock.patch.object(cc, "candidates", lambda: iter([other])):
+            self.assertIs(cc.find_compiler(), gone)
+            os.remove(path)
+            self.assertIs(cc.find_compiler(), other)
+
+    def test_unknown_compiler_name(self):
+        with self.assertRaises(ValueError):
+            cc.named("no-such-compiler-here")
 
 
 if __name__ == "__main__":

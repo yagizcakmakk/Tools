@@ -87,7 +87,15 @@ Bilmeniz gerekenler:
 - `__GNUC__` gibi derleyiciye özel makrolarla değişen kodda analizin gördüğü dal ile derlenen dal farklı olabilir. Gerekirse aynı makroyu `-D` ile verin.
 - Gösterici arkasındaki dizi boyutu bilinmediğinden varsayılır; varsayılan boyut raporda yazar.
 
-Testleri derlemek için gcc, clang ya da Visual Studio'nun `cl` derleyicisi gerekir (Windows'ta örneğin MinGW-w64). Derleyici yoksa testler yine üretilir; sonra `tests/run_tests.bat` ile çalıştırabilirsiniz.
+### Derleyici
+
+Testleri çalıştırmak için bir C derleyicisi gerekir. Yoksa testler yine üretilir. Araç PATH'teki gcc, clang ve `cl` dışında Windows'taki yaygın kurulum klasörlerine (MSYS2, WinLibs, w64devkit, TDM-GCC, Code::Blocks, Dev-C++, Strawberry), Visual Studio'ya ve Python paketi `ziglang`'e de bakar. Hiçbiri yoksa en kolay kurulum:
+
+```
+py -3 -m pip install ziglang
+```
+
+Bu komut yaklaşık 100 MB indirir ve yönetici yetkisi istemez. Ardından arayüzde **Yeniden ara** düğmesine basın. Başka bir derleyici için komut satırında `--compiler YOL` kullanın. Üretilen testler araç olmadan da `tests/run_tests.bat` ile çalıştırılabilir.
 
 ## Örnek proje
 
