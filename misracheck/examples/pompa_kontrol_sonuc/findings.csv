@@ -1,0 +1,28 @@
+﻿Kural;Kategori;Dosya;Satır;Sütun;Kesinlik;Açıklama;Makro;Sapma gerekçesi
+Dir 4.9;tavsiye;src/command.c;7;9;kesin;'DIGIT' makrosu yerine fonksiyon kullanılabilir;;
+Dir 4.6;tavsiye;src/command.c;12;5;kesin;temel tip 'int' yerine boyutu belirten typedef kullanın (ör. int32_t);;
+Rule 15.5;tavsiye;src/command.c;15;9;kesin;'command_value' fonksiyonunun sonunda olmayan return;;
+Rule 15.6;gerekli;src/command.c;15;9;kesin;if gövdesi süslü parantez içinde değil;;
+Rule 15.5;tavsiye;src/command.c;18;9;kesin;'command_value' fonksiyonunun sonunda olmayan return;;
+Rule 12.1;tavsiye;src/command.c;22;27;kesin;'||' ve '<' önceliği parantezle belirtilmemiş;;
+Rule 15.5;tavsiye;src/command.c;24;13;kesin;'command_value' fonksiyonunun sonunda olmayan return;;
+Rule 12.1;tavsiye;src/command.c;26;28;kesin;'+' ve '*' önceliği parantezle belirtilmemiş;;
+Rule 16.4;gerekli;src/command.c;37;9;kesin;switch içinde default etiketi yok;;
+Rule 16.3;gerekli;src/command.c;42;13;kesin;switch dalı koşulsuz break ile bitmiyor;;
+Rule 2.2;gerekli;src/command.c;43;22;kesin;'kind' değişkenine atanan değer hiç okunmuyor;;
+Rule 17.7;gerekli;src/command.c;55;5;kesin;"'strcpy' dönüş değeri kullanılmıyor; bilinçliyse (void) yazın";;
+Dir 4.1;gerekli;src/command.c;61;25;olası;bölen sıfır olabilir ve önceden denetlenmiyor;;
+Rule 2.5;tavsiye;src/legacy.c;5;9;kesin;'UNUSED_LIMIT' makrosu kullanılmıyor;;
+Rule 13.4;tavsiye;src/legacy.c;19;13;kesin;atamanın sonucu kullanılıyor;;
+Rule 14.3;gerekli;src/legacy.c;19;13;kesin;denetim ifadesi her zaman yanlış;;
+Rule 14.4;gerekli;src/legacy.c;19;13;kesin;if koşulu mantıksal değil: unsigned<16>;;
+Rule 2.1;gerekli;src/legacy.c;21;9;kesin;erişilemeyen kod;;
+Rule 2.2;gerekli;src/legacy.c;28;11;kesin;ifadenin sonucu kullanılmıyor (etkisiz deyim);;
+Rule 10.1;gerekli;src/legacy.c;29;18;kesin;'<<': işaretli işlenen bit/kaydırma işleminde kullanılmış;;
+Rule 7.1;gerekli;src/legacy.c;34;20;kesin;sekizlik sabit: 010U (= 8);;
+Rule 15.1;tavsiye;src/legacy.c;38;9;kesin;goto kullanılmış (done);;
+Rule 15.7;gerekli;src/legacy.c;53;10;kesin;if ... else if zinciri else ile bitmiyor;;
+Rule 17.7;gerekli;src/legacy.c;55;9;kesin;"'printf' dönüş değeri kullanılmıyor; bilinçliyse (void) yazın";;
+Rule 21.6;gerekli;src/legacy.c;55;9;kesin;yasak kütüphane öğesi (standart giriş/çıkış): printf;;
+Rule 9.1;zorunlu;src/legacy.c;57;12;olası;'result' bazı yollarda değer almadan okunuyor;;
+Rule 15.5;tavsiye;src/pump.c;15;9;kesin;'pump_step' fonksiyonunun sonunda olmayan return;;geçersiz girdide erken dönüş

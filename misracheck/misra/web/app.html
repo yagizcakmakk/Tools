@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>misracheck</title>
+<style>
+:root{--bg:#f3f5f4;--panel:#fff;--ink:#1b2422;--dim:#5c6965;--line:#d5dcd9;--soft:#e8edeb;--acc:#0f6b5c;--acc-ink:#fff;
+--man:#a3182b;--req:#8f4d00;--adv:#2f5a87;--ok:#1f7048;--mark:#fff1c9;--sel:#dcefe9;
+--ui:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;--mono:"Cascadia Mono",Consolas,"SF Mono",Menlo,"DejaVu Sans Mono",monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#141a18;--panel:#1c2422;--ink:#e3eae7;--dim:#9aa8a3;--line:#33403c;--soft:#26302d;
+--acc:#4fb8a3;--acc-ink:#0c1614;--man:#ff8c99;--req:#eab066;--adv:#93bdea;--ok:#74cc9d;--mark:#4b3f16;--sel:#1f3d36}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--ui);display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 12px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--acc)}
+button:disabled{opacity:.5;cursor:default}
+button.main{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+button.link{border:0;background:none;padding:0;color:var(--acc);text-decoration:underline}
+input[type=text],input[type=search],select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px;width:100%}
+textarea{resize:vertical;font-family:var(--mono);font-size:12.5px}
+input[type=checkbox]{accent-color:var(--acc);margin:0 6px 0 0;flex:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+h1{font-size:16px;margin:0;font-weight:650}h2{font-size:15px;margin:0 0 10px;font-weight:650}h3{font-size:13.5px;margin:0;font-weight:650}
+.mono{font-family:var(--mono);font-size:12.5px}.dim{color:var(--dim)}.num{text-align:right;font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:18px;padding:0 18px;background:var(--panel);border-bottom:1px solid var(--line);flex:none;min-height:48px;flex-wrap:wrap}
+nav{display:flex;gap:2px;align-self:stretch}
+nav button{white-space:nowrap;border:0;border-radius:0;background:none;padding:0 12px;min-height:47px;border-bottom:2px solid transparent;color:var(--dim)}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
+nav b{font-weight:600;font-variant-numeric:tabular-nums}
+header .push{margin-left:auto}
+header select{width:auto}
+main{flex:1;min-height:0;overflow:auto;padding:18px}
+main.split{overflow:hidden;display:grid;grid-template-columns:minmax(340px,44%) 1fr;gap:0;padding:0}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.setup{display:grid;grid-template-columns:minmax(320px,430px) 1fr;gap:16px;align-items:start;max-width:1400px;margin:0 auto}
+.field{margin-bottom:12px}.field>label{display:block;margin-bottom:3px;font-weight:600;font-size:13px}
+.field small{color:var(--dim);display:block;margin-top:2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>input[type=text],.row>input[type=search]{flex:1;width:auto;min-width:120px}
+.check{display:flex;align-items:flex-start;cursor:pointer}.check input{margin-top:3px}
+details>summary{cursor:pointer;color:var(--acc);margin-bottom:10px}
+.chap{border-top:1px solid var(--line)}
+.chap>div{display:flex;align-items:center;gap:8px;padding:6px 0}
+.chap>div button{border:0;background:none;padding:2px 6px;flex:1;text-align:left}
+.chap ul{list-style:none;margin:0 0 8px;padding:0 0 0 24px}
+.chap li{padding:3px 0;display:grid;grid-template-columns:18px 74px 64px 1fr;gap:6px;align-items:baseline}
+.chap li small{display:block;color:var(--dim)}
+.cat{font-size:12px;font-weight:600;white-space:nowrap}
+.cat.mandatory{color:var(--man)}.cat.required{color:var(--req)}.cat.advisory{color:var(--adv)}
+.bar{height:6px;background:var(--soft);border-radius:3px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--acc);width:0}
+.err{color:var(--man);white-space:pre-wrap;overflow-wrap:anywhere}
+.list{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--panel)}
+.tools{padding:10px 12px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.items{overflow:auto;flex:1}
+.item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:7px 12px}
+.item:hover{background:var(--soft)}.item[aria-current=true]{background:var(--sel)}
+.item .top{display:flex;gap:10px;align-items:baseline}.item .top .mono{margin-left:auto;color:var(--dim)}
+.item p{margin:1px 0 0}.item.dev p,.item.dev .cat{color:var(--dim)}
+.group{padding:7px 12px;background:var(--soft);position:sticky;top:0;font-family:var(--mono);font-size:12.5px;display:flex;justify-content:space-between;border-bottom:1px solid var(--line);z-index:1}
+.view{min-width:0;min-height:0;display:flex;flex-direction:column}
+.info{padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+.info p{margin:4px 0 0}
+.nocc .row{margin-top:8px}.nocc code{font:12.5px var(--mono);user-select:all;overflow-wrap:anywhere}
+.code{overflow:auto;flex:1;font:12.5px/1.6 var(--mono);background:var(--panel);tab-size:4;margin:0;padding:6px 0}
+.code div{display:flex;white-space:pre;min-width:max-content;padding-right:16px}
+.code div>span:first-child{width:56px;flex:none;text-align:right;padding-right:14px;color:var(--dim);user-select:none}
+.code div.has>span:first-child{color:var(--man);font-weight:700}
+.code div.cur{background:var(--mark)}
+.empty{padding:40px 20px;text-align:center;color:var(--dim)}
+.sum{display:flex;gap:26px;flex-wrap:wrap;margin:0 0 14px}
+.sum div{min-width:80px}.sum b{display:block;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}
+.sum span{color:var(--dim);font-size:12.5px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--panel)}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;color:var(--dim);font-weight:600;white-space:nowrap}
+.page{max-width:1200px;margin:0 auto}
+.st{font-weight:600;white-space:nowrap}.st.violated,.st.fail,.st.crash{color:var(--man)}.st.deviated,.st.silent,.st.undefined{color:var(--req)}
+.st.ok,.st.pass,.st.valid{color:var(--ok)}.st.error{color:var(--adv)}.st.off{color:var(--dim);font-weight:400}
+.fn{background:var(--panel);border:1px solid var(--line);border-radius:6px;margin-bottom:10px;overflow:hidden}
+.fn>summary{padding:9px 14px;margin:0;color:inherit;display:flex;gap:14px;flex-wrap:wrap;align-items:baseline}
+.fn>summary .push{margin-left:auto}
+.fn[open]>summary{border-bottom:1px solid var(--line)}
+td.wide{overflow-wrap:anywhere;min-width:220px}
+td details{margin:0}td details summary{margin:0}td ul{margin:4px 0 0;padding-left:16px}
+dialog{border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:min(640px,94vw);padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+.dirs{height:46vh;overflow:auto;border:1px solid var(--line);border-radius:4px;margin:10px 0}
+.dirs button{display:block;width:100%;text-align:left;border:0;border-radius:0;padding:5px 12px}
+.dirs button:hover{background:var(--soft)}
+.note{border-left:3px solid var(--req);padding:4px 12px;margin:0 0 14px;overflow-wrap:anywhere}
+.note ul{margin:4px 0;padding-left:18px}
+@media (max-width:860px){.setup{grid-template-columns:1fr}main.split{display:block;overflow:auto}.list{max-height:55vh;border-right:0}.view{height:70vh}nav{order:3;width:100%;overflow-x:auto}.chap li{grid-template-columns:18px 70px 1fr}.chap li>:last-child{grid-column:1/-1;padding-left:24px}}
+@media print{header nav,header select,.tools{display:none}body,main{display:block;overflow:visible;height:auto}main.split{display:block}.items,.list{overflow:visible;max-height:none}.view{display:none}}
+</style>
+</head>
+<body>
+<header id="head"></header>
+<main id="main"></main>
+<dialog id="browse"></dialog>
+<script>
+"use strict";
+const DATA = /*DATA*/null;
+const TOKEN = "/*TOKEN*/";
+const TEXT = {
+tr: {setup:"Ayarlar",findings:"Bulgular",tests:"Birim testleri",rules:"Kurallar",project:"Proje klasörü",browse:"Gözat",
+ out:"Çıktı klasörü",outHint:"Raporlar ve üretilen testler buraya yazılır. Kaynak dosyalarınız değiştirilmez.",platform:"Hedef platform",
+ more:"Diğer ayarlar",inc:"Ek başlık klasörleri",incHint:"Her satıra bir klasör. Proje içindeki .h klasörleri kendiliğinden eklenir.",
+ def:"Makro tanımları",defHint:"Her satıra bir tane: AD ya da AD=DEĞER",exc:"Hariç tutulan dosya ve klasörler",excHint:"Her satıra bir desen, örneğin third_party ya da *_gen.c",
+ trace:"Gereksinim izi deseni (Dir 3.1)",traceHint:"Düzenli ifade, örneğin REQ-[0-9]+. Boşsa Dir 3.1 denetlenmez.",
+ check:"MISRA analizini başlat",gen:"Unit test üret",runTests:"Üretilen testleri derle ve çalıştır",noCc:"Bu bilgisayarda C derleyicisi bulunamadı. Testler yine üretilir ama çalıştırılamaz. En kolay kurulum: Komut İstemi'ni açın, aşağıdaki komutu çalıştırın (yaklaşık 100 MB indirir), sonra Yeniden ara düğmesine basın.",again:"Yeniden ara",
+ cc:"Derleyici",cancel:"Durdur",save:"Ayarları projeye kaydet",saved:"Ayarlar kaydedildi: ",chosen:"Denetlenecek kurallar",all:"Tümü",none:"Hiçbiri",
+ mandatory:"zorunlu",required:"gerekli",advisory:"tavsiye",Mandatory:"Zorunlu",Required:"Gerekli",Advisory:"Tavsiye",
+ pick:"Kural listesi yazın: 10, 15.6, dir-4.6, 17-19",apply:"Uygula",search:"Kural ara",of:"/",
+ dirs:"Yönergeler (Dir)",partial:"Kısmi denetim: ",config:"Ayar gerekir: ",
+ allFiles:"Tüm dosyalar",allRules:"Tüm kurallar",allCats:"Tüm kategoriler",certain:"Kesin ve olası",onlySure:"Yalnızca kesin",onlyMaybe:"Yalnızca olası",
+ devs:"Gerekçeli sapmaları göster",possible:"olası",deviation:"sapma",reason:"Sapma gerekçesi",macro:"Makro",
+ noFind:"Seçilen kurallarda bulgu yok.",noMatch:"Bu süzgece uyan bulgu yok.",pickOne:"Kaynağı görmek için bir bulgu seçin.",
+ noCheck:"Henüz analiz yapılmadı.",noTests:"Henüz test üretilmedi.",
+ files:"dosya",open:"açık bulgu",sel:"seçili kural",total:"toplam",dev:"gerekçeli sapma",
+ rule:"Kural",cat:"Kategori",desc:"Açıklama",status:"Durum",count:"Bulgu",
+ s:{violated:"İhlal var",deviated:"Sapmalı",'no findings':"Bulgu yok",'not selected':"Seçilmedi",'not configured':"Ayarlanmadı"},
+ notes:"Analiz notları",failed:"Analiz edilemeyen dosyalar",
+ rulesIntro:"Açıklamalar bu araç için yazılmış kısa özetlerdir; bağlayıcı metin MISRA'nın yayımladığı belgedir. \"Kısmi\" kurallarda bulgu olmaması, kurala tümüyle uyulduğunu kanıtlamaz.",
+ g:{valid:"Geçerli girdi",error:"Hata beklenir",silent:"Sessiz kalıyor",undefined:"Tanımsız davranış"},
+ gd:{valid:"Olağan girdi, hata beklenmez.",error:"Geçersiz girdi ya da başarısız alt çağrı. Fonksiyonun bildirmesi gereken hata sınanır.",silent:"Geçersiz girdi, ama fonksiyon hata bildirmiyor. Gözden geçirin.",undefined:"Bu girdide C standardı hiçbir sonuç tanımlamaz. Test çalıştırılmaz, kodda koruma eksik olabilir."},
+ r:{pass:"geçti",fail:"KALDI",crash:"ÇÖKTÜ",'not run':"çalıştırılmadı"},
+ fns:"fonksiyon",testsN:"test",branch:"dal kapsamı",passed:"geçti",failedN:"kaldı",inputs:"Girdiler",group:"Tür",checks:"Beklenen",result:"Sonuç",checksN:"denetim",
+ line:"satır",missed:"Kapsanmayan dallar",compileFail:"Derlenemedi",output:"Program çıktısı",
+ testNote:"Beklenen değerler kodun bugünkü davranışından C99 kurallarına göre hesaplanır. Testler davranışın değişip değişmediğini gösterir; gereksinime uygunluğunu siz gözden geçirmelisiniz.",
+ running:"Çalışıyor",openOut:"Çıktı klasörünü aç",written:"Yazıldı: ",up:"Üst klasör",choose:"Bu klasörü seç",close:"Kapat",cfiles:".c dosyası bu klasörde",
+ lost:"Programla bağlantı kesildi. misracheck penceresi kapatılmış olabilir; yeniden başlatın.",quit:"Programı kapat",bye:"misracheck kapandı. Bu sekmeyi kapatabilirsiniz.",needProj:"Önce proje klasörünü seçin.",needRule:"En az bir kural seçin.",skipped:"test üretilmedi"},
+en: {setup:"Settings",findings:"Findings",tests:"Unit tests",rules:"Guidelines",project:"Project folder",browse:"Browse",
+ out:"Output folder",outHint:"Reports and generated tests go here. Your source files are not changed.",platform:"Target platform",
+ more:"More settings",inc:"Additional include folders",incHint:"One folder per line. Folders with .h files inside the project are added automatically.",
+ def:"Macro definitions",defHint:"One per line: NAME or NAME=VALUE",exc:"Excluded files and folders",excHint:"One pattern per line, e.g. third_party or *_gen.c",
+ trace:"Requirement tag pattern (Dir 3.1)",traceHint:"Regular expression, e.g. REQ-[0-9]+. Dir 3.1 is not checked while this is empty.",
+ check:"Start MISRA analysis",gen:"Generate unit tests",runTests:"Compile and run the generated tests",noCc:"No C compiler was found on this computer. Tests are still generated but cannot be run. Easiest way to get one: open a Command Prompt, run the command below (downloads about 100 MB), then press Search again.",again:"Search again",
+ cc:"Compiler",cancel:"Stop",save:"Save settings to the project",saved:"Settings saved: ",chosen:"Guidelines to check",all:"All",none:"None",
+ mandatory:"mandatory",required:"required",advisory:"advisory",Mandatory:"Mandatory",Required:"Required",Advisory:"Advisory",
+ pick:"Type a list: 10, 15.6, dir-4.6, 17-19",apply:"Apply",search:"Search guidelines",of:"of",
+ dirs:"Directives (Dir)",partial:"Partly checked: ",config:"Needs a setting: ",
+ allFiles:"All files",allRules:"All guidelines",allCats:"All categories",certain:"Definite and possible",onlySure:"Definite only",onlyMaybe:"Possible only",
+ devs:"Show justified deviations",possible:"possible",deviation:"deviation",reason:"Justification",macro:"Macro",
+ noFind:"No findings for the selected guidelines.",noMatch:"No finding matches this filter.",pickOne:"Select a finding to see the source.",
+ noCheck:"No analysis has been run yet.",noTests:"No tests have been generated yet.",
+ files:"files",open:"open findings",sel:"selected guidelines",total:"total",dev:"justified deviations",
+ rule:"Guideline",cat:"Category",desc:"Description",status:"Status",count:"Findings",
+ s:{violated:"Violated",deviated:"Deviated",'no findings':"No findings",'not selected':"Not selected",'not configured':"Not configured"},
+ notes:"Analysis notes",failed:"Files that could not be analysed",
+ rulesIntro:"The descriptions are short summaries written for this tool; the binding text is the document published by MISRA. For partly checked guidelines, no findings does not prove full compliance.",
+ g:{valid:"Valid input",error:"Error expected",silent:"Stays silent",undefined:"Undefined behaviour"},
+ gd:{valid:"Ordinary input, no error expected.",error:"Invalid input or failing callee. The error the function must report is checked.",silent:"Invalid input, but the function reports no error. Worth a review.",undefined:"The C standard defines no result for this input. The test is not run, the code may lack a guard."},
+ r:{pass:"passed",fail:"FAILED",crash:"CRASHED",'not run':"not run"},
+ fns:"functions",testsN:"tests",branch:"branch coverage",passed:"passed",failedN:"failed",inputs:"Inputs",group:"Kind",checks:"Expected",result:"Result",checksN:"checks",
+ line:"line",missed:"Branches not covered",compileFail:"Did not compile",output:"Program output",
+ testNote:"Expected values are computed from today's behaviour of the code by the rules of C99. The tests show whether behaviour changes; whether it meets the requirements is for you to review.",
+ running:"Running",openOut:"Open output folder",written:"Written: ",up:"Parent folder",choose:"Choose this folder",close:"Close",cfiles:".c files in this folder",
+ lost:"The connection to the program was lost. The misracheck window may have been closed; start it again.",quit:"Quit",bye:"misracheck has stopped. You can close this tab.",needProj:"Choose the project folder first.",needRule:"Select at least one guideline.",skipped:"no tests"}};
+const LIVE = DATA === null;
+const S = {lang: LIVE ? "tr" : DATA.lang, tab: LIVE ? "setup" : DATA.check ? "findings" : "tests", check: LIVE ? null : DATA.check, tests: LIVE ? null : DATA.tests,
+ rules: [], sel: new Set(), openCh: new Set(), q: "", form: {project:"",out:"",platform:"ilp32",inc:"",def:"",exc:"",trace:"",run:true},
+ f: {file:"",rule:"",cat:"",sure:"",dev:false}, cur: null, job: null, msg: "", err: "", meta: {}, pick: ""};
+const T = k => TEXT[S.lang][k];
+const $ = id => document.getElementById(id);
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "value" || k === "checked" || k === "disabled" || k === "open") e[k] = v;
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat(9)) if (c !== null && c !== undefined && c !== false) e.append(c.nodeType ? c : String(c));
+  return e;
+}
+async function api(name, body) {
+  let r;
+  try { r = await fetch("/api/" + name, {method: "POST", headers: {"Content-Type": "application/json", "X-Token": TOKEN}, body: JSON.stringify(body || {})}); }
+  catch (e) { throw new Error(T("lost")); }
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || r.statusText);
+  return d;
+}
+const cap = c => T(c[0].toUpperCase() + c.slice(1));
+
+/* -- frame -- */
+function draw() {
+  document.documentElement.lang = S.lang;
+  const tabs = [LIVE && ["setup", T("setup")], (LIVE || S.check) && ["findings", T("findings"), S.check && S.check.summary.findings],
+    (LIVE || S.tests) && ["tests", T("tests"), S.tests && S.tests.summary.tests], S.check && ["rules", T("rules")]].filter(Boolean);
+  const name = (S.check || S.tests || {}).project;
+  $("head").replaceChildren(...[
+    h("h1", {}, "misracheck"),
+    h("nav", {role: "tablist"}, tabs.map(([k, t, n]) => h("button", {role: "tab", id: "tab-" + k, "aria-selected": String(S.tab === k), onclick: () => { S.tab = k; draw(); }}, t, n !== null && n !== undefined ? [" ", h("b", {}, n)] : null))),
+    h("span", {class: "push dim"}, !LIVE && name ? name : ""),
+    LIVE && h("select", {"aria-label": "Dil / Language", onchange: e => { S.lang = e.target.value; setLang(); }}, ["tr", "en"].map(l => h("option", {value: l, selected: S.lang === l}, l === "tr" ? "Türkçe" : "English"))),
+    LIVE && h("button", {onclick: quit}, T("quit"))].filter(Boolean));
+  const m = $("main");
+  m.className = "";
+  ({setup: drawSetup, findings: drawFindings, tests: drawTests, rules: drawRules})[S.tab](m);
+}
+async function quit() {
+  S.gone = true;
+  try { await api("quit"); } catch (e) { /* it is gone, as asked */ }
+  $("head").replaceChildren(h("h1", {}, "misracheck"));
+  $("main").replaceChildren(h("p", {class: "empty"}, T("bye")));
+}
+async function setLang() {
+  S.msg = S.err = "";
+  try { const m = await api("meta", {lang: S.lang}); S.rules = m.rules; S.meta = m; } catch (e) { S.err = e.message; }
+  draw();
+}
+
+/* -- settings -- */
+function field(id, label, hint, input) {
+  input.id = id;
+  return h("div", {class: "field"}, h("label", {for: id}, label), input, hint && h("small", {}, hint));
+}
+const bind = k => ({value: S.form[k], oninput: e => { S.form[k] = e.target.value; }});
+function drawSetup(m) {
+  const area = (k, l, i) => field("f-" + k, l, i, h("textarea", {rows: 2, spellcheck: "false", ...bind(k)}));
+  const busy = S.job !== null;
+  const dirRow = (k, l, hint) => {
+    const inp = h("input", {type: "text", spellcheck: "false", id: "f-" + k, ...bind(k), onchange: () => { if (k === "project") loadProject(S.form.project); }});
+    return h("div", {class: "field"}, h("label", {for: "f-" + k}, l), h("div", {class: "row"}, inp, h("button", {onclick: () => browse(k), "aria-label": T("browse") + ": " + l}, T("browse"))), hint && h("small", {}, hint));
+  };
+  const left = h("div", {class: "box"},
+    dirRow("project", T("project")), dirRow("out", T("out"), T("outHint")),
+    field("f-platform", T("platform"), null, h("select", {onchange: e => { S.form.platform = e.target.value; }}, (S.meta.platforms || []).map(p => h("option", {value: p.id, selected: p.id === S.form.platform}, p.title)))),
+    h("details", {open: S.more, ontoggle: e => { S.more = e.target.open; }}, h("summary", {}, T("more")), area("inc", T("inc"), T("incHint")), area("def", T("def"), T("defHint")), area("exc", T("exc"), T("excHint")),
+      field("f-trace", T("trace"), T("traceHint"), h("input", {type: "text", spellcheck: "false", ...bind("trace")})), h("button", {onclick: save}, T("save"))),
+    h("div", {class: "row", style: "margin-top:14px"}, h("button", {class: "main", id: "go-check", disabled: busy, onclick: () => start("check")}, T("check")),
+      h("button", {id: "go-tests", disabled: busy, onclick: () => start("tests")}, T("gen"))),
+    h("div", {style: "margin-top:10px"}, S.meta.compiler
+      ? h("label", {class: "check"}, h("input", {type: "checkbox", checked: S.form.run, onchange: e => { S.form.run = e.target.checked; }}), h("span", {}, T("runTests"), h("span", {class: "dim"}, " (" + T("cc") + ": " + S.meta.compiler + ")")))
+      : h("div", {class: "nocc"}, h("small", {class: "dim"}, T("noCc")), h("div", {class: "row"}, h("code", {}, S.meta.install), h("button", {id: "again", onclick: async e => {
+        e.target.disabled = true;
+        try { S.meta = await api("meta", {lang: S.lang}); } catch (x) { S.err = x.message; }
+        draw();
+      }}, T("again"))))),
+    h("div", {id: "state", "aria-live": "polite"}));
+  m.replaceChildren(h("div", {class: "setup"}, left, h("div", {class: "box"}, rulePicker())));
+  drawState();
+}
+function drawState() {
+  const e = $("state");
+  if (!e) return;
+  const j = S.job, kids = [];
+  if (j) {
+    const p = j.total ? Math.round(100 * j.done / j.total) : 0;
+    kids.push(h("div", {style: "margin-top:12px"}, T("running") + ": " + p + "% ", h("span", {class: "dim mono"}, j.text || "")),
+      h("div", {class: "bar"}, h("i", {style: "width:" + p + "%"})), h("button", {onclick: () => api("cancel").catch(() => {})}, T("cancel")));
+  }
+  if (S.err) kids.push(h("p", {class: "err", role: "alert"}, S.err));
+  if (S.msg) kids.push(h("p", {}, S.msg));
+  if (S.done) kids.push(h("button", {onclick: () => api("open").catch(x => { S.err = x.message; drawState(); })}, T("openOut")));
+  e.replaceChildren(...kids);
+}
+function rulePicker() {
+  const chaps = new Map(), q = S.q.toLocaleLowerCase(S.lang);
+  for (const r of S.rules) {
+    if (q && !(r.label + " " + r.text).toLocaleLowerCase(S.lang).includes(q)) continue;
+    const k = r.id.split(".")[0];
+    if (!chaps.has(k)) chaps.set(k, []);
+    chaps.get(k).push(r);
+  }
+  const set = f => () => { S.sel = new Set(S.rules.filter(f).map(r => r.id)); redraw(); };
+  const redraw = () => { const box = $("picker"); const y = $("main").scrollTop; box.parentNode.replaceChild(rulePicker(), box); $("main").scrollTop = y; };
+  const pickIn = h("input", {type: "text", id: "pick", placeholder: T("pick"), "aria-label": T("pick"), value: S.pick, oninput: e => { S.pick = e.target.value; }, onkeydown: e => { if (e.key === "Enter") apply(); }});
+  const apply = async () => {
+    S.err = "";
+    try { S.sel = new Set((await api("select", {rules: S.pick})).ids); redraw(); } catch (e) { S.err = e.message; }
+    drawState();
+  };
+  const search = h("input", {type: "search", id: "rule-search", placeholder: T("search"), "aria-label": T("search"), value: S.q, oninput: e => { S.q = e.target.value; const at = e.target.selectionStart; redraw(); const n = $("rule-search"); n.focus(); n.setSelectionRange(at, at); }});
+  return h("div", {id: "picker"},
+    h("h2", {}, T("chosen"), " ", h("span", {class: "dim", id: "sel-count"}, S.sel.size + " " + T("of") + " " + S.rules.length)),
+    h("div", {class: "row", style: "margin-bottom:8px"}, h("button", {onclick: set(() => true)}, T("all")), h("button", {onclick: set(() => false)}, T("none")),
+      ["mandatory", "required", "advisory"].map(c => h("button", {onclick: set(r => r.category === c)}, cap(c)))),
+    h("div", {class: "row", style: "margin-bottom:8px"}, pickIn, h("button", {id: "pick-go", onclick: apply}, T("apply"))),
+    h("div", {class: "row", style: "margin-bottom:10px"}, search),
+    [...chaps].map(([k, rs]) => {
+      const n = rs.filter(r => S.sel.has(r.id)).length, open = S.openCh.has(k) || !!q;
+      const all = h("input", {type: "checkbox", checked: n === rs.length, "aria-label": k, onchange: e => { rs.forEach(r => e.target.checked ? S.sel.add(r.id) : S.sel.delete(r.id)); redraw(); }});
+      all.indeterminate = n > 0 && n < rs.length;
+      return h("div", {class: "chap"}, h("div", {}, all,
+        h("button", {"aria-expanded": String(open), onclick: () => { S.openCh.has(k) ? S.openCh.delete(k) : S.openCh.add(k); redraw(); }}, h("b", {}, k[0] === "D" ? "Dir " + k.slice(1) : "Rule " + k), " ", chapter(k)), h("span", {class: "dim num"}, n + "/" + rs.length)),
+        open && h("ul", {}, rs.map(r => h("li", {}, h("input", {type: "checkbox", id: "r-" + r.id, checked: S.sel.has(r.id), onchange: e => { e.target.checked ? S.sel.add(r.id) : S.sel.delete(r.id); redraw(); }}),
+          h("label", {for: "r-" + r.id}, r.label), h("span", {class: "cat " + r.category}, T(r.category)),
+          h("span", {}, r.text, r.note && h("small", {}, T(r.coverage === "config" ? "config" : "partial") + r.note))))));
+    }));
+}
+const CH = {D1:["Gerçekleme","The implementation"],D2:["Derleme","Compilation and build"],D3:["Gereksinim izlenebilirliği","Requirements traceability"],D4:["Kod tasarımı","Code design"],
+ 1:["Standart C ortamı","A standard C environment"],2:["Kullanılmayan kod","Unused code"],3:["Yorumlar","Comments"],4:["Karakter kümeleri","Character sets"],5:["Tanımlayıcılar","Identifiers"],6:["Tipler","Types"],7:["Sabitler","Literals and constants"],8:["Bildirimler ve tanımlar","Declarations and definitions"],9:["İlk değer verme","Initialization"],10:["Temel tip modeli","The essential type model"],11:["Gösterici dönüşümleri","Pointer type conversions"],12:["İfadeler","Expressions"],13:["Yan etkiler","Side effects"],14:["Denetim ifadeleri","Control statement expressions"],15:["Denetim akışı","Control flow"],16:["switch deyimleri","Switch statements"],17:["Fonksiyonlar","Functions"],18:["Göstericiler ve diziler","Pointers and arrays"],19:["Örtüşen bellek","Overlapping storage"],20:["Ön işlemci direktifleri","Preprocessing directives"],21:["Standart kütüphaneler","Standard libraries"],22:["Kaynaklar","Resources"]};
+const chapter = k => CH[k] ? CH[k][S.lang === "tr" ? 0 : 1] : "";
+const lines = s => s.split("\n").map(x => x.trim()).filter(Boolean);
+function config() {
+  const f = S.form, def = {};
+  for (const d of lines(f.def)) { const i = d.indexOf("="); def[i < 0 ? d : d.slice(0, i).trim()] = i < 0 ? "1" : d.slice(i + 1).trim(); }
+  return {rules: S.sel.size === S.rules.length ? "" : S.rules.filter(r => S.sel.has(r.id)).map(r => r.label).join(","), platform: f.platform,
+    include_dirs: lines(f.inc), defines: def, exclude: lines(f.exc), trace_pattern: f.trace.trim(), lang: S.lang};
+}
+function applyConfig(c, ids) {
+  const f = S.form;
+  f.platform = c.platform; f.inc = c.include_dirs.join("\n"); f.exc = c.exclude.join("\n"); f.trace = c.trace_pattern;
+  f.def = Object.entries(c.defines).map(([k, v]) => v === "1" ? k : k + "=" + v).join("\n");
+  S.sel = new Set(ids);
+}
+async function loadProject(path) {
+  S.err = S.msg = "";
+  try {
+    const d = await api("project", {project: path});
+    S.form.project = d.project;
+    S.form.out = d.out;
+    if (d.config) applyConfig(d.config, d.ids);
+  } catch (e) { S.err = e.message; }
+  if (S.tab === "setup") draw();
+}
+async function save() {
+  S.err = S.msg = "";
+  try { S.msg = T("saved") + (await api("save", {project: S.form.project, config: config()})).path; } catch (e) { S.err = e.message; }
+  drawState();
+}
+async function browse(k) {
+  const dlg = $("browse");
+  const go = async path => {
+    let d;
+    try { d = await api("browse", {path}); } catch (e) { S.err = e.message; dlg.close(); drawState(); return; }
+    dlg.replaceChildren(h("h2", {}, T(k === "project" ? "project" : "out")),
+      h("form", {class: "row", onsubmit: e => { e.preventDefault(); go(inp.value); }}, inp = h("input", {type: "text", value: d.path, "aria-label": T("project")})),
+      h("div", {class: "dirs"}, d.parent !== null && h("button", {onclick: () => go(d.parent)}, "↑ " + T("up")), d.drives.map(x => h("button", {onclick: () => go(x)}, x)), d.dirs.map(x => h("button", {onclick: () => go(d.path + (/[\\/]$/.test(d.path) ? "" : d.sep) + x)}, x))),
+      h("div", {class: "row"}, h("span", {class: "dim"}, d.sources + " " + T("cfiles")), h("span", {style: "flex:1"}), h("button", {onclick: () => dlg.close()}, T("close")),
+        h("button", {class: "main", id: "choose", onclick: () => { dlg.close(); if (k === "project") loadProject(d.path); else { S.form.out = d.path; draw(); } }}, T("choose"))));
+  };
+  let inp;
+  await go(S.form[k]);
+  if (!dlg.open) dlg.showModal();
+}
+async function start(kind) {
+  S.err = S.msg = ""; S.done = false;
+  if (!S.form.project.trim()) { S.err = T("needProj"); return drawState(); }
+  if (kind === "check" && !S.sel.size) { S.err = T("needRule"); return drawState(); }
+  try {
+    await api("start", {job: kind, project: S.form.project, out: S.form.out, config: config(), run: S.form.run});
+    S.job = {done: 0, total: 0, text: ""};
+    draw();
+    poll();
+  } catch (e) { S.err = e.message; drawState(); }
+}
+async function poll() {
+  let s;
+  try { s = await api("status"); } catch (e) { S.job = null; S.err = e.message; S.tab = "setup"; draw(); return; }
+  if (s.state === "running") { S.job = s; drawState(); setTimeout(poll, 300); return; }
+  S.job = null;
+  if (s.state === "error") S.err = s.error;
+  if (s.state === "done") {
+    try {
+      const d = await api("result");
+      S.done = true;
+      S.msg = T("written") + d.out;
+      if (d.check) { S.check = d.check; S.cur = null; S.f = {file:"",rule:"",cat:"",sure:"",dev:false}; S.tab = "findings"; }
+      if (d.tests) { S.tests = d.tests; S.tab = "tests"; }
+    } catch (e) { S.err = e.message; }
+  }
+  draw();
+}
+
+/* -- findings -- */
+function drawFindings(m) {
+  const c = S.check;
+  if (!c) return m.replaceChildren(h("p", {class: "empty"}, T("noCheck")));
+  m.className = "split";
+  const list = h("div", {class: "items", id: "items"}), view = h("div", {class: "view", id: "view"});
+  const files = [...new Set(c.findings.map(x => x.file))].sort();
+  const rules = c.rules.filter(r => r.open + r.deviated);
+  const opt = (k, first, items) => h("select", {id: "flt-" + k, "aria-label": first, onchange: e => { S.f[k] = e.target.value; fill(); }}, h("option", {value: ""}, first), items.map(([v, t]) => h("option", {value: v, selected: S.f[k] === v}, t)));
+  const s = c.summary;
+  const fill = () => {
+    const f = S.f, got = c.findings.map((x, i) => [x, i]).filter(([x]) => (!f.file || x.file === f.file) && (!f.rule || x.rule === f.rule) && (!f.cat || x.category === f.cat) && (!f.sure || (f.sure === "maybe") === x.possible) && (f.dev || !x.deviation));
+    const out = [];
+    let last = null;
+    const count = {};
+    got.forEach(([x]) => { count[x.file] = (count[x.file] || 0) + 1; });
+    for (const [x, i] of got.slice(0, 3000)) {
+      if (x.file !== last) { last = x.file; out.push(h("div", {class: "group"}, h("span", {}, x.file), h("span", {}, count[x.file]))); }
+      out.push(h("button", {class: "item" + (x.deviation ? " dev" : ""), "data-i": i, "aria-current": String(S.cur === i), onclick: () => { S.cur = i; mark(); show(view); }},
+        h("span", {class: "top"}, h("b", {}, x.label), h("span", {class: "cat " + x.category}, T(x.category)), x.possible && h("span", {class: "dim"}, T("possible")), x.deviation && h("span", {class: "dim"}, T("deviation")), h("span", {class: "mono"}, x.line + ":" + x.col)),
+        h("p", {}, x.message)));
+    }
+    if (!got.length) out.push(h("p", {class: "empty"}, c.findings.some(x => !x.deviation) ? T("noMatch") : T("noFind")));
+    list.replaceChildren(...out);
+    if (got.length > 3000) list.append(h("p", {class: "empty"}, "3000 / " + got.length));
+  };
+  const mark = () => list.querySelectorAll(".item").forEach(b => b.setAttribute("aria-current", String(+b.dataset.i === S.cur)));
+  m.replaceChildren(h("div", {class: "list"}, h("div", {class: "tools"},
+    h("div", {}, h("b", {}, s.findings), " " + T("open") + ": ", ["mandatory", "required", "advisory"].map((k, i) => [i ? ", " : "", h("span", {class: "cat " + k}, s[k] + " " + T(k))]), h("span", {class: "dim"}, "; " + s.deviations + " " + T("dev") + ", " + s.files + " " + T("files"))),
+    h("div", {class: "row", style: "flex-wrap:nowrap"}, opt("file", T("allFiles"), files.map(x => [x, x])), opt("rule", T("allRules"), rules.map(r => [r.id, r.label + " (" + (r.open + r.deviated) + ")"]))),
+    h("div", {class: "row", style: "flex-wrap:nowrap"}, opt("cat", T("allCats"), ["mandatory", "required", "advisory"].map(k => [k, cap(k)])), opt("sure", T("certain"), [["sure", T("onlySure")], ["maybe", T("onlyMaybe")]])),
+    h("label", {class: "check"}, h("input", {type: "checkbox", id: "flt-dev", checked: S.f.dev, onchange: e => { S.f.dev = e.target.checked; fill(); }}), T("devs")),
+    (c.notes.length + c.failed.length) ? h("details", {}, h("summary", {}, T("notes") + " (" + (c.notes.length + c.failed.length) + ")"), h("ul", {}, c.failed.concat(c.notes).map(n => h("li", {}, h("span", {class: "mono"}, n.file + (n.line ? ":" + n.line : "")), " " + n.message)))) : null), list), view);
+  fill();
+  show(view);
+}
+function show(view) {
+  const c = S.check, x = S.cur === null ? null : c.findings[S.cur];
+  if (!x) return view.replaceChildren(h("p", {class: "empty"}, T("pickOne")));
+  const r = c.rules.find(r => r.id === x.rule), src = (c.sources || {})[x.file] || [], has = new Set(c.findings.filter(y => y.file === x.file && !y.deviation).map(y => y.line));
+  const code = h("div", {class: "code", tabindex: "0", "aria-label": x.file}, src.map((l, i) => h("div", {class: (has.has(i + 1) ? "has " : "") + (i + 1 === x.line ? "cur" : "")}, h("span", {}, i + 1), h("span", {}, l))));
+  view.replaceChildren(h("div", {class: "info"}, h("h3", {}, r.label + ": " + r.text, " ", h("span", {class: "cat " + r.category}, T(r.category))),
+    h("p", {}, x.message), h("p", {class: "mono dim"}, x.file + ":" + x.line + ":" + x.col + (x.macro ? "  " + T("macro") + ": " + x.macro : "")),
+    x.deviation && h("p", {}, T("reason") + ": " + x.deviation), r.note && h("p", {class: "dim"}, T(r.coverage === "config" ? "config" : "partial") + r.note)), code);
+  const cur = code.querySelector(".cur");
+  if (cur) code.scrollTop = cur.offsetTop - code.offsetTop - code.clientHeight / 2;
+}
+
+/* -- guidelines -- */
+function drawRules(m) {
+  const c = S.check, cls = {violated: "violated", deviated: "deviated", "no findings": "ok"};
+  const jump = r => { S.f = {file: "", rule: r.id, cat: "", sure: "", dev: !r.open}; S.cur = null; S.tab = "findings"; draw(); };
+  m.replaceChildren(h("div", {class: "page"}, h("p", {class: "note"}, T("rulesIntro")), h("div", {class: "wrap"}, h("table", {}, h("thead", {}, h("tr", {}, [T("rule"), T("cat"), T("status"), T("count"), T("desc")].map((t, i) => h("th", {class: i === 3 ? "num" : null}, t)))),
+    h("tbody", {}, c.rules.map(r => h("tr", {}, h("td", {style: "white-space:nowrap"}, r.open + r.deviated ? h("button", {class: "link", onclick: () => jump(r)}, r.label) : r.label), h("td", {class: "cat " + r.category}, T(r.category)),
+      h("td", {class: "st " + (cls[r.status] || "off")}, T("s")[r.status]), h("td", {class: "num"}, r.open || (r.deviated ? "(" + r.deviated + ")" : "")), h("td", {}, r.text, r.note && h("div", {class: "dim"}, T(r.coverage === "config" ? "config" : "partial") + r.note)))))))));
+}
+
+/* -- unit tests -- */
+function drawTests(m) {
+  const d = S.tests;
+  if (!d) return m.replaceChildren(h("p", {class: "empty"}, T("noTests")));
+  const s = d.summary, ran = d.compiler !== null;
+  const num = (v, t) => h("div", {}, h("b", {}, v), h("span", {}, t));
+  const row = t => h("tr", {}, h("td", {class: "mono"}, t.id), h("td", {class: "st " + t.group, title: T("gd")[t.group]}, T("g")[t.group]), h("td", {class: "mono wide"}, t.inputs || "-"),
+    h("td", {class: "wide"}, t.group === "undefined" ? t.reason + (t.line ? " (" + T("line") + " " + t.line + ")" : "")
+      : t.checks.length > 3 ? h("details", {}, h("summary", {class: "mono"}, t.checks[0] + " … " + t.checks.length + " " + T("checksN")), h("ul", {class: "mono"}, t.checks.map(x => h("li", {}, x)))) : t.checks.map(x => h("div", {class: "mono"}, x))),
+    h("td", {class: "st " + (t.result === "not run" || !t.result ? "off" : t.result)}, t.result ? T("r")[t.result] : "-"));
+  m.replaceChildren(h("div", {class: "page"},
+    h("div", {class: "sum"}, num(s.tests, T("testsN")), num(s.tested + "/" + s.functions, T("fns")), ran && num(s.passed, T("passed")), ran && num(s.failed, T("failedN")), num(s.valid, T("g").valid), num(s.error, T("g").error), num(s.silent, T("g").silent), num(s.undefined, T("g").undefined), num(s.branches_covered + "/" + s.branches_total, T("branch"))),
+    h("div", {class: "note"}, T("testNote"), h("ul", {}, ["valid", "error", "silent", "undefined"].map(g => h("li", {}, h("span", {class: "st " + g}, T("g")[g]), ": " + T("gd")[g])))),
+    d.files.map(f => [h("h2", {class: "mono", style: "margin:18px 0 8px"}, f.file, f.program && h("span", {class: "dim"}, "  " + f.program + ".c")),
+      f.skipped && h("p", {class: "note"}, T("skipped") + ": " + f.skipped),
+      f.run && !f.run.compiled && h("div", {class: "note"}, T("compileFail"), h("pre", {class: "err mono"}, f.run.output)),
+      f.functions.map(x => { const bad = x.tests.some(t => t.result === "fail" || t.result === "crash"); return h("details", {class: "fn", open: bad},
+        h("summary", {}, h("b", {class: "mono"}, x.name), x.skipped ? h("span", {class: "dim"}, T("skipped") + ": " + x.skipped) : [h("span", {}, x.tests.length + " " + T("testsN")), x.undefined.length ? h("span", {class: "st undefined"}, x.undefined.length + " " + T("g").undefined.toLocaleLowerCase(S.lang)) : null, x.branches.total ? h("span", {class: "dim"}, T("branch") + " " + x.branches.covered + "/" + x.branches.total) : null, bad && h("span", {class: "st fail push"}, T("r").fail)]),
+        !x.skipped && h("div", {class: "wrap"}, h("table", {}, h("thead", {}, h("tr", {}, ["", T("group"), T("inputs"), T("checks"), T("result")].map(t => h("th", {}, t)))), h("tbody", {}, x.tests.concat(x.undefined).map(row)))),
+        x.tests.length && x.branches.missed.length ? h("p", {class: "dim", style: "padding:0 12px"}, T("missed") + ": " + x.branches.missed.map(b => T("line") + " " + b.line + " (" + b.outcome + ")").join(", ")) : null); }),
+      f.run && f.run.compiled && h("details", {}, h("summary", {}, T("output")), h("pre", {class: "mono", style: "overflow:auto;max-height:50vh"}, f.run.output))])));
+}
+
+async function init() {
+  if (LIVE) {
+    try {
+      const m = await api("meta", {lang: S.lang});
+      S.meta = m; S.rules = m.rules; S.sel = new Set(m.rules.map(r => r.id));
+      if (m.project) await loadProject(m.project);
+    } catch (e) { S.err = e.message; }
+    setInterval(() => { if (!S.gone) api("ping").catch(() => {}); }, 20000);
+  }
+  draw();
+}
+init();
+</script>
+</body>
+</html>

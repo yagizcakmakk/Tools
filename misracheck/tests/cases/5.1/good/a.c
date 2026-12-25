@@ -1,0 +1,4 @@
+int engine_exhaust_gas_temp_raw;
+int engine_exhaust_gas_temp_scaled;
+static int engine_exhaust_gas_temperature_raw_x;
+static int engine_exhaust_gas_temperature_raw_y;
