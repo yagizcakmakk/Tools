@@ -122,7 +122,7 @@ typedef struct
     bool          isStarterOn;       /**< Starter @range false, true */
     bool          isOverspeedCoilOn; /**< Overspeed solenoid coil of this channel: true shuts off the fuel @range false, true */
     float32_t     fuelFlow;          /**< Fuel metering valve command, kg/h @range 0.0 .. 600.0 */
-    channelData_t ownData;           /**< For the other channel. isInControl also drives the wired discrete, abortReason also goes to the aircraft @range See channelData_t */
+    channelData_t ownData;           /**< For the other channel, abortReason also for the aircraft, isInControl also as discrete @range See channelData_t */
     uint32_t      faults;            /**< Fault word, one bit per fault, see FAULT_BIT_x @range 0 .. 0x00FFFFFF */
 } eecOutputs_t;
 

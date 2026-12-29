@@ -37,7 +37,7 @@ Her iş ürünü bu dokümanın Ek A'sındaki denetim listesiyle gözden geçiri
 |---|---|---|---|
 | Derleyici uyarıları | Üç derleyici, bütün uyarılar hata sayılır | gcc, clang, arm-none-eabi-gcc | 0 uyarı |
 | MISRA C:2012 | İki araçla tarama | misracheck, cppcheck | Açıklanmamış bulgu yok |
-| Çalışma zamanı hataları | Yol duyarlı statik analiz, testlerin adres ve tanımsız davranış denetimiyle tekrarı | Clang Static Analyzer, `-fsanitize` | 0 bulgu |
+| Çalışma zamanı hataları | Yol duyarlı statik analiz, testlerin adres ve tanımsız davranış denetimiyle tekrarı | Clang Static Analyzer, `gcc -fanalyzer`, `-fsanitize` | 0 bulgu |
 | Kayan nokta aralıkları | Her hesap için girdi ve çıktı aralığı, sıfıra bölme ve taşma | Elle, DTF1-SDD bölüm 6 | Her işlem gösterilmiş |
 | Yığın | Fonksiyon başına yığın ve çağrı ağacı | `-fstack-usage` | HLR-GEN-004 |
 | Bellek | Nesne kodu bölümlerinin boyu | `arm-none-eabi-size` | HLR-GEN-004 |
@@ -133,6 +133,7 @@ Hepsini tek komut yapar: `python3 tools/verify.py`.
 
 ## 8. Derleyici ve ortam varsayımları
 
+- Bölümleme, önceden geliştirilmiş yazılım ve çok sürümlü benzemez yazılım yoktur; bunlara özgü doğrulama yapılmaz.
 - Derleyici IEEE 754 tek duyarlık kurallarına uyar, `-ffast-math` türü seçenekler yasaktır.
 - Test, kapsama ölçümü için yeniden derlenmiş kodla da yapılır. Bu nedenle bütün testler ölçümsüz, teslim edilen nesne koduyla ayrıca koşulur ve sonuçlar karşılaştırılır.
 

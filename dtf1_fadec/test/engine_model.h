@@ -73,6 +73,7 @@ typedef struct
     uint32_t     none;        /* Current run of cycles without a channel in control */
     uint32_t     lastActive;  /* Last channel that was in control alone */
     uint32_t     random;      /* State of the noise generator */
+    float32_t    samples[SIGNAL_COUNT][2]; /* Samples of the last cycle, the other channel gets them over the CCDL (ASM-04) */
 } simulation_t;
 
 /* Power-up of both channels with the engine at rest */

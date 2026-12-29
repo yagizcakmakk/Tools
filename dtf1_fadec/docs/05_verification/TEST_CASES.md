@@ -244,6 +244,8 @@ Her testte bobin akımı, aksi yazılmadıkça komutu bir çevrim sonra izler. Y
 | TC-HLR-049 | HLR-FUE-016 | N | RUN; N1 24 ve 26, N2 55 ve 57; sırayla N1, N2 ve ITT hatası yakıtı azaltmak ister | Tabanın altında yakıt artar (+1; +0,25; +0,25), üstünde azalır; mod RUN |
 | TC-HLR-050 | HLR-MOD-006, HLR-CHN-008 | N | Sıcak motor: yakıt 300 °C'de açılır; bu kanal LIGHT'ta devralır; ITT 349 ve 350 | 349'da LIGHT, 350'de ACCEL |
 | TC-HLR-051 | HLR-CHN-008, HLR-MOD-015, HLR-STA-005 | N | Yedek kanal: karşı kanal ABORT (aşırı devir); kontrolü devralır; anahtar kapalı; sonraki çalıştırmayı karşı kanal yapar | Neden izlenir, devralınca ve OFF'ta kalır; karşı kanal TEST'e geçince neden yok |
+| TC-HLR-052 | HLR-SIG-005, HLR-SIG-011, HLR-SIG-012, HLR-SIG-013 | N | Açılıştan sonra 60, 10 ve 99 iyi çevrim, bir hatalı çevrim, yeniden iyi; TLA uyuşmazlığında 50 iyi çevrim, bir hatalı çevrim, yeniden iyi | Arıza sırayla 60., 100. ve 21. iyi çevrimde, uyuşmazlık 70. iyi çevrimde kalkar; bir önceki çevrimde kalkmaz |
+| TC-HLR-053 | HLR-CHN-008, HLR-OSP-006, HLR-MOD-004, HLR-STA-001 | N | Çalıştırmayı karşı kanal yapar; TEST boyunca bu kanalın bobininde akım yok | Mod izlenir (CRANK), sağlık GOOD, durdurma nedeni yok, yalnızca 20. bit 1 |
 
 ### 4.2 İki kanal ve motor modeli (`test/test_loop.c`)
 
@@ -307,6 +309,7 @@ SVP 5.4'e göre bir testin beklenen sonucu yalnızca gereksinim değiştiğinde 
 | TC-APP-004 | PS3 uyuşmazlığında 13. bit beklenir | HLR-SIG-010 değişti (PR-003) |
 | TC-LOOP-004, TC-LOOP-005, TC-FUEL-008, TC-FUEL-009 | Daha dar sınırlar: kararlı N2 en çok %101, ITT en çok 860 °C; hesap %100,8 ve 858 °C ile yapılır | HLR-FUE-007, 008 ve LLR-FUEL-008 değişti (PR-014) |
 | TC-HLR-051 | Yeni | HLR-CHN-008 durdurma nedenini de kapsar (PR-016) |
+| TC-HLR-052, TC-HLR-053 | Yeni | HLR-SIG-013 eklendi, HLR-MOD-004 ve HLR-STA-001 açıklandı (PR-027) |
 | TC-MODE-019, TC-APP-001, TC-APP-006, TC-LOOP-018 | Yedek kanalın bildirdiği durdurma nedeni de denetlenir | LLR-MODE-015, LLR-APP-001, LLR-APP-011 değişti (PR-016) |
 
 Eksik ya da zayıf bulunan ve güçlendirilen testler (gereksinim aynı kaldı, denetim eklendi):

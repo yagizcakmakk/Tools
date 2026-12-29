@@ -92,3 +92,7 @@ Derleyici, statik analiz araçları, QEMU ve betikler DTF1-SECI'de sürümleriyl
 ## 11. Geçiş kriterleri
 
 Konfigürasyon yönetimi, planlar gözden geçirmeye hazır olduğunda başlar ve yazılım hizmette kaldığı sürece devam eder.
+
+## 12. Kayıtlar ve tedarikçiler
+
+Bu sürecin ürettiği veriler DTF1-SCI, DTF1-SECI, DTF1-SCMR ve DTF1-PR'dir. Tedarikçi yoktur. OS dış bir ekipten gelirse o ekibin teslimleri de parça numarası ve SHA-256 özetiyle kabul edilir.

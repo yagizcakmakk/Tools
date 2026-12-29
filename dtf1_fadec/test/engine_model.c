@@ -123,7 +123,7 @@ static void readSensors(simulation_t *sim)
         for (uint32_t s = 0U; s < SIGNAL_COUNT; s++)
         {
             inputs->sensors[s][SENSOR_OWN]   = (sample_t){samples[s][c], true};
-            inputs->sensors[s][SENSOR_CROSS] = (sample_t){samples[s][other], isDataValid};
+            inputs->sensors[s][SENSOR_CROSS] = (sample_t){sim->samples[s][other], isDataValid};
         }
         inputs->isMasterOn        = sim->isMasterOn;
         inputs->isPlatformOk      = !sim->faults.isPlatformFaulty[c];
@@ -133,6 +133,7 @@ static void readSensors(simulation_t *sim)
         inputs->isCrossDataValid  = isDataValid;
         inputs->crossData         = sim->outputs[other].ownData;
     }
+    memcpy(sim->samples, samples, sizeof(samples));
 }
 
 void simulationInit(simulation_t *sim)

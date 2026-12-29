@@ -32,7 +32,7 @@ Bu standart, üst seviye gereksinimlerin (HLR) nasıl yazılacağını tanımlar
 | REQ-STD-11 | Tetikleyen koşul, istenen sonuç ve süre açıkça yazılır. "Uygun şekilde", "yeterince", "gerekirse", "hızlı" gibi sözcükler yasaktır. |
 | REQ-STD-12 | Her sayının birimi ve gerekiyorsa toleransı vardır. |
 | REQ-STD-13 | Sınırın kendisinin hangi tarafa ait olduğu yazılır: "%106'nın üzerinde" ya da "en az %20". |
-| REQ-STD-14 | Süreler saniye ile ve parantez içinde 10 ms'lik çevrim sayısı ile verilir. |
+| REQ-STD-14 | Yazılımın saydığı süreler hem zaman birimiyle hem 10 ms'lik çevrim sayısıyla verilir, biri parantez içindedir. Motorda ölçülen süreler yalnızca zaman birimiyle verilir. |
 | REQ-STD-15 | Aynı anda gerçekleşebilen koşulların önceliği yazılır. |
 | REQ-STD-16 | Geçersiz girdi, aralık dışı değer ve kaybolan veri için davranış ayrıca yazılır. |
 | REQ-STD-17 | Bir HLR tek bir davranış anlatır. Birlikte anlamlı olan değerler (sınır tablosu gibi) tek HLR'de tabloyla verilebilir. |

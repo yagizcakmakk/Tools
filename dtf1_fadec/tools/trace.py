@@ -19,12 +19,20 @@ TEST_FILES = {'COMMON': 'test_common.c', 'SIGNAL': 'test_signal.c', 'OVERSPEED':
               'CHANNEL': 'test_channel.c', 'APP': 'test_app.c', 'HLR': 'test_hlr.c', 'LOOP': 'test_loop.c'}
 
 
+TYPES = {'Functional', 'Operational', 'Performance', 'Interface', 'Safety', 'Constraint'}
+
+
 def rows(path, first):
     """Table rows whose first cell matches the expression."""
     for line in path.read_text(encoding='utf-8').splitlines():
         cells = [c.strip() for c in line.strip().strip('|').split('|')]
         if line.startswith('|') and re.fullmatch(first, cells[0]):
             yield cells
+
+
+def duplicates(names):
+    names = list(names)
+    return [n for n in names if names.count(n) > 1]
 
 
 def split_ids(text):
@@ -43,7 +51,7 @@ def read_llrs():
             name = fields['Requirement ID'].strip('`')
             llrs[name] = {'heading': block.split('\n', 1)[0].strip(), 'module': path.stem[4:], 'trace': split_ids(fields['Trace Data']),
                           'derived': fields['Is Derived'] == 'YES', 'reason': fields['Rationale / Justification'],
-                          'robust': fields['Is Robustness'] == 'YES', 'method': fields['Verification Method']}
+                          'robust': fields['Is Robustness'] == 'YES', 'method': fields['Verification Method'], 'type': fields['Requirement Type']}
     return llrs
 
 
@@ -114,6 +122,14 @@ def main():
     def check(text, count, gaps):
         checks.append((text, count, sorted(set(gaps), key=natural)))
 
+    # Form (REQ-STD-01 .. 04, DES-STD-46)
+    ids = {'SYSTEM_REQUIREMENTS.md': r'(?:SYS|ASM)-\d+', 'SOFTWARE_REQUIREMENTS.md': r'HLR-[A-Z]+-\d+'}
+    names = [c[0] for file, first in ids.items() for c in rows(DOCS / '03_requirements' / file, first)]
+    names += [h for p in (DOCS / '04_design' / 'llr').glob('LLR_*.md') for h in re.findall(r'^### (LLR-\S+)', p.read_text(encoding='utf-8'), re.M)]
+    names += [c[0] for c in rows(DOCS / '05_verification' / 'TEST_CASES.md', r'TC-[A-Z]+-\d+') if len(c) == 5]
+    check('Her numara (SYS, ASM, HLR, LLR, TC) tektir', len(names), duplicates(names))
+    check('Her HLR ve LLR\'nin türü ve doğrulama yöntemi standartta tanımlı', len(hlrs) + len(llrs),
+          [n for n, r in {**hlrs, **llrs}.items() if not set(r['type'].split(', ')) <= TYPES or r['method'] not in ('Test', 'Analysis', 'Review')])
     # System requirements and high-level requirements
     check('Her SYS en az bir HLR\'ye iner', len(system), [s for s in system if not parents(s, hlrs)])
     check('Her HLR\'nin izi var olan bir SYS\'yi gösterir', len(hlrs), [h for h in hlrs if not hlrs[h]['trace'] or set(hlrs[h]['trace']) - set(system)])

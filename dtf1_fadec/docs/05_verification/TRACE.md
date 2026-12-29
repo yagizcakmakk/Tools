@@ -14,28 +14,30 @@ Bu doküman elle değiştirilmez. `python3 tools/verify.py trace` onu gereksinim
 
 | Denetim | Sayı | Sonuç |
 |---|---|---|
+| Her numara (SYS, ASM, HLR, LLR, TC) tektir | 375 | Boşluk yok |
+| Her HLR ve LLR'nin türü ve doğrulama yöntemi standartta tanımlı | 154 | Boşluk yok |
 | Her SYS en az bir HLR'ye iner | 23 | Boşluk yok |
-| Her HLR'nin izi var olan bir SYS'yi gösterir | 71 | Boşluk yok |
-| Türetilmiş HLR'lerin gerekçesi yazılı | 7 | Boşluk yok |
-| Her HLR en az bir LLR'ye iner ya da SDD bölüm 10'da mimariyle karşılanır | 71 | Boşluk yok |
+| Her HLR'nin izi var olan bir SYS'yi gösterir | 72 | Boşluk yok |
+| Türetilmiş HLR'lerin gerekçesi yazılı | 8 | Boşluk yok |
+| Her HLR en az bir LLR'ye iner ya da SDD bölüm 10'da mimariyle karşılanır | 72 | Boşluk yok |
 | Her LLR var olan bir HLR'yi gösterir ya da türetilmiştir | 82 | Boşluk yok |
 | Türetilmiş LLR'lerin gerekçesi yazılı | 1 | Boşluk yok |
 | LLR başlığı, numarası ve modülü birbirini tutar, numaralar atlamaz | 82 | Boşluk yok |
 | Her LLR kendi modülünün kodunda etiketli | 82 | Boşluk yok |
 | Koddaki her etiket var olan bir LLR'dir | 104 | Boşluk yok |
 | Her fonksiyonda en az bir LLR etiketi var, fonksiyon dışında etiket yok | 35 | Boşluk yok |
-| Yöntemi Test olan her HLR'nin HLR testi var | 69 | Boşluk yok |
+| Yöntemi Test olan her HLR'nin HLR testi var | 70 | Boşluk yok |
 | Yöntemi Test olan her LLR'nin LLR testi var | 82 | Boşluk yok |
 | Sağlamlık gereksinimi olan her LLR'nin R türünde testi var | 16 | Boşluk yok |
-| Her test durumu kendi düzeyinde var olan bir gereksinimi gösterir | 181 | Boşluk yok |
-| Her test durumunun prosedürü (test fonksiyonu) var ve çağrılıyor | 181 | Boşluk yok |
-| Her test fonksiyonu SVCP'de tanımlı | 181 | Boşluk yok |
-| Her test durumunun sonucu PASS | 181 | Boşluk yok |
-| SVCP'de olmayan sonuç yok | 181 | Boşluk yok |
+| Her test durumu kendi düzeyinde var olan bir gereksinimi gösterir | 183 | Boşluk yok |
+| Her test durumunun prosedürü (test fonksiyonu) var ve çağrılıyor | 183 | Boşluk yok |
+| Her test fonksiyonu SVCP'de tanımlı | 183 | Boşluk yok |
+| Her test durumunun sonucu PASS | 183 | Boşluk yok |
+| SVCP'de olmayan sonuç yok | 183 | Boşluk yok |
 | SDD bölüm 4'teki her bağlaşım için arayüz hatası denenmiş | 54 | Boşluk yok |
-| Dokümanlarda adı geçen her doküman var | 32 | **Boşluk:** DTF1-CM, DTF1-RES, DTF1-REV, DTF1-SAS, DTF1-SCI, DTF1-SCMR, DTF1-SECI, DTF1-SQAR, DTF1-SVR, DTF1-TQ |
-| Adı geçen her problem raporu DTF1-PR'de var | 23 | Boşluk yok |
-| Dokümanlarda adı geçen her dosya var | 35 | Boşluk yok |
+| Dokümanlarda adı geçen her doküman var | 32 | **Boşluk:** DTF1-CM, DTF1-RES, DTF1-REV, DTF1-SAS, DTF1-SCMR, DTF1-SQAR, DTF1-TQ |
+| Adı geçen her problem raporu DTF1-PR'de var | 27 | Boşluk yok |
+| Dokümanlarda adı geçen her dosya var | 75 | Boşluk yok |
 
 ## 2. Sistem gereksinimi – HLR
 
@@ -50,7 +52,7 @@ Bu doküman elle değiştirilmez. `python3 tools/verify.py trace` onu gereksinim
 | SYS-07 | HLR-CHN-012, HLR-FUE-003, HLR-MOD-005, HLR-MOD-006, HLR-MOD-007, HLR-MOD-008 |
 | SYS-08 | HLR-FUE-001, HLR-GEN-001, HLR-MOD-002 |
 | SYS-09 | HLR-MOD-010, HLR-OSP-001, HLR-OSP-002, HLR-OSP-003, HLR-OSP-004, HLR-STA-003 |
-| SYS-10 | HLR-MOD-003, HLR-MOD-004, HLR-OSP-005, HLR-OSP-006 |
+| SYS-10 | HLR-MOD-003, HLR-MOD-004, HLR-OSP-005, HLR-OSP-006, HLR-STA-001 |
 | SYS-11 | HLR-CHN-001, HLR-CHN-003, HLR-CHN-006, HLR-CHN-008, HLR-CHN-009, HLR-CHN-010, HLR-CHN-011, HLR-OSP-002, HLR-SIG-001, HLR-SIG-002, HLR-SIG-003, HLR-SIG-004, HLR-SIG-005, HLR-SIG-008, HLR-SIG-009 |
 | SYS-12 | HLR-CHN-001, HLR-CHN-002, HLR-MOD-011, HLR-SIG-002, HLR-SIG-004, HLR-SIG-010 |
 | SYS-13 | HLR-FUE-013, HLR-SIG-010 |
@@ -60,9 +62,9 @@ Bu doküman elle değiştirilmez. `python3 tools/verify.py trace` onu gereksinim
 | SYS-17 | HLR-MOD-009, HLR-MOD-010, HLR-MOD-011, HLR-MOD-013, HLR-MOD-014 |
 | SYS-18 | HLR-CHN-009, HLR-FUE-001, HLR-MOD-011, HLR-MOD-012, HLR-OSP-004 |
 | SYS-19 | HLR-MOD-015, HLR-SIG-011, HLR-STA-001, HLR-STA-005 |
-| SYS-20 | HLR-GEN-002, HLR-SIG-012 |
+| SYS-20 | HLR-GEN-002, HLR-SIG-012, HLR-SIG-013 |
 | SYS-21 | HLR-GEN-001, HLR-GEN-003, HLR-GEN-004 |
-| SYS-22 | HLR-SIG-006 |
+| SYS-22 | HLR-SIG-006, HLR-SIG-013 |
 | SYS-23 | HLR-FUE-016, HLR-FUE-017, HLR-SIG-007, HLR-SIG-010 |
 
 ## 3. HLR – SYS, LLR, HLR testi
@@ -79,24 +81,25 @@ Bu doküman elle değiştirilmez. `python3 tools/verify.py trace` onu gereksinim
 | HLR-SIG-002 |  | SYS-11, SYS-12 | LLR-COMMON-001, LLR-SIGNAL-002 | TC-HLR-004, TC-HLR-005, TC-LOOP-007, TC-LOOP-026 |
 | HLR-SIG-003 |  | SYS-11 | LLR-COMMON-001, LLR-SIGNAL-003 | TC-HLR-006, TC-LOOP-007 |
 | HLR-SIG-004 |  | SYS-11, SYS-12 | LLR-COMMON-007, LLR-COMMON-008, LLR-COMMON-009, LLR-SIGNAL-005 | TC-HLR-006, TC-HLR-007, TC-LOOP-007, TC-LOOP-012, TC-LOOP-026 |
-| HLR-SIG-005 | E | SYS-11 | LLR-COMMON-009, LLR-COMMON-010, LLR-SIGNAL-003, LLR-SIGNAL-004, LLR-SIGNAL-005 | TC-HLR-008, TC-LOOP-021 |
+| HLR-SIG-005 | E | SYS-11 | LLR-COMMON-009, LLR-COMMON-010, LLR-SIGNAL-003, LLR-SIGNAL-004, LLR-SIGNAL-005 | TC-HLR-008, TC-HLR-052, TC-LOOP-021 |
 | HLR-SIG-006 |  | SYS-22 | LLR-COMMON-001, LLR-COMMON-009, LLR-COMMON-010, LLR-SIGNAL-004 | TC-HLR-009, TC-LOOP-019, TC-LOOP-020 |
 | HLR-SIG-007 | E | SYS-03, SYS-23 | LLR-SIGNAL-006 | TC-HLR-010, TC-LOOP-027 |
 | HLR-SIG-008 |  | SYS-11 | LLR-SIGNAL-007 | TC-HLR-011, TC-LOOP-007, TC-LOOP-026 |
 | HLR-SIG-009 |  | SYS-11 | LLR-SIGNAL-008 | TC-HLR-011 |
 | HLR-SIG-010 |  | SYS-12, SYS-13, SYS-14, SYS-15, SYS-23 | LLR-SIGNAL-009 | TC-HLR-004, TC-HLR-011, TC-HLR-012, TC-HLR-038, TC-LOOP-012, TC-LOOP-028 |
-| HLR-SIG-011 |  | SYS-19 | LLR-COMMON-001, LLR-COMMON-007, LLR-COMMON-008, LLR-COMMON-009, LLR-COMMON-010, LLR-SIGNAL-010 | TC-HLR-012 |
-| HLR-SIG-012 |  | SYS-20 | LLR-APP-001, LLR-SIGNAL-001, LLR-SIGNAL-004 | TC-HLR-003 |
+| HLR-SIG-011 |  | SYS-19 | LLR-COMMON-001, LLR-COMMON-007, LLR-COMMON-008, LLR-COMMON-009, LLR-COMMON-010, LLR-SIGNAL-010 | TC-HLR-012, TC-HLR-052 |
+| HLR-SIG-012 |  | SYS-20 | LLR-APP-001, LLR-SIGNAL-001, LLR-SIGNAL-004 | TC-HLR-003, TC-HLR-052 |
+| HLR-SIG-013 | E | SYS-20, SYS-22 | LLR-COMMON-007, LLR-COMMON-009 | TC-HLR-052 |
 | HLR-OSP-001 |  | SYS-09 | LLR-OVERSPEED-003, LLR-OVERSPEED-005, LLR-OVERSPEED-009 | TC-HLR-013, TC-LOOP-017 |
 | HLR-OSP-002 |  | SYS-09, SYS-11 | LLR-OVERSPEED-002, LLR-OVERSPEED-003 | TC-HLR-014, TC-LOOP-017 |
 | HLR-OSP-003 |  | SYS-09 | LLR-APP-002, LLR-APP-010, LLR-OVERSPEED-004 | TC-HLR-015, TC-LOOP-017 |
 | HLR-OSP-004 |  | SYS-09, SYS-18 | LLR-OVERSPEED-006, LLR-OVERSPEED-008, LLR-OVERSPEED-009 | TC-HLR-016, TC-LOOP-017 |
 | HLR-OSP-005 |  | SYS-10 | LLR-OVERSPEED-004 | TC-HLR-017 |
-| HLR-OSP-006 |  | SYS-10 | LLR-OVERSPEED-006, LLR-OVERSPEED-007 | TC-HLR-017, TC-HLR-018 |
+| HLR-OSP-006 |  | SYS-10 | LLR-OVERSPEED-006, LLR-OVERSPEED-007 | TC-HLR-017, TC-HLR-018, TC-HLR-053 |
 | HLR-MOD-001 |  | SYS-06 | LLR-APP-009, LLR-MODE-017 | TC-HLR-019, TC-LOOP-001 |
 | HLR-MOD-002 |  | SYS-08 | LLR-MODE-002, LLR-MODE-018 | TC-HLR-001, TC-HLR-020, TC-LOOP-016 |
 | HLR-MOD-003 |  | SYS-06, SYS-10 | LLR-MODE-003 | TC-HLR-021 |
-| HLR-MOD-004 |  | SYS-10 | LLR-MODE-006, LLR-MODE-011 | TC-HLR-017, TC-HLR-018, TC-LOOP-001 |
+| HLR-MOD-004 |  | SYS-10 | LLR-MODE-006, LLR-MODE-011 | TC-HLR-017, TC-HLR-018, TC-HLR-053, TC-LOOP-001 |
 | HLR-MOD-005 |  | SYS-06, SYS-07 | LLR-MODE-007, LLR-MODE-011 | TC-HLR-022, TC-LOOP-001, TC-LOOP-018 |
 | HLR-MOD-006 |  | SYS-06, SYS-07 | LLR-MODE-007, LLR-MODE-008, LLR-MODE-011, LLR-MODE-016 | TC-HLR-023, TC-HLR-050, TC-LOOP-001, TC-LOOP-018 |
 | HLR-MOD-007 |  | SYS-06, SYS-07 | LLR-MODE-009, LLR-MODE-011 | TC-HLR-024, TC-LOOP-001, TC-LOOP-018 |
@@ -132,12 +135,12 @@ Bu doküman elle değiştirilmez. `python3 tools/verify.py trace` onu gereksinim
 | HLR-CHN-005 |  | SYS-16 | LLR-CHANNEL-005, LLR-CHANNEL-006 | TC-HLR-003, TC-HLR-045, TC-HLR-047, TC-LOOP-022 |
 | HLR-CHN-006 |  | SYS-11, SYS-16 | LLR-CHANNEL-002, LLR-CHANNEL-005, LLR-CHANNEL-007 | TC-HLR-047, TC-LOOP-009, TC-LOOP-010, TC-LOOP-024, TC-LOOP-025 |
 | HLR-CHN-007 |  | SYS-16 | LLR-CHANNEL-002, LLR-CHANNEL-007 | TC-HLR-045, TC-LOOP-009, TC-LOOP-010, TC-LOOP-024, TC-LOOP-026 |
-| HLR-CHN-008 |  | SYS-11, SYS-16 | LLR-APP-006, LLR-APP-008, LLR-COMMON-003, LLR-FUEL-014, LLR-MODE-015, LLR-MODE-016 | TC-HLR-042, TC-HLR-050, TC-HLR-051, TC-LOOP-008, TC-LOOP-022, TC-LOOP-023 |
+| HLR-CHN-008 |  | SYS-11, SYS-16 | LLR-APP-006, LLR-APP-008, LLR-COMMON-003, LLR-FUEL-014, LLR-MODE-015, LLR-MODE-016 | TC-HLR-042, TC-HLR-050, TC-HLR-051, TC-HLR-053, TC-LOOP-008, TC-LOOP-022, TC-LOOP-023 |
 | HLR-CHN-009 | E | SYS-11, SYS-18 | LLR-APP-005, LLR-APP-008 | TC-HLR-042, TC-LOOP-024, TC-LOOP-025 |
 | HLR-CHN-010 |  | SYS-11 | LLR-FUEL-013 | TC-LOOP-007, TC-LOOP-008, TC-LOOP-009, TC-LOOP-023, TC-LOOP-026 |
 | HLR-CHN-011 | E | SYS-11 | LLR-APP-003 | TC-HLR-041, TC-LOOP-008, TC-LOOP-011 |
 | HLR-CHN-012 | E | SYS-07 | LLR-MODE-015 | TC-HLR-048, TC-LOOP-023 |
-| HLR-STA-001 |  | SYS-19 | LLR-APP-004 | TC-HLR-044 |
+| HLR-STA-001 |  | SYS-10, SYS-19 | LLR-APP-004 | TC-HLR-044, TC-HLR-053 |
 | HLR-STA-002 |  | SYS-16 | LLR-APP-009 | TC-HLR-011, TC-HLR-042 |
 | HLR-STA-003 |  | SYS-09 | LLR-APP-010 | TC-HLR-015 |
 | HLR-STA-004 |  | SYS-16 | LLR-APP-011 | TC-HLR-043 |
@@ -171,9 +174,9 @@ Bu doküman elle değiştirilmez. `python3 tools/verify.py trace` onu gereksinim
 | LLR-COMMON-004 |  | HLR-FUE-007, HLR-FUE-008, HLR-FUE-013, HLR-FUE-014 | `minValue` | TC-COMMON-005 |
 | LLR-COMMON-005 |  | HLR-FUE-003, HLR-FUE-004, HLR-FUE-009 | `interpolate` | TC-COMMON-006, TC-COMMON-012 |
 | LLR-COMMON-006 |  | HLR-FUE-003, HLR-FUE-004, HLR-FUE-009 | `interpolate` | TC-COMMON-007, TC-COMMON-012 |
-| LLR-COMMON-007 |  | HLR-SIG-004, HLR-SIG-011 | `faultCounterUpdate` | TC-COMMON-008, TC-COMMON-010 |
+| LLR-COMMON-007 |  | HLR-SIG-004, HLR-SIG-011, HLR-SIG-013 | `faultCounterUpdate` | TC-COMMON-008, TC-COMMON-010 |
 | LLR-COMMON-008 |  | HLR-SIG-004, HLR-SIG-011 | `faultCounterUpdate` | TC-COMMON-008, TC-COMMON-010 |
-| LLR-COMMON-009 |  | HLR-SIG-004, HLR-SIG-005, HLR-SIG-006, HLR-SIG-011 | `faultCounterUpdate` | TC-COMMON-009, TC-COMMON-010 |
+| LLR-COMMON-009 |  | HLR-SIG-004, HLR-SIG-005, HLR-SIG-006, HLR-SIG-011, HLR-SIG-013 | `faultCounterUpdate` | TC-COMMON-009, TC-COMMON-010 |
 | LLR-COMMON-010 |  | HLR-SIG-005, HLR-SIG-006, HLR-SIG-011 | `faultCounterUpdate` | TC-COMMON-009, TC-COMMON-010 |
 | LLR-COMMON-011 |  | HLR-FUE-016 | `maxValue` | TC-COMMON-011 |
 | LLR-FUEL-001 |  | HLR-GEN-002 | `fuelInit` | TC-FUEL-001 |
@@ -428,6 +431,8 @@ Sonuçlar `reports/tests_llr.txt` ve `reports/tests_hlr.txt` dosyalarından okun
 | TC-HLR-049 | HLR-FUE-016 | `test_hlr.c` | 24 | PASS |
 | TC-HLR-050 | HLR-MOD-006, HLR-CHN-008 | `test_hlr.c` | 4 | PASS |
 | TC-HLR-051 | HLR-CHN-008, HLR-MOD-015, HLR-STA-005 | `test_hlr.c` | 6 | PASS |
+| TC-HLR-052 | HLR-SIG-005, HLR-SIG-011, HLR-SIG-012, HLR-SIG-013 | `test_hlr.c` | 10 | PASS |
+| TC-HLR-053 | HLR-CHN-008, HLR-OSP-006, HLR-MOD-004, HLR-STA-001 | `test_hlr.c` | 3 | PASS |
 | TC-LOOP-001 | HLR-MOD-001, HLR-MOD-004, HLR-MOD-005, HLR-MOD-006, HLR-MOD-007, HLR-FUE-002, HLR-FUE-003 | `test_loop.c` | 5 | PASS |
 | TC-LOOP-002 | HLR-FUE-004, HLR-FUE-005 | `test_loop.c` | 11 | PASS |
 | TC-LOOP-003 | HLR-FUE-006, HLR-FUE-007, HLR-FUE-008 | `test_loop.c` | 7 | PASS |

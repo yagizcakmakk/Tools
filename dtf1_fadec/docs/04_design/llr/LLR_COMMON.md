@@ -157,7 +157,7 @@ This section describes module specific types to be used for software coding proc
 | `isStarterOn` | `bool` | false, true | Starter |
 | `isOverspeedCoilOn` | `bool` | false, true | Overspeed solenoid coil of this channel: true shuts off the fuel |
 | `fuelFlow` | `float32_t` | 0.0 .. 600.0 | Fuel metering valve command, kg/h |
-| `ownData` | `channelData_t` | See channelData\_t | For the other channel. isInControl also drives the wired discrete, abortReason also goes to the aircraft |
+| `ownData` | `channelData_t` | See channelData\_t | For the other channel, abortReason also for the aircraft, isInControl also as discrete |
 | `faults` | `uint32_t` | 0 .. 0x00FFFFFF | Fault word, one bit per fault, see FAULT\_BIT\_x |
 
 ### float32\_t
@@ -437,7 +437,7 @@ This section describes global data dictionary and module function data dictionar
 - **Is Derived:** NO
 - **Rationale / Justification:** Art arda 5 hatalı çevrim 100 eder. Bir hatalı çevrim 20 iyi çevrime denktir.
 - **Is Robustness:** NO
-- **Trace Data:** HLR-SIG-004, HLR-SIG-011
+- **Trace Data:** HLR-SIG-004, HLR-SIG-011, HLR-SIG-013
 - **Verification Method:** Test
 
 ### LLR-COMMON-008
@@ -461,7 +461,7 @@ This section describes global data dictionary and module function data dictionar
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
-- **Trace Data:** HLR-SIG-004, HLR-SIG-005, HLR-SIG-006, HLR-SIG-011
+- **Trace Data:** HLR-SIG-004, HLR-SIG-005, HLR-SIG-006, HLR-SIG-011, HLR-SIG-013
 - **Verification Method:** Test
 
 ### LLR-COMMON-010

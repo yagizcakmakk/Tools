@@ -1,24 +1,24 @@
 Engines and fuel valves that differ from the nominal ones
 ---------------------------------------------------------
-Response 0.7, valve lag 40 ms: N1 28 -> 98 % in 5.00 s, overshoot 0.21 %, undershoot 0.28 %, steady ripple 0.03 %
-Response 1.0, valve lag 40 ms: N1 28 -> 98 % in 4.19 s, overshoot 0.00 %, undershoot 0.05 %, steady ripple 0.02 %
-Response 1.4, valve lag 40 ms: N1 28 -> 98 % in 3.86 s, overshoot 0.00 %, undershoot 0.05 %, steady ripple 0.02 %
-Response 0.7, valve lag 80 ms: N1 28 -> 98 % in 5.16 s, overshoot 0.33 %, undershoot 0.40 %, steady ripple 0.03 %
-Response 1.0, valve lag 80 ms: N1 28 -> 98 % in 4.30 s, overshoot 0.00 %, undershoot 0.05 %, steady ripple 0.02 %
-Response 1.4, valve lag 80 ms: N1 28 -> 98 % in 3.97 s, overshoot 0.00 %, undershoot 0.05 %, steady ripple 0.02 %
+Response 0.7, valve lag 40 ms: N1 28 -> 98 % in 5.03 s, overshoot 0.22 %, undershoot 0.29 %, steady ripple 0.02 %
+Response 1.0, valve lag 40 ms: N1 28 -> 98 % in 4.20 s, overshoot 0.00 %, undershoot 0.05 %, steady ripple 0.02 %
+Response 1.4, valve lag 40 ms: N1 28 -> 98 % in 3.88 s, overshoot 0.00 %, undershoot 0.05 %, steady ripple 0.02 %
+Response 0.7, valve lag 80 ms: N1 28 -> 98 % in 5.19 s, overshoot 0.34 %, undershoot 0.42 %, steady ripple 0.02 %
+Response 1.0, valve lag 80 ms: N1 28 -> 98 % in 4.31 s, overshoot 0.00 %, undershoot 0.05 %, steady ripple 0.02 %
+Response 1.4, valve lag 80 ms: N1 28 -> 98 % in 3.99 s, overshoot 0.00 %, undershoot 0.05 %, steady ripple 0.02 %
 
 Faults in flight that can be detected
 -------------------------------------
 4000 runs with one random fault each, every fault in every channel at least 195 times: 0 failures
 Longest time with both channels in control 0 ms, without a channel in control 10 ms
-Largest final error of N1 after a fault of a channel, the CCDL or a valve driver: 0.06 %
+Largest final error of N1 after a fault of a channel, the CCDL or a valve driver: 0.05 %
 
 One sensor wrong inside of its range
 ------------------------------------
 150 runs each. The engine keeps running and N1 stays at most 2 % above the demand
   N1  stays at its value  N1 at most 0.01 % above the demand, smallest N1 25.2 %
   N1  drifts up           N1 at most 0.00 % above the demand, smallest N1 24.9 %
-  N1  drifts down         N1 at most 1.60 % above the demand, smallest N1 25.4 %
+  N1  drifts down         N1 at most 1.70 % above the demand, smallest N1 25.4 %
   N1  jumps               N1 at most 0.01 % above the demand, smallest N1 25.2 %
   N2  stays at its value  N1 at most 0.00 % above the demand, smallest N1 28.0 %
   N2  drifts up           N1 at most 0.00 % above the demand, smallest N1 23.4 %

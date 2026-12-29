@@ -53,6 +53,7 @@ Her sinyalin iki algılayıcısı vardır: kanalın kendi algılayıcısı ve CC
 | HLR-SIG-010 | İki algılayıcısı da arızalı olan sinyal kaybolmuş sayılacaktır. PS3, iki algılayıcısının uyuşmazlığı bildirildiği sürece de (HLR-SIG-011) kaybolmuş sayılacaktır. | Functional, Safety | H | SYS-12, SYS-13, SYS-14, SYS-15, SYS-23 | Test | |
 | HLR-SIG-011 | Kullanılabilir iki örnek arasındaki fark art arda 5 çevrim (50 ms) Tablo S-1'deki toleransı aşarsa uyuşmazlık bildirilecek, art arda 100 çevrim (1 s) toleransın içinde kalırsa bildirim kalkacaktır. | Functional | H | SYS-19 | Test | |
 | HLR-SIG-012 | Açılıştan sonra bütün algılayıcılar, art arda 100 çevrim (1 s) iyi örnek verene kadar arızalı sayılacaktır. | Functional, Safety | H | SYS-20 | Test | |
+| HLR-SIG-013 | HLR-SIG-005, 006, 011 ve 012'deki 100 çevrimlik süre dolmadan araya giren her hatalı çevrim, kalan süreyi 20 çevrim (0,2 s) uzatacak, kalan süre 100 çevrimi aşmayacaktır. HLR-SIG-011'de hatalı çevrim, farkın toleransı aştığı çevrimdir. | Functional | E | SYS-20, SYS-22 | Test | Arıza ve iyileşme aynı sayaçla izlenir. Tek bozuk çevrimin süreyi baştan başlatması için ayrı bir karar gerekirdi, kazancı yoktur. |
 
 "İyi örnek", hatalı sayılmayan örnektir. "Kullanılabilir örnek", sağlam bir algılayıcının iyi örneğidir.
 
@@ -65,7 +66,7 @@ Her sinyalin iki algılayıcısı vardır: kanalın kendi algılayıcısı ve CC
 | HLR-OSP-003 | Koruma ham hız örnekleriyle çalışacak; sinyal seçiminin sonucundan, motor kontrolünün hangi kanalda olduğundan ve kanalın sağlığından etkilenmeyecektir. | Safety, Constraint | H | SYS-09 | Test | |
 | HLR-OSP-004 | OFF ve TEST dışındaki bir modda oluşan aşırı devir isteği, hız düşse bile OFF moduna kadar sürecektir. | Functional, Safety | H | SYS-09, SYS-18 | Test | |
 | HLR-OSP-005 | TEST modunda koruma, gerçek örnekler yerine her mil için sınırın %1 üzerindeki sanal örneklerle çalıştırılacaktır. | Functional, Safety | H | SYS-10 | Test | |
-| HLR-OSP-006 | Koruma sınaması, bobin akımı sınamadan hemen önceki OFF çevriminde yok ve sınama sırasında iki milin de 3 çevrimdir sınırın üzerinde olduğu saptanmışken var ise başarılı sayılacaktır. | Functional, Safety | H | SYS-10 | Test | |
+| HLR-OSP-006 | Koruma sınaması, bobin akımı sınamadan hemen önceki OFF çevriminde yok ve sınama sırasında iki milin de 3 çevrimdir (30 ms) sınırın üzerinde olduğu saptanmışken var ise başarılı sayılacaktır. | Functional, Safety | H | SYS-10 | Test | |
 
 ## 5. Motor modu (MOD)
 
@@ -83,14 +84,14 @@ Her sinyalin iki algılayıcısı vardır: kanalın kendi algılayıcısı ve CC
 
 Bu bölümün mod geçişleri, karşı kanalı izlemeyen kanal içindir. İzleyen yedek kanalın modu HLR-CHN-008 ile belirlenir ve kontroldeki kanalın modunu bir çevrim geriden izler.
 
-Aynı çevrimde birden çok koşul gerçekleşirse öncelik sırası: HLR-MOD-002, 011, 010, 008, ardından mod geçişi (003 – 007, 009), en son süre aşımı.
+Aynı çevrimde birden çok koşul gerçekleşirse öncelik sırası: HLR-MOD-002, 011, 010, 014, 008, ardından mod geçişi (003 – 007, 009), en son süre aşımı.
 
 | No | Gereksinim | Tür | T | İz | D | Gerekçe |
 |---|---|---|---|---|---|---|
 | HLR-MOD-001 | Yazılım, kontroldeyken motorun moduna göre Tablo M-1'deki komutları verecektir. | Functional, Safety | H | SYS-06 | Test | |
 | HLR-MOD-002 | Ana anahtar kapalıyken mod, önceki mod ne olursa olsun aynı çevrimde OFF olacaktır. | Functional, Safety | H | SYS-08 | Test | |
 | HLR-MOD-003 | OFF modunda ana anahtar açık, kanal kontrolde ve ITT kaybolmamış ise mod TEST olacak ve önceki durdurma nedeni silinecektir. | Functional | H | SYS-06, SYS-10 | Test | |
-| HLR-MOD-004 | TEST modu 0,5 s (50 çevrim) sürecektir. Sonunda koruma sınaması başarılıysa mod CRANK, değilse ABORT (neden 1, sınama başarısız) olacaktır. | Functional, Safety | H | SYS-10 | Test | |
+| HLR-MOD-004 | TEST modu 0,5 s (50 çevrim) sürecektir. Sonunda bu kanalın koruma sınaması başarılıysa mod CRANK, değilse ABORT (neden 1, sınama başarısız) olacaktır. | Functional, Safety | H | SYS-10 | Test | |
 | HLR-MOD-005 | CRANK modunda N2 en az %20 olduğunda mod LIGHT olacaktır. Bu 20 s (2000 çevrim) içinde olmazsa mod ABORT (neden 2, dönmedi) olacaktır. | Functional | H | SYS-06, SYS-07 | Test | |
 | HLR-MOD-006 | LIGHT modunda ITT, yakıtın açıldığı andaki değerinden en az 50 °C yükseldiğinde mod ACCEL olacaktır. Bu 10 s (1000 çevrim) içinde olmazsa mod ABORT (neden 3, alev yok) olacaktır. | Functional, Safety | H | SYS-06, SYS-07 | Test | |
 | HLR-MOD-007 | ACCEL modunda N2 en az %58 olduğunda mod RUN olacaktır. Bu 60 s (6000 çevrim) içinde olmazsa mod ABORT (neden 4, asılı kaldı) olacaktır. | Functional, Safety | H | SYS-06, SYS-07 | Test | |
@@ -192,7 +193,7 @@ HLR-CHN-002 diğerlerinden önceliklidir.
 
 | No | Gereksinim | Tür | T | İz | D | Gerekçe |
 |---|---|---|---|---|---|---|
-| HLR-STA-001 | Yazılım her çevrimde arızaları Tablo D-1'e göre bildirecektir. Kullanılmayan bitler 0 olacaktır. | Functional, Interface | H | SYS-19 | Test | |
+| HLR-STA-001 | Yazılım her çevrimde arızaları Tablo D-1'e göre bildirecektir. Kullanılmayan bitler 0 olacaktır. | Functional, Interface | H | SYS-10, SYS-19 | Test | |
 | HLR-STA-002 | Kanal kontrolde değilken yakıt kesme valfi, ateşleme ve starter komutları kapalı, yakıt debisi komutu 0 olacaktır. | Functional, Safety | H | SYS-16 | Test | |
 | HLR-STA-003 | Aşırı devir bobini komutu, kanal kontrolde olsun olmasın verilecektir. | Functional, Safety | H | SYS-09 | Test | |
 | HLR-STA-004 | Yazılım her çevrimde kanalın sağlığını, modunu, durdurma nedenini, yakıt komutunu, kontrolde olup olmadığını ve karşı kanaldan geçerli veri alıp almadığını karşı kanala gönderecektir. | Interface | H | SYS-16 | Test | |

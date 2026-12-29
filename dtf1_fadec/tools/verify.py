@@ -63,7 +63,21 @@ def parallel(calls):
         return [f.result() for f in [pool.submit(*call) for call in calls]]
 
 
-# --- documents, warnings, static analysis -----------------------------------------------------------------------------
+# --- environment, documents, warnings, static analysis -----------------------------------------------------------------------------
+def step_environment():
+    """The installed tools have the versions of DTF1-SECI."""
+    seci = (ROOT / 'docs' / '06_configuration' / 'ENVIRONMENT.md').read_text(encoding='utf-8')
+    planned = dict(re.findall(r'^\| `([\w-]+)` \| `([^`]+)` \|', seci, re.M))
+    installed = {'python3': '%d.%d.%d' % sys.version_info[:3]}
+    text = run(['dpkg-query', '-W', '-f', '${Package} ${Version}\\n', *sorted(set(planned) - set(installed))], check=False)
+    installed.update(re.findall(r'^([\w-]+) (\S+)$', text, re.M))
+    lines = ['%-28s %-28s %s' % (n, v, 'as in DTF1-SECI' if installed.get(n) == v else 'DIFFERENT: ' + installed.get(n, 'not installed'))
+             for n, v in planned.items()]
+    if not planned or any('DIFFERENT' in li for li in lines):
+        raise Failed('\n'.join(lines))
+    return '\n'.join(lines) + '\n'
+
+
 def step_documents():
     return run([sys.executable, 'tools/build_docs.py', '--check'])
 
@@ -143,7 +157,7 @@ def functions(path):
 
 
 def step_metrics():
-    """Complexity, nesting, length (CODE-STD-32)."""
+    """Complexity, nesting, length (CODE-STD-32, CODE-STD-10)."""
     lines, is_ok = ['%-20s %-20s %10s %8s %6s' % ('File', 'Function', 'Complexity', 'Nesting', 'Lines')], True
     for source in SOURCES:
         for name, _, body in functions(ROOT / source):
@@ -159,7 +173,10 @@ def step_metrics():
             length = body.count('\n') + 1
             is_ok = is_ok and complexity <= 15 and nesting <= 4 and length <= 100
             lines.append('%-20s %-20s %10d %8d %6d' % (pathlib.Path(source).name, name, complexity, nesting, length))
-    lines += ['', 'Limits: complexity 15, nesting 4, 100 lines']
+    longest = max((len(li), '%s:%d' % (s.name, n)) for s in (ROOT / 'source').glob('*.[ch]') for n, li in enumerate(s.read_text().splitlines(), 1))
+    is_ok = is_ok and longest[0] <= 160
+    lines += ['', 'Limits: complexity 15, nesting 4, 100 lines (CODE-STD-32), 160 characters in a line (CODE-STD-10)',
+              'Longest line: %d characters' % longest[0] + ('' if longest[0] <= 160 else ' (%s)' % longest[1])]
     code = sum(1 for s in (ROOT / 'source').glob('*.[ch]') for li in re.sub(r'/\*.*?\*/', '', s.read_text(), flags=re.S).splitlines() if li.strip())
     lines.append('Lines of code without comments and empty lines, headers included: %d' % code)
     if not is_ok:
@@ -363,15 +380,22 @@ def step_trace():
     return run([sys.executable, 'tools/trace.py'])
 
 
+def step_release():
+    """Delivery folder, configuration index and SHA-256 values belong to this build."""
+    return run([sys.executable, 'tools/release.py', '--check'])
+
+
 def step_faults():
     return run([sys.executable, 'tools/mutate.py'], timeout=3600)
 
 
-STEPS = {'documents': step_documents, 'compile': step_compile, 'static': step_static, 'metrics': step_metrics, 'tests': step_tests, 'channels': step_channels,
-         'campaign': step_campaign, 'coverage': step_coverage, 'target': step_target, 'qemu': step_qemu, 'object': step_object, 'trace': step_trace,
-         'faults': step_faults}
+STEPS = {'environment': step_environment, 'documents': step_documents, 'compile': step_compile, 'static': step_static,
+         'metrics': step_metrics, 'tests': step_tests, 'channels': step_channels, 'target': step_target, 'campaign': step_campaign,
+         'coverage': step_coverage, 'qemu': step_qemu, 'object': step_object, 'trace': step_trace, 'faults': step_faults,
+         'release': step_release}
 # Steps of one group run at the same time, the groups one after the other
-GROUPS = [['documents', 'compile', 'static', 'metrics', 'tests', 'channels', 'target'], ['campaign', 'coverage', 'qemu', 'object'], ['trace'], ['faults']]
+GROUPS = [['environment', 'documents', 'compile', 'static', 'metrics', 'tests', 'channels', 'target'], ['campaign', 'coverage', 'qemu', 'object'],
+          ['trace', 'faults'], ['release']]
 
 
 def main():

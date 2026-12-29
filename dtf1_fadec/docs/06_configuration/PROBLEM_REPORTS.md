@@ -37,13 +37,17 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 | PR-021 | Sistem güvenlik değerlendirmesi yapılmadı | Process | KL-2 gözden geçirmesi | **Açık** |
 | PR-022 | Arşivin ikinci kopyası, arşivlenmiş araçlar ve derleyici hata listesinin incelemesi yok | Process | Süreç denetimi (KG-2) | **Açık** |
 | PR-023 | İşlemeler problem raporu numarası taşımıyor | Process | Süreç denetimi (KG-2) | Kapalı |
+| PR-024 | Planlarda ve standartlarda eksikler | Life-cycle data | KL-1 gözden geçirmesi | Kapalı |
+| PR-025 | Varsayımlar girdi ve çıktı gecikmesini söylemiyor | Life-cycle data | DTF1-SVR'nin süre bütçesi | Kapalı |
+| PR-026 | Test modeli karşı kanalın algılayıcılarını gecikmesiz veriyor | Life-cycle data | DTF1-SVR'nin süre bütçesi | Kapalı |
+| PR-027 | Gereksinimler iyileşme süresini, yedek kanalın sınamasını ve bir önceliği tam söylemiyor | Life-cycle data | KL-2 ve KL-3, ikinci tur | Kapalı |
 
 | Sınıf | Toplam | Açık |
 |---|---|---|
 | Significant | 3 | 0 |
 | Functional | 3 | 0 |
 | Process | 8 | 5 |
-| Life-cycle data | 9 | 0 |
+| Life-cycle data | 13 | 0 |
 
 ## 2. Raporlar
 
@@ -154,13 +158,13 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 - **Etkilenen veri:** DTF1-SRD (HLR-FUE-007, 008), DTF1-LLR-FUEL (008), `fuel_control.c` (4a664cb).
 - **Belirti:** SYS-03 kararlı durumda N2 ≤ %101 ve ITT ≤ 860 °C ister. HLR'ler %101,2 ve 862 °C'ye izin veriyordu, kontrol de tam %101 ve 860 °C'de tutuyordu. Ölçülen değerler sınırın altındaydı, ama yalnızca gürültünün seçim yönü sayesinde.
 - **Neden:** Kontrol hatası payı, sistem sınırının altına değil üstüne konmuştu.
-- **Çözüm:** HLR'ler sistem sınırlarıyla aynı oldu. Kontrol %100,8 ve 858 °C'de tutar (LLR-FUEL-008).
+- **Çözüm (39c9a6a):** HLR'ler sistem sınırlarıyla aynı oldu. Kontrol %100,8 ve 858 °C'de tutar (LLR-FUEL-008).
 - **Doğrulama:** TC-FUEL-008, TC-FUEL-009, TC-LOOP-004 (en çok %100,78), TC-LOOP-005 (en çok 857,8 °C).
 
 ### PR-015 Sistem gereksinimi ve HLR metinlerinde belirsizlik ve çelişki
 
 - **Etkilenen veri:** DTF1-SYS, DTF1-SRD (e031930).
-- **Belirti ve çözüm:**
+- **Belirti ve çözüm (39c9a6a):**
   - SYS-06, 91 s'lik süreyi koşulsuz veriyordu; HLR-CHN-012 kanal değişiminde aşama süresini baştan başlatır. En çok 60 s'lik uzama SYS-06'ya yazıldı.
   - SYS-01 her durumda ±%1 istiyordu; sınırların öncelikli olduğu yazıldı.
   - SYS-04 ve SYS-05'in çalıştırma aşamasında da geçerli olup olmadığı belirsizdi; "çalışan motor" tanımlandı.
@@ -173,13 +177,13 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 - **Etkilenen veri:** DTF1-SYS, DTF1-SRD (HLR-CHN-008, HLR-STA-004), DTF1-LLR-MODE (015), DTF1-LLR-APP (001, 006, 011), `eec_types.h`, `engine_mode.c`, `eec_app.c` (4a664cb).
 - **Belirti:** Yedek kanal karşı kanalın modunu alıyor, durdurma nedenini almıyordu. Kendi yaptığı eski bir durdurmanın nedenini, sonraki çalıştırmayı karşı kanal yapınca da bildirmeye devam ederdi. ABORT modunda kontrolü devralınca da neden "yok" görünürdü. HLR-MOD-015'e aykırıdır.
 - **Neden:** Nedenin mod ile birlikte taşınması gerektiği düşünülmemişti; testler nedeni yalnızca kontroldeki kanalda denetliyordu.
-- **Çözüm:** Durdurma nedeni kanal verisine (`channelData_t`) alındı ve modla birlikte izlenir. Ayrı çıktı kaldırıldı. Aynı değişiklikte `eecAppStep` içindeki iki `isInControl` kararı birleştirildi.
+- **Çözüm (39c9a6a):** Durdurma nedeni kanal verisine (`channelData_t`) alındı ve modla birlikte izlenir. Ayrı çıktı kaldırıldı. Aynı değişiklikte `eecAppStep` içindeki iki `isInControl` kararı birleştirildi.
 - **Doğrulama:** TC-HLR-051 (yeni), TC-LOOP-018, TC-MODE-019, TC-APP-006; DC-35 hatası bulunuyor.
 
 ### PR-017 Kodda, testlerde ve SVCP'de küçük iz ve metin hataları
 
 - **Etkilenen veri:** `eec_app.c`, `engine_mode.c`, `test/test_hlr.c`, `test/test_loop.c`, DTF1-SVCP (e031930).
-- **Belirti ve çözüm:**
+- **Belirti ve çözüm (39c9a6a):**
   - `faultBit`, `enterMode` ve `abortEngine` hangi LLR'ye ait olduğunu söylemiyordu (CODE-STD-22). Etiketler eklendi.
   - SVCP var olmayan bir dosya adı içeriyordu. Ad düzeltildi.
   - `test_hlr.c` içinde üç açıklama testin yaptığından farklıydı. Açıklamalar düzeltildi.
@@ -226,3 +230,41 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 - **Belirti:** DTF1-SCMP bölüm 6, her değişikliğin ayrı işlemede ve rapor numarasıyla yapılmasını ister. Raporlar sonradan yazıldı ve bazı işlemeler birden çok değişiklik içerir.
 - **Çözüm:** Her rapora onu çözen işleme yazıldı. Bu rapordan sonraki işlemelerde numara vardır.
 - **Doğrulama:** `git log` ile karşılaştırma. Geçmiş yeniden yazılmadı, sapma DTF1-SAS'ta açıklanır.
+
+### PR-024 Planlarda ve standartlarda eksikler
+
+- **Etkilenen veri:** DTF1-PSAC, DTF1-SVP, DTF1-SCMP, DTF1-SQAP, DTF1-STD-REQ, DTF1-SRD, `eec_types.h`, `tools/trace.py`, `tools/verify.py` (39c9a6a).
+- **Belirti ve çözüm:**
+  - PSAC'ın veri listesinde DTF1-CM ve DTF1-RES yoktu. Eklendi.
+  - SVP, kullanılan bir analizciyi (`gcc -fanalyzer`) ve bölümleme ile önceden geliştirilmiş yazılım konusunu anmıyordu (DO-178C 11.3). Eklendi.
+  - SCMP tedarikçi denetimini ve üretilen kayıtları, SQAP geçiş kriterini içermiyordu (DO-178C 11.4, 11.5). Eklendi.
+  - REQ-STD-14 sürelerin yazımını HLR'lerin uyguladığından farklı tanımlıyordu, HLR-OSP-006'da süre yalnızca çevrim olarak vardı. İkisi düzeltildi.
+  - Gereksinim standardı, iz betiğinin numara tekliğini ve gereksinim niteliklerini denetlediğini söylüyordu; betik denetlemiyordu. Denetimler eklendi.
+  - `eec_types.h` içinde bir satır 160 karakterden uzundu (CODE-STD-10). Kısaltıldı, sınırı artık `tools/verify.py metrics` denetler.
+- **Doğrulama:** `reports/trace.txt`, `reports/metrics.txt`. Nesne kodu değişmedi (SHA-256 aynı).
+
+### PR-025 Varsayımlar girdi ve çıktı gecikmesini söylemiyor
+
+- **Etkilenen veri:** DTF1-SYS, ASM-01 (39c9a6a).
+- **Belirti:** SYS-09'un 50 ms sınırı, komut ancak çevrim sonunda sürücüye yazılırsa aşılır. Varsayımlar örneğin yaşını ve komutun sürücüye ulaşma süresini vermiyordu; ana anahtarın süzgeç gecikmesi de yazılı değildi.
+- **Çözüm:** ASM-01'e üç süre eklendi: girdiler en çok 2 ms, ana anahtar en çok 10 ms eski; çıktılar en geç 1 ms içinde sürücüde.
+- **Doğrulama:** Süre bütçesi DTF1-SVR bölüm 3.3'te: SYS-08, 09, 12 ve 16 sağlanıyor. OS'in bu süreleri sağladığı entegrasyonda gösterilir (PR-019).
+
+### PR-026 Test modeli karşı kanalın algılayıcılarını gecikmesiz veriyor
+
+- **Etkilenen veri:** `test/engine_model.c` (39c9a6a).
+- **Belirti:** ASM-04'e göre karşı kanalın örnekleri bir çevrim eskidir. Model onları aynı çevrimde veriyordu; hızlı geçişlerde iki algılayıcı arasındaki fark gerçekten küçük görünüyordu.
+- **Çözüm:** Model karşı örnekleri bir çevrim gecikmeyle verir.
+- **Doğrulama:** Beklenen sonuçlar değişmeden bütün testler ve 10 000 koşuluk kampanya geçti. En büyük fark: iki N1 algılayıcısı kaybolunca yakıtın kesilmesi 90 ms yerine 100 ms (sınır 150 ms).
+
+### PR-027 Gereksinimler iyileşme süresini, yedek kanalın sınamasını ve bir önceliği tam söylemiyor
+
+- **Etkilenen veri:** DTF1-SYS, DTF1-SRD, DTF1-LLR-COMMON, DTF1-SDD, `test/test_hlr.c`, DTF1-SVCP (39c9a6a).
+- **Belirti:**
+  - HLR-SIG-005, 006, 011 ve 012 "art arda 100 çevrim" ister. LLR-COMMON-007 ve kodda araya giren hatalı çevrim süreyi baştan başlatmaz, 20 çevrim uzatır. Hiçbir HLR bunu söylemiyordu.
+  - SYS-10 ve HLR-MOD-004 hangi kanalın sınamasına bakıldığını söylemiyordu. Kod, çalıştırmayı yapan kanalınkine bakar; yedek kanal yalnızca bildirir.
+  - Aynı çevrimdeki koşulların öncelik sırasında HLR-MOD-014 yoktu.
+  - SDD 8.2'de dört sınır eksikti: CCDL kesikken aşırı devir oylaması ve yedek kanalın durumu, sıcak motorda hemen yeniden çalıştırma, LIGHT modunda yeniden başlayan kanal.
+- **Neden:** İlk turda gereksinimler koddan bağımsız okundu; her cümle LLR'nin sayacıyla tek tek karşılaştırılmadı.
+- **Çözüm:** HLR-SIG-013 eklendi (türetilmiş). SYS-10, HLR-MOD-004, HLR-STA-001'in izi ve öncelik sırası düzeltildi. Sınırlar SDD 8.2'ye yazıldı. Kod değişmedi: davranış doğruydu, eksik olan gereksinimdi.
+- **Doğrulama:** TC-HLR-052 ve TC-HLR-053 değişmeyen kodla geçti. Çift arıza durumları motor modeliyle denendi.

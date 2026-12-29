@@ -20,6 +20,8 @@ Kalite güvence sorumlusu geliştirme ve doğrulama ekibinden ayrıdır, proje y
 
 ## 3. Faaliyetler
 
+Kalite güvencesi planlama ile başlar. Bir faaliyet, incelenecek verinin kaydı hazır olduğunda yapılır ve bulguları kapanınca biter.
+
 | No | Faaliyet | Zaman | DO-178C |
 |---|---|---|---|
 | KG-1 | Planların ve standartların bütünlüğü ve tutarlılığı | BL-PLAN öncesi | A-9.1 |

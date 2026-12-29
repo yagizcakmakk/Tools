@@ -55,7 +55,7 @@ AMC 20-3B'den alınan hedefler: LOTC oranı en çok 1/100 000 uçuş saati; elek
 | SYS-07 | Alev alma olmaması, sıcak çalıştırma ve asılı kalma (hung start) durumlarında çalıştırma otomatik olarak kesilecektir. | E | FC-5 | HF120 |
 | SYS-08 | Ana anahtar kapatıldığında yakıt, motorun her durumunda, en geç 50 ms içinde kesilecektir. | E | FC-4 | CS-E 510(g) |
 | SYS-09 | N1 %107'yi ya da N2 %106'yı aştığında yakıt, normal kontrolden bağımsız bir koruma tarafından en geç 50 ms içinde kesilecektir. Tek bir hız algılayıcısının yanlış yüksek değeri çalışan motoru durdurmayacak, sinyali kesilmiş bir algılayıcı korumayı engellemeyecektir. | E | FC-1 | AMC 20-3B |
-| SYS-10 | Aşırı devir koruması her motor çalıştırmasında sınanacak, sınama başarısızsa motor çalıştırılmayacaktır. | E | FC-1 | 14 CFR 33.28(f) |
+| SYS-10 | Her kanalın aşırı devir koruması her motor çalıştırmasında sınanacaktır. Motoru çalıştıran kanalın sınaması başarısızsa motor çalıştırılmayacak, yedek kanalınki başarısızsa bu bildirilecektir. | E | FC-1 | 14 CFR 33.28(f) |
 | SYS-11 | Bir algılayıcının saptanabilen arızası (sinyal yok, aralık dışı değer, sıçrama) ya da bir kanalın, bir yakıt valfi sürücüsünün veya kanallar arası hattın tek arızası motoru durdurmayacak ve N1'i %1'den fazla değiştirmeyecektir. | E | FC-3 | 14 CFR 33.28(d), AMC 20-3B |
 | SYS-12 | N1 ya da N2'nin iki algılayıcısı da kaybolduğunda yakıt en geç 150 ms içinde kesilecektir. | E | FC-1, FC-4 | Chinook 1989 |
 | SYS-13 | ITT ölçümü kaybolduğunda N1 en çok %85'e sınırlanacaktır. | E | FC-5 | AMC 20-3B |
@@ -108,7 +108,7 @@ Yazılımın doğruluğu bu maddelere dayanır. Gerçek projede her biri OS'in y
 
 | No | Varsayım | Sahibi |
 |---|---|---|
-| ASM-01 | OS, güç geldiğinde ya da kanal yeniden başladığında bir kez `eecAppInit()`, ardından her 10 ms ± 0,1 ms'de bir `eecAppStep()` çağırır. Süre aşılırsa bekçi zamanlayıcı kanalı yeniden başlatır ve sürücüler kapanır. | OS, donanım |
+| ASM-01 | OS, güç geldiğinde ya da kanal yeniden başladığında bir kez `eecAppInit()`, ardından her 10 ms ± 0,1 ms'de bir `eecAppStep()` çağırır. Süre aşılırsa bekçi zamanlayıcı kanalı yeniden başlatır ve sürücüler kapanır. Çağrı anında kanalın kendi girdileri, ölçüm ve süzme dahil, en çok 2 ms eskidir; ana anahtarda bu süre en çok 10 ms'dir. Çıktılar çağrıdan sonra en geç 1 ms içinde sürücülere ulaşır. | OS, donanım |
 | ASM-02 | Fonksiyonlara verilen işaretçiler NULL değildir ve birbiriyle örtüşmez. Girdi yapısı aynı çevrimin verisidir. | OS |
 | ASM-03 | Bellek ve işlemci hataları donanımda yakalanır (ECC, bekçi zamanlayıcı). Yakalanan hatada platform "sağlam değil" bildirilir ya da kanal yeniden başlar. | Donanım, OS |
 | ASM-04 | CCDL verisi CRC-32 ve çevrim sayacı taşır. Yalnızca karşı kanalın bir önceki çevrimine ait, doğru veri "geçerli" bildirilir. Veri geçersizse karşı algılayıcıların örnekleri de geçersizdir. | OS |

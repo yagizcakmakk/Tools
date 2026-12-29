@@ -241,7 +241,7 @@ flowchart LR
 - **Seçim yalnızca hatalar arasında yapılır, sönümleme sonra eklenir.** İlk tasarımda her döngü kendi sönümüyle birlikte yarışıyordu. Algılayıcı gürültüsü altında en küçüğü seçmek ortalamayı aşağı çekti ve kalkışta N1 %97,7'de kaldı.
 - **Rölanti tabanı.** Aralığının içinde yüksek okuyan tek algılayıcı, seçim kuralı gereği yakıtı azaltır. Taban, N1 %25'in ya da N2 %56'nın altına inince yakıtı artırır; motor sönmez, rölantinin biraz altında kalır (HLR-FUE-016, 017).
 - **PS3 yokken** oran sınırı uygulanamaz. Adım 1 kg/h ile sınırlanır: rölantiden %98'e 19 s sürer, yakıt oranı normal sınırın %75'inde kalır.
-- **Kazançlar** prototip motor modeliyle seçildi. Motorun tepkisi 0,7 – 1,4 kat, valf gecikmesi 40 ve 80 ms yapıldığında salınım görülmedi; N1 isteği en çok %0,33 aştı, en çok %0,40 altına indi. Hızlanma 3,9 – 4,3 s sürdü, %30 yavaş motorda 5,0 – 5,2 s (`reports/campaign.txt`); süreyi kazanç değil, yakıtın oran sınırı belirler. Gerçek motorda bu değerler motor deneyiyle doğrulanır.
+- **Kazançlar** prototip motor modeliyle seçildi. Motorun tepkisi 0,7 – 1,4 kat, valf gecikmesi 40 ve 80 ms yapıldığında salınım görülmedi; N1 isteği en çok %0,34 aştı, en çok %0,42 altına indi. Hızlanma 3,9 – 4,3 s sürdü, %30 yavaş motorda 5,0 – 5,2 s (`reports/campaign.txt`); süreyi kazanç değil, yakıtın oran sınırı belirler. Gerçek motorda bu değerler motor deneyiyle doğrulanır.
 
 ## 6. Kayan nokta aralıkları
 
@@ -302,6 +302,7 @@ Sistem güvenlik süreci bu gereksinimlerin arıza durumlarına etkisini değerl
 |---|---|---|
 | HLR-SIG-005 | Arızalı algılayıcı motor durana kadar kullanılmaz | Yedeklilik o uçuş için azalır, yanlış geri alma önlenir |
 | HLR-SIG-007 | İki sağlam algılayıcıda seçim yönü | Yanlış seçim itkiyi düşürür, artırmaz (FC-4 yerine FC-3) |
+| HLR-SIG-013 | İyileşme sırasında bozuk çevrim süreyi 20 çevrim uzatır | Ara sıra bozulan algılayıcı, son hatalı çevrimden en erken 21 iyi çevrim sonra geri alınabilir. Geri alma yalnızca motor dururken ya da iki algılayıcı uyuşurken olur |
 | HLR-FUE-012 | Sınırdayken hata birikmez | İtkinin istek dışı artmasını önler |
 | HLR-CHN-004 | Aynı sağlıkta kontrol el değiştirmez | Sürekli geçişi önler |
 | HLR-CHN-009 | Kendi moduyla devam, son yakıtın korunması | Çift arızada kısa süreli itki değişimi (8.2, 9) |
@@ -318,12 +319,14 @@ Sistem güvenlik süreci bu gereksinimlerin arıza durumlarına etkisini değerl
 5. Aralığında takılı bir hız algılayıcısı (en az %20) o milin aşırı devir korumasını engeller. Arıza, uyuşmazlık olarak bildirilir; motor böyle bir bildirimle çalıştırılmamalıdır.
 6. Gerçek hız %20'nin altındayken tek bir yanlış yüksek hız algılayıcısı çalıştırmayı keser. Motor yeniden çalıştırılabilir.
 7. Motor dururken N2 algılayıcısı %20'nin üzerinde bir değerde takılırsa yakıt erken açılır; ITT çalıştırma sınırı korur.
-8. CCDL 50 ms'den uzun kesilirse karşı algılayıcılar motor durana kadar arızalı kalır.
-9. CCDL kesildikten sonra kontroldeki kanal da arızalanırsa (çift arıza) yedek kanal son bildiği yakıtla başlar; N1 1 – 2 s boyunca %9'a kadar değişebilir.
+8. CCDL 50 ms'den uzun kesilirse karşı algılayıcılar motor durana kadar arızalı kalır. Aşırı devir oylaması da her kanalda tek algılayıcıya iner; bu sırada yanlış yüksek okuyan bir hız algılayıcısı motoru durdurur (çift arıza).
+9. CCDL kesildikten sonra kontroldeki kanal da arızalanırsa (çift arıza) yedek kanal son bildiği yakıtla başlar; N1 1 – 2 s boyunca %9'a kadar değişebilir. CCDL çalıştırmadan önce kesikse yedek kanal motorun çalıştığını bilmez ve aynı çift arızada motor durur. Bu yüzden 21. bit varken kalkış yapılmamalıdır.
 10. İki kanalın aynı anda yeniden başlaması motoru durdurur.
 11. Aşırı devir sınaması solenoidin mekanik kısmını ve yakıtın gerçekten kesildiğini göstermez.
 12. Aşırı devir koruması, motor kontrolüyle aynı işlemcide ve aynı yazılımda çalışır; yalnızca verisi ve hesabı ayrıdır. Ortak bir yazılım ya da işlemci hatası ikisini birden etkileyebilir. AMC 20-3B'nin aşırı devir için istediği oranların bu mimariyle sağlandığı sistem düzeyinde gösterilmelidir (PR-021). Yetmezse koruma ayrı bir donanıma alınır.
-13. 5 s'lik hızlanma süresi (HLR-FUE-006) anma motoru için gösterildi. Tepkisi %30 yavaş olan bir motor bu süreyi aşabilir (5.5).
+13. ITT 600 °C'nin üzerindeyken başlatılan çalıştırma sıcak çalıştırma nedeniyle hemen kesilir. Yüksek itkiden kapatılan motor, birkaç saniye soğuduktan sonra yeniden çalıştırılabilir.
+14. LIGHT modunda yeniden başlayan kanal, hemen ardından kontrolü devralırsa (çift arıza) yakıtın açıldığı andaki sıcaklığı bilmez; sıcak motorda alev almamayı 10 s yerine en geç 60 s'de fark eder.
+15. 5 s'lik hızlanma süresi (HLR-FUE-006) anma motoru için gösterildi. Tepkisi %30 yavaş olan bir motor bu süreyi aşabilir (5.5).
 
 ## 9. Kaynak bütçesi
 

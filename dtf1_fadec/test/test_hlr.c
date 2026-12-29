@@ -1391,6 +1391,59 @@ static void TC_HLR_051(void)
     CHECK(!out.ownData.isInControl && (out.ownData.mode == MODE_TEST) && (out.ownData.abortReason == ABORT_NONE));
 }
 
+static void TC_HLR_052(void)
+{
+    /* A faulty cycle during the recovery extends it by 20 cycles, but the rest is never longer than 100 cycles */
+    static const uint32_t cycles[][2] = {{60U, 60U}, {10U, 100U}, {99U, 21U}}; /* Good cycles before, needed good cycles after */
+
+    for (uint32_t i = 0U; i < COUNT_OF(cycles); i++)
+    {
+        powerUp();
+        step(cycles[i][0]);
+        in.sensors[SIGNAL_N1][SENSOR_OWN].isValid = false;
+        step(1U);
+        in.sensors[SIGNAL_N1][SENSOR_OWN].isValid = true;
+        step(cycles[i][1] - 1U);
+        CHECK((out.faults & BIT(0U)) != 0U);
+        step(1U);
+        CHECK((out.faults & BIT(0U)) == 0U);
+    }
+    /* The same for the disagreement of the sensors */
+    goToCruise();
+    in.sensors[SIGNAL_TLA][SENSOR_OWN].value = 53.5F;
+    step(5U);
+    in.sensors[SIGNAL_TLA][SENSOR_OWN].value = 50.0F;
+    step(50U);
+    in.sensors[SIGNAL_TLA][SENSOR_OWN].value = 53.5F;
+    step(1U);
+    in.sensors[SIGNAL_TLA][SENSOR_OWN].value = 50.0F;
+    step(69U);
+    CHECK((out.faults & BIT_DIFFERENT(SIGNAL_TLA)) != 0U);
+    step(1U);
+    CHECK((out.faults & BIT_DIFFERENT(SIGNAL_TLA)) == 0U);
+}
+
+static void TC_HLR_053(void)
+{
+    /* The other channel does the start. The coil of this channel has no current: only a report, the start goes on */
+    powerUp();
+    in.crossData        = (channelData_t){HEALTH_GOOD, MODE_OFF, 0.0F, true, true, ABORT_NONE};
+    in.isCrossInControl = true;
+    step(101U);
+    in.isMasterOn     = true;
+    in.crossData.mode = MODE_TEST;
+    for (uint32_t i = 0U; i < 50U; i++)
+    {
+        eecAppStep(&app, &in, &out);
+    }
+    CHECK(out.isOverspeedCoilOn && !in.isOverspeedCoilOn && (out.faults == 0U));
+    in.crossData.mode = MODE_CRANK;
+    eecAppStep(&app, &in, &out); /* The protection still sees MODE_TEST */
+    eecAppStep(&app, &in, &out);
+    CHECK((out.ownData.mode == MODE_CRANK) && !out.ownData.isInControl && (out.ownData.health == HEALTH_GOOD));
+    CHECK((out.faults == BIT(20U)) && (out.ownData.abortReason == ABORT_NONE));
+}
+
 void testHlr(void)
 {
     static const testCase_t cases[] = {
@@ -1401,7 +1454,7 @@ void testHlr(void)
         CASE(TC_HLR_029), CASE(TC_HLR_030), CASE(TC_HLR_031), CASE(TC_HLR_032), CASE(TC_HLR_033), CASE(TC_HLR_034), CASE(TC_HLR_035),
         CASE(TC_HLR_036), CASE(TC_HLR_037), CASE(TC_HLR_038), CASE(TC_HLR_039), CASE(TC_HLR_040), CASE(TC_HLR_041), CASE(TC_HLR_042),
         CASE(TC_HLR_043), CASE(TC_HLR_044), CASE(TC_HLR_045), CASE(TC_HLR_046), CASE(TC_HLR_047), CASE(TC_HLR_048),
-        CASE(TC_HLR_049), CASE(TC_HLR_050), CASE(TC_HLR_051)};
+        CASE(TC_HLR_049), CASE(TC_HLR_050), CASE(TC_HLR_051), CASE(TC_HLR_052), CASE(TC_HLR_053)};
 
     testRun(cases, COUNT_OF(cases));
 }

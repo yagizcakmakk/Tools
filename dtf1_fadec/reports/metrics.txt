@@ -35,5 +35,6 @@ signal_select.c      updateSignal                 14        1     47
 signal_select.c      signalInit                    3        2     15
 signal_select.c      signalUpdate                  2        1      7
 
-Limits: complexity 15, nesting 4, 100 lines
+Limits: complexity 15, nesting 4, 100 lines (CODE-STD-32), 160 characters in a line (CODE-STD-10)
+Longest line: 156 characters
 Lines of code without comments and empty lines, headers included: 861

@@ -39,7 +39,7 @@ Adlar İngilizce ve açıktır. Yalnızca bu kısaltmalar kullanılır: N1, N2, 
 
 | Kural | İçerik |
 |---|---|
-| CODE-STD-10 | Girinti 4 boşluk, satır en çok 160 karakter, süslü parantez kendi satırında. |
+| CODE-STD-10 | Girinti 4 boşluk, satır en çok 160 karakter (`tools/verify.py metrics` denetler), süslü parantez kendi satırında. |
 | CODE-STD-11 | Satır başına bir bildirim. |
 | CODE-STD-12 | `if`, `else`, `for`, `switch` gövdesi her zaman süslü parantez içindedir. |
 | CODE-STD-13 | Koşullardaki alt ifadeler parantez içindedir: `(a > b) && (!isTest)`. |
@@ -59,7 +59,7 @@ Adlar İngilizce ve açıktır. Yalnızca bu kısaltmalar kullanılır: N1, N2, 
 |---|---|---|
 | CODE-STD-30 | Bir fonksiyonun tek çıkışı vardır (`return` en sonda). | MISRA 15.5 |
 | CODE-STD-31 | `if ... else if` zinciri `else` ile biter; `switch` içinde her `case` `break` ile biter ve `default` vardır. Boş `else` ya da `default` neden boş olduğunu yazar. | MISRA 15.7, 16.x |
-| CODE-STD-32 | Döngüsel karmaşıklık en çok 15, iç içe geçme en çok 4, fonksiyon en çok 100 satır. | `tools/verify.py` |
+| CODE-STD-32 | Döngüsel karmaşıklık en çok 15, iç içe geçme en çok 4, fonksiyon en çok 100 satır. | `tools/verify.py metrics` |
 | CODE-STD-33 | Döngü sayacı `uint32_t`'dir, sınırı sabittir, gövdede değiştirilmez. | MISRA 14.2, gözden geçirme |
 | CODE-STD-34 | Yazılabilir statik ya da global veri yoktur. Dosya düzeyindeki tablolar `static const`'tır. | objdump (`.data` ve `.bss` boş) |
 | CODE-STD-35 | Bütün değişkenler kullanılmadan önce yazılmış olur. | Clang Static Analyzer |

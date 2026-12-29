@@ -120,7 +120,7 @@ Planlanan otorite gözden geçirmeleri: SOI#1 (planlar), SOI#2 (geliştirme), SO
 | 11.21 | İz verisi | DTF1-TRACE | CC1 | |
 | 11.22 | Parametre verisi | Yok | | |
 
-Bunlara ek olarak sistem sürecinden gelen DTF1-SYS ile araç değerlendirmesi DTF1-TQ vardır.
+Bunlara ek olarak sistem sürecinden gelen DTF1-SYS, araç değerlendirmesi DTF1-TQ, uyum matrisi DTF1-CM ve araştırma raporu DTF1-RES vardır.
 
 ## 7. Takvim
 
