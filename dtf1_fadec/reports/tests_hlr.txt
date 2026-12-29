@@ -1,0 +1,114 @@
+PASS      4 TC-HLR-001
+PASS      5 TC-HLR-002
+PASS      5 TC-HLR-003
+PASS     20 TC-HLR-004
+PASS     20 TC-HLR-005
+PASS     25 TC-HLR-006
+PASS      7 TC-HLR-007
+PASS      4 TC-HLR-008
+PASS     18 TC-HLR-009
+PASS     16 TC-HLR-010
+PASS     11 TC-HLR-011
+PASS     30 TC-HLR-012
+PASS     11 TC-HLR-013
+PASS     21 TC-HLR-014
+PASS      8 TC-HLR-015
+PASS      5 TC-HLR-016
+PASS      6 TC-HLR-017
+PASS      4 TC-HLR-018
+PASS     16 TC-HLR-019
+PASS     12 TC-HLR-020
+PASS      6 TC-HLR-021
+PASS      7 TC-HLR-022
+PASS      9 TC-HLR-023
+PASS      7 TC-HLR-024
+PASS     26 TC-HLR-025
+PASS      4 TC-HLR-026
+PASS      8 TC-HLR-027
+PASS     15 TC-HLR-028
+PASS      5 TC-HLR-029
+PASS     27 TC-HLR-030
+PASS      4 TC-HLR-031
+PASS     13 TC-HLR-032
+PASS     45 TC-HLR-033
+PASS     24 TC-HLR-034
+PASS      5 TC-HLR-035
+PASS     10 TC-HLR-036
+PASS      5 TC-HLR-037
+PASS     14 TC-HLR-038
+PASS      4 TC-HLR-039
+PASS     47 TC-HLR-040
+PASS      4 TC-HLR-041
+PASS      8 TC-HLR-042
+PASS      6 TC-HLR-043
+PASS      6 TC-HLR-044
+PASS      5 TC-HLR-045
+PASS      7 TC-HLR-046
+PASS      6 TC-HLR-047
+PASS      6 TC-HLR-048
+PASS     24 TC-HLR-049
+  value: start time from master switch ON to RUN = 19.790 s
+  value: largest ITT during the start = 481.538 degC
+PASS      5 TC-LOOP-001
+  value: largest steady state error of N1 = 0.060 % N1
+PASS     11 TC-LOOP-002
+  value: N1 from 28 % to 98 % = 4.160 s
+  value: largest N1 after the acceleration = 99.964 %
+  value: largest N2 during the acceleration = 99.461 %
+  value: largest ITT during the acceleration = 828.255 degC
+  value: N1 from 100 % to 30 % = 4.090 s
+  value: smallest N1 after the deceleration = 27.992 %
+PASS      7 TC-LOOP-003
+  value: largest N2 with N2 limit = 100.979 %
+  value: steady N2 at the limit = 100.966 %
+PASS      4 TC-LOOP-004
+  value: largest ITT with ITT limit = 859.750 degC
+  value: steady ITT at the limit = 859.394 degC
+PASS      4 TC-LOOP-005
+  value: largest ratio of fuel flow and its limit = 1.000 
+PASS   2504 TC-LOOP-006
+  value: largest deviation of N1 after a single sensor fault = 0.059 % N1
+PASS    200 TC-LOOP-007
+PASS     50 TC-LOOP-008
+PASS     33 TC-LOOP-009
+  value: longest time with both channels in control = 0.000 ms
+PASS      3 TC-LOOP-010
+PASS      3 TC-LOOP-011
+  value: time from the loss of N1 to fuel off = 90.000 ms
+PASS     36 TC-LOOP-012
+PASS      3 TC-LOOP-013
+  value: N1 from 28 % to 98 % without PS3 = 19.150 s
+  value: largest ratio of fuel flow and its limit without PS3 = 0.747 
+PASS      6 TC-LOOP-014
+PASS      3 TC-LOOP-015
+  value: cycles from master switch OFF to fuel off = 1.000 
+PASS      6 TC-LOOP-016
+  value: largest N1 with a runaway fuel valve = 107.115 %
+  value: largest N2 with a runaway fuel valve = 105.523 %
+  value: largest N1 with a runaway fuel valve = 107.038 %
+  value: largest N2 with a runaway fuel valve = 105.499 %
+  value: largest N1 with a runaway fuel valve = 106.995 %
+  value: largest N2 with a runaway fuel valve = 105.486 %
+PASS      9 TC-LOOP-017
+  value: largest ITT during the hot start = 598.875 degC
+PASS     16 TC-LOOP-018
+PASS     12 TC-LOOP-019
+PASS      4 TC-LOOP-020
+PASS      8 TC-LOOP-021
+PASS      6 TC-LOOP-022
+PASS     12 TC-LOOP-023
+PASS      6 TC-LOOP-024
+  value: smallest N1 after the change of the channel = 28.008 %
+  value: largest N1 after the change of the channel = 30.175 %
+  value: smallest N1 after the change of the channel = 91.630 %
+  value: largest N1 after the change of the channel = 100.000 %
+PASS      6 TC-LOOP-025
+  value: largest deviation of N1 after random detectable faults = 0.055 % N1
+PASS    241 TC-LOOP-026
+  value: largest N1 above the demand with a sensor that is wrong inside of its range = 1.608 % N1
+  value: smallest N1 with a sensor that is wrong inside of its range = 23.948 %
+PASS    122 TC-LOOP-027
+PASS      8 TC-LOOP-028
+  value: largest error of N1 with twice the largest sensor noise = 0.120 % N1
+PASS     10 TC-LOOP-029
+78 test cases, 0 failed

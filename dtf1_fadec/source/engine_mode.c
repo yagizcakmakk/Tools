@@ -92,6 +92,53 @@ static void runStartPhase(modeState_t *state, const sample_t *itt, const startPh
     }
 }
 
+/**
+ * @brief Does one cycle of a start phase or of MODE_RUN.
+ * @param[in,out] state memory of the engine mode @range Not NULL
+ * @param[in] itt selected ITT @range See sample_t
+ * @param[in] n2 selected N2, % @range 0.0 .. 130.0
+ * @param[in] isTestPassed the overspeed protection passed its test in this start @range false, true
+ */
+static void runMode(modeState_t *state, const sample_t *itt, float32_t n2, bool isTestPassed)
+{
+    switch (state->mode)
+    {
+        case MODE_TEST:
+            /* LLR-MODE-006 */
+            runStartPhase(state, itt, &testPhase, isTestPassed && (state->cycles >= (TEST_CYCLES_MAX - 1U)));
+            break;
+
+        case MODE_CRANK:
+            /* LLR-MODE-007 */
+            state->ittAtLight = itt->value;
+            runStartPhase(state, itt, &crankPhase, n2 >= N2_LIGHT);
+            break;
+
+        case MODE_LIGHT:
+            /* LLR-MODE-008 */
+            runStartPhase(state, itt, &lightPhase, itt->value >= (state->ittAtLight + ITT_LIGHT_RISE));
+            break;
+
+        case MODE_ACCEL:
+            /* LLR-MODE-009 */
+            runStartPhase(state, itt, &accelPhase, n2 >= N2_RUN);
+            break;
+
+        case MODE_RUN:
+            /* LLR-MODE-012 */
+            if (n2 < N2_FLAMEOUT)
+            {
+                abortEngine(state, ABORT_FLAMEOUT);
+            }
+            break;
+
+        default:
+            /* LLR-MODE-013 */
+            abortEngine(state, ABORT_BAD_MODE);
+            break;
+    }
+}
+
 void modeInit(modeState_t *state)
 {
     /* LLR-MODE-001 */
@@ -102,8 +149,7 @@ void modeInit(modeState_t *state)
 
 void modeUpdate(modeState_t *state, const sample_t signals[SIGNAL_COUNT], const modeInputs_t *inputs)
 {
-    const sample_t *itt = &signals[SIGNAL_ITT];     /* Selected ITT @range See sample_t */
-    const float32_t n2  = signals[SIGNAL_N2].value; /* Selected N2, % @range 0.0 .. 130.0 */
+    const sample_t *itt = &signals[SIGNAL_ITT]; /* Selected ITT @range See sample_t */
 
     /* LLR-MODE-018: the order of the conditions is their priority */
     if (!inputs->isMasterOn)
@@ -136,42 +182,7 @@ void modeUpdate(modeState_t *state, const sample_t signals[SIGNAL_COUNT], const 
     }
     else
     {
-        switch (state->mode)
-        {
-            case MODE_TEST:
-                /* LLR-MODE-006 */
-                runStartPhase(state, itt, &testPhase, inputs->isTestPassed && (state->cycles >= (TEST_CYCLES_MAX - 1U)));
-                break;
-
-            case MODE_CRANK:
-                /* LLR-MODE-007 */
-                state->ittAtLight = itt->value;
-                runStartPhase(state, itt, &crankPhase, n2 >= N2_LIGHT);
-                break;
-
-            case MODE_LIGHT:
-                /* LLR-MODE-008 */
-                runStartPhase(state, itt, &lightPhase, itt->value >= (state->ittAtLight + ITT_LIGHT_RISE));
-                break;
-
-            case MODE_ACCEL:
-                /* LLR-MODE-009 */
-                runStartPhase(state, itt, &accelPhase, n2 >= N2_RUN);
-                break;
-
-            case MODE_RUN:
-                /* LLR-MODE-012 */
-                if (n2 < N2_FLAMEOUT)
-                {
-                    abortEngine(state, ABORT_FLAMEOUT);
-                }
-                break;
-
-            default:
-                /* LLR-MODE-013 */
-                abortEngine(state, ABORT_BAD_MODE);
-                break;
-        }
+        runMode(state, itt, signals[SIGNAL_N2].value, inputs->isTestPassed);
     }
 }
 

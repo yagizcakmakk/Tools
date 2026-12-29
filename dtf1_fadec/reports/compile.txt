@@ -1,0 +1,5 @@
+Options: -std=c99 -pedantic -Wall -Wextra -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Wcast-qual -Wmissing-prototypes -Wstrict-prototypes -Wswitch-default -Wundef -Wdouble-promotion -Wredundant-decls -Werror
+
+gcc                  7 files, 0 warnings
+clang                7 files, 0 warnings
+arm-none-eabi-gcc    7 files, 0 warnings

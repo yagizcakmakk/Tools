@@ -177,6 +177,25 @@ This section describes global data dictionary and module function data dictionar
 
 - **Return Value:** None
 
+#### runMode
+
+- **Function Name:** `runMode`
+- **Function Description:** Does one cycle of a start phase or of MODE\_RUN.
+- **Linkage:** Internal
+
+**Function Parameters**
+
+| Parameter Name | Parameter Type | Direction | Parameter Valid Range | Parameter Description |
+|---|---|---|---|---|
+| `state` | `modeState_t *` | in/out | Not NULL | memory of the engine mode |
+| `itt` | `const sample_t *` | in | See sample\_t | selected ITT |
+| `n2` | `float32_t` | in | 0.0 .. 130.0 | selected N2, % |
+| `isTestPassed` | `bool` | in | false, true | the overspeed protection passed its test in this start |
+
+- **Local Data:** None
+
+- **Return Value:** None
+
 #### modeInit
 
 - **Function Name:** `modeInit`
@@ -212,7 +231,6 @@ This section describes global data dictionary and module function data dictionar
 | Local Data Name | Local Data Type | Local Data Valid Range | Local Data Description |
 |---|---|---|---|
 | `itt` | `const sample_t *` | See sample\_t | Selected ITT |
-| `n2` | `const float32_t` | 0.0 .. 130.0 | Selected N2, % |
 
 - **Return Value:** None
 

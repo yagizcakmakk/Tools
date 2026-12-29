@@ -1,0 +1,39 @@
+File                 Function             Complexity  Nesting  Lines
+channel_control.c    channelFindHealth             3        1     18
+channel_control.c    channelDecide                10        1     34
+eec_app.c            faultBit                      2        0      3
+eec_app.c            collectFaults                 6        2     29
+eec_app.c            eecAppInit                    1        0     14
+eec_app.c            eecAppStep                    8        2     66
+eec_util.c           isInRange                     2        0      4
+eec_util.c           clampValue                    3        1     18
+eec_util.c           minValue                      2        1     10
+eec_util.c           maxValue                      2        1     10
+eec_util.c           interpolate                   3        2     18
+eec_util.c           faultCounterUpdate            4        2     28
+engine_mode.c        enterMode                     1        0      4
+engine_mode.c        abortEngine                   1        0      4
+engine_mode.c        runStartPhase                 5        1     23
+engine_mode.c        runMode                       8        2     38
+engine_mode.c        modeInit                      1        0      6
+engine_mode.c        modeUpdate                    9        2     37
+engine_mode.c        modeTrack                     2        1      8
+engine_mode.c        modeGetCommands               5        1     32
+fuel_control.c       calculateDemand               3        1     16
+fuel_control.c       calculateStep                 3        1     23
+fuel_control.c       controlThrust                 2        1     18
+fuel_control.c       storeSpeeds                   1        0      5
+fuel_control.c       fuelInit                      1        0      6
+fuel_control.c       fuelUpdate                    4        1     25
+fuel_control.c       fuelTrack                     1        0      5
+overspeed.c          isSpoolAboveLimit             6        3     18
+overspeed.c          overspeedInit                 2        1     10
+overspeed.c          overspeedUpdate              13        2     54
+signal_select.c      isPlausible                   2        0      4
+signal_select.c      updateSensor                  6        1     16
+signal_select.c      updateSignal                 14        1     47
+signal_select.c      signalInit                    3        2     15
+signal_select.c      signalUpdate                  2        1      7
+
+Limits: complexity 15, nesting 4, 100 lines
+Lines of code without comments and empty lines, headers included: 861
