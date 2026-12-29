@@ -6,8 +6,8 @@
 
 /** Faults of HEALTH_FAILED: platform, N1 lost, N2 lost */
 #define FAILED_FAULTS (0x00400C00U)
-/** Faults of HEALTH_DEGRADED: fuel valve, overspeed protection test, own sensors */
-#define DEGRADED_FAULTS (0x00900155U)
+/** Faults of HEALTH_DEGRADED: fuel valve, own sensors */
+#define DEGRADED_FAULTS (0x00800155U)
 
 channelHealth_t channelFindHealth(uint32_t faults)
 {
@@ -32,16 +32,17 @@ channelHealth_t channelFindHealth(uint32_t faults)
 bool channelDecide(const channelData_t *ownData, channelHealth_t health, bool isChannelA, const eecInputs_t *inputs)
 {
     /* LLR-CHANNEL-002 */
-    const bool isOtherActive = inputs->isCrossDataValid ? inputs->crossData.isInControl
-                                                        : inputs->isCrossInControl; /* The other channel drives the actuators @range false, true */
-    bool       result; /* Decision of this cycle @range false, true */
+    const bool isLinkOk = inputs->isCrossDataValid && inputs->crossData.isReceiving; /* CCDL works in both directions @range false, true */
+    const bool isOtherActive = isLinkOk ? inputs->crossData.isInControl
+                                        : inputs->isCrossInControl; /* The other channel drives the actuators @range false, true */
+    bool       result;                                              /* Decision of this cycle @range false, true */
 
     if (health == HEALTH_FAILED)
     {
         /* LLR-CHANNEL-003 */
         result = false;
     }
-    else if (inputs->isCrossDataValid && (ownData->health != inputs->crossData.health))
+    else if (isLinkOk && (ownData->health != inputs->crossData.health))
     {
         /* LLR-CHANNEL-004 */
         result = (ownData->health < inputs->crossData.health);
@@ -51,7 +52,7 @@ bool channelDecide(const channelData_t *ownData, channelHealth_t health, bool is
         /* LLR-CHANNEL-005 */
         result = ownData->isInControl || (!isOtherActive);
     }
-    else if (inputs->isCrossDataValid)
+    else if (isLinkOk)
     {
         /* LLR-CHANNEL-006 */
         result = ownData->isInControl && (!isOtherActive);

@@ -97,6 +97,7 @@ typedef struct
     engineMode_t    mode;        /**< Engine mode of the sending channel @range MODE_OFF .. MODE_ABORT */
     float32_t       fuelFlow;    /**< Fuel flow command of the sending channel, kg/h @range 0.0 .. 600.0 */
     bool            isInControl; /**< true: the sending channel drives the actuators @range false, true */
+    bool            isReceiving; /**< true: the sending channel receives valid data from the other channel @range false, true */
 } channelData_t;
 
 /** Inputs of one cycle, written by the operating software */

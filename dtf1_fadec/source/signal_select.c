@@ -24,34 +24,37 @@ static const signalLimits_t signalLimits[SIGNAL_COUNT] = {
 };
 
 /**
- * @brief Checks one sample and updates the fault of its sensor.
- * @param[in,out] sensor memory of the sensor @range Not NULL
+ * @brief Tells whether a sample could come from a healthy sensor.
  * @param[in] sample sample of this cycle @range Any value, also NaN
  * @param[in] limits limits of the signal @range Element of signalLimits
- * @param[in] selected last selected value of the signal @range Unit of the signal
- * @param[in] isEngineOff the engine is in MODE_OFF @range false, true
+ * @return true if the sample is valid and in the range of the signal
+ */
+static bool isPlausible(const sample_t *sample, const signalLimits_t *limits)
+{
+    /* LLR-SIGNAL-002 */
+    return sample->isValid && isInRange(sample->value, limits->min, limits->max);
+}
+
+/**
+ * @brief Updates the fault of one sensor.
+ * @param[in,out] sensor memory of the sensor @range Not NULL
+ * @param[in] value sample of this cycle @range Any value, also NaN
+ * @param[in] isSamplePlausible result of isPlausible for this sample @range false, true
+ * @param[in] stepMax largest possible change between two cycles @range Unit of the signal
+ * @param[in] isRequalifying the last sample and an earlier fault do not count @range false, true
  * @return true if the sample may be used in this cycle
  */
-static bool checkSample(sensorState_t *sensor, const sample_t *sample, const signalLimits_t *limits, float32_t selected,
-                        bool isEngineOff)
+static bool updateSensor(sensorState_t *sensor, float32_t value, bool isSamplePlausible, float32_t stepMax, bool isRequalifying)
 {
-    float32_t reference = sensor->lastSample; /* Expected value @range Unit of the signal */
-    float32_t window    = limits->stepMax;    /* Allowed distance from the expected value @range Unit of the signal */
-    bool      isAccepted;                     /* The sample is plausible @range false, true */
+    /* LLR-SIGNAL-003, LLR-SIGNAL-004 */
+    const bool isAccepted = isSamplePlausible
+                            && (isRequalifying
+                                || ((!sensor->fault.isConfirmed)
+                                    && isInRange(value, sensor->lastSample - stepMax, sensor->lastSample + stepMax))); /* The sample counts as a good cycle @range false, true */
 
-    /* LLR-SIGNAL-003 */
-    if (sensor->fault.isConfirmed)
-    {
-        reference = selected;
-        window    = limits->tolerance;
-    }
-
-    /* LLR-SIGNAL-002, LLR-SIGNAL-004 */
-    isAccepted = sample->isValid && isInRange(sample->value, limits->min, limits->max)
-                 && (isEngineOff || isInRange(sample->value, reference - window, reference + window));
     if (isAccepted)
     {
-        sensor->lastSample = sample->value;
+        sensor->lastSample = value;
     }
 
     /* LLR-SIGNAL-005 */
@@ -70,18 +73,29 @@ static bool checkSample(sensorState_t *sensor, const sample_t *sample, const sig
 static void updateSignal(signalState_t *state, const sample_t samples[SENSOR_COUNT], const signalLimits_t *limits,
                          bool isEngineOff, sample_t *signal)
 {
-    const float32_t own   = samples[SENSOR_OWN].value;   /* Own sample @range Unit of the signal */
-    const float32_t cross = samples[SENSOR_CROSS].value; /* Cross sample @range Unit of the signal */
-    const bool isOwnUsable = checkSample(&state->sensors[SENSOR_OWN], &samples[SENSOR_OWN], limits, state->value,
-                                         isEngineOff); /* The own sample may be used @range false, true */
-    const bool isCrossUsable = checkSample(&state->sensors[SENSOR_CROSS], &samples[SENSOR_CROSS], limits, state->value,
-                                           isEngineOff); /* The cross sample may be used @range false, true */
-    bool isDifferent = false; /* Both sensors are usable and too far apart @range false, true */
+    sensorState_t  *ownSensor        = &state->sensors[SENSOR_OWN];                 /* Own sensor @range Not NULL */
+    sensorState_t  *crossSensor      = &state->sensors[SENSOR_CROSS];               /* Cross sensor @range Not NULL */
+    const float32_t own              = samples[SENSOR_OWN].value;                   /* Own sample @range Any value, also NaN */
+    const float32_t cross            = samples[SENSOR_CROSS].value;                 /* Cross sample @range Any value, also NaN */
+    const bool      isOwnPlausible   = isPlausible(&samples[SENSOR_OWN], limits);   /* The own sample is plausible @range false, true */
+    const bool      isCrossPlausible = isPlausible(&samples[SENSOR_CROSS], limits); /* The cross sample is plausible @range false, true */
+    const bool      isMatching       = isInRange(own - cross, -limits->tolerance, limits->tolerance); /* The samples are close @range false, true */
+    bool            isRequalifying;      /* Faulty sensors may become good again @range false, true */
+    bool            isOwnUsable;         /* The own sample may be used @range false, true */
+    bool            isCrossUsable;       /* The cross sample may be used @range false, true */
+    bool            isDifferent = false; /* Both sensors are usable and too far apart @range false, true */
+
+    /* LLR-SIGNAL-004 */
+    isRequalifying = isEngineOff
+                     || (ownSensor->fault.isConfirmed && crossSensor->fault.isConfirmed && isOwnPlausible && isCrossPlausible
+                         && isMatching);
+    isOwnUsable   = updateSensor(ownSensor, own, isOwnPlausible, limits->stepMax, isRequalifying);
+    isCrossUsable = updateSensor(crossSensor, cross, isCrossPlausible, limits->stepMax, isRequalifying);
 
     if (isOwnUsable && isCrossUsable)
     {
         /* LLR-SIGNAL-006, LLR-SIGNAL-010 */
-        isDifferent  = !isInRange(own - cross, -limits->tolerance, limits->tolerance);
+        isDifferent  = !isMatching;
         state->value = ((own > cross) == limits->isHighSelected) ? own : cross;
     }
     else if (isOwnUsable)
@@ -102,7 +116,7 @@ static void updateSignal(signalState_t *state, const sample_t samples[SENSOR_COU
 
     /* LLR-SIGNAL-009 */
     signal->value   = state->value;
-    signal->isValid = !(state->sensors[SENSOR_OWN].fault.isConfirmed && state->sensors[SENSOR_CROSS].fault.isConfirmed);
+    signal->isValid = !(ownSensor->fault.isConfirmed && crossSensor->fault.isConfirmed);
 }
 
 void signalInit(signalState_t states[SIGNAL_COUNT])

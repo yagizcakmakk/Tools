@@ -17,7 +17,8 @@ channelHealth_t channelFindHealth(uint32_t faults);
 /**
  * @brief Decides whether this channel drives the actuators.
  *
- * Both channels compare the same data, those of the last cycle. So their decisions fit together.
+ * Both channels compare the same data, those of the last cycle, so their decisions fit together. If the CCDL fails in one or
+ * both directions, both channels use only the wired discretes.
  * @param[in] ownData data that this channel sent in the last cycle @range Not NULL
  * @param[in] health health of this channel in this cycle @range HEALTH_GOOD .. HEALTH_FAILED
  * @param[in] isChannelA this is channel A @range false, true

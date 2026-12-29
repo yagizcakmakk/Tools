@@ -65,6 +65,7 @@ void eecAppInit(eecApp_t *app, bool isChannelA)
     app->ownData.mode        = MODE_OFF;
     app->ownData.fuelFlow    = 0.0F;
     app->ownData.isInControl = false;
+    app->ownData.isReceiving = false;
     app->isChannelA          = isChannelA;
     app->isFuelValveFaulty   = false;
 }
@@ -132,6 +133,7 @@ void eecAppStep(eecApp_t *app, const eecInputs_t *inputs, eecOutputs_t *outputs)
     app->ownData.mode        = app->mode.mode;
     app->ownData.fuelFlow    = app->fuel.fuelFlow;
     app->ownData.isInControl = isInControl;
+    app->ownData.isReceiving = inputs->isCrossDataValid;
     outputs->ownData         = app->ownData;
     outputs->abortReason     = app->mode.abortReason;
 }
