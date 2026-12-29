@@ -134,7 +134,7 @@ This section describes global data dictionary and module function data dictionar
 | Local Data Name | Local Data Type | Local Data Valid Range | Local Data Description |
 |---|---|---|---|
 | `isTest` | `const bool` | false, true | The test is running |
-| `isOverspeed` | `bool` | false, true | A spool was above its limit for OVERSPEED\_CYCLES |
+| `count` | `uint32_t` | 0 .. SPOOL\_COUNT | Spools that were above their limits for OVERSPEED\_CYCLES |
 | `i` | `uint32_t` | 0 .. SENSOR\_COUNT | Loop counter |
 
 - **Return Value Type:** `bool`
@@ -220,7 +220,7 @@ This section describes global data dictionary and module function data dictionar
 
 - **Requirement ID:** `LLR-OVERSPEED-007`
 - **Requirement Type:** Functional, Safety
-- **Requirement Description:** MODE_TEST'te aşırı devir varken `isCoilOn` ve `isCoilOffSeen` true ise `isTestPassed` true olur ve MODE_OFF'a kadar öyle kalır.
+- **Requirement Description:** MODE_TEST'te iki milin de `cycles` değeri 3 iken `isCoilOn` ve `isCoilOffSeen` true ise `isTestPassed` true olur ve MODE_OFF'a kadar öyle kalır.
 - **Applies To:** AS (DTF1-AS-0100)
 - **Is Derived:** NO
 - **Rationale / Justification:** Bobin akımı sınamadan önce de varsa ölçüm ya da sürücü arızalıdır.

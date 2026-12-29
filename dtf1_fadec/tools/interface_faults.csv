@@ -1,0 +1,84 @@
+# item of DTF1-SDD section 4, file, correct text, wrong text
+CC-01,eec_app.c,    signalInit(app->signals);,
+CC-02,eec_app.c,    overspeedInit(&app->overspeed);,
+CC-03,eec_app.c,    modeInit(&app->mode);,
+CC-04,eec_app.c,    fuelInit(&app->fuel);,
+CC-05,eec_app.c,"signalUpdate(app->signals, inputs->sensors, app->mode.mode == MODE_OFF, signals);",for (uint32_t i = 0U; i < SIGNAL_COUNT; i++) { signals[i] = inputs->sensors[i][SENSOR_OWN]; }
+CC-06,eec_app.c,"overspeedUpdate(&app->overspeed, inputs->sensors, app->mode.mode, inputs->isOverspeedCoilOn)",false
+CC-07,eec_app.c,channelFindHealth(outputs->faults),HEALTH_GOOD
+CC-08,eec_app.c,"channelDecide(&app->ownData, health, app->isChannelA, inputs)",app->isChannelA
+CC-09,eec_app.c,"modeTrack(&app->mode, inputs->crossData.mode, signals[SIGNAL_ITT].value);",
+CC-10,eec_app.c,"modeUpdate(&app->mode, signals, &modeInputs);",(void)modeInputs;
+CC-11,eec_app.c,"commands = modeGetCommands(&app->mode, signals[SIGNAL_N2].value);",
+CC-12,eec_app.c,"fuelUpdate(&app->fuel, signals, app->mode.mode);",
+CC-13,eec_app.c,"fuelTrack(&app->fuel, signals, isFollowing ? inputs->crossData.fuelFlow : app->fuel.fuelFlow);",
+CC-14,signal_select.c,"isInRange(sample->value, limits->min, limits->max)",true
+CC-14,signal_select.c,"isInRange(value, last - stepMax, last + stepMax)",true
+CC-14,signal_select.c,"isInRange(own - cross, -limits->tolerance, limits->tolerance)",true
+CC-15,signal_select.c,"faultCounterUpdate(&sensor->fault, !isAccepted);",
+CC-15,signal_select.c,"faultCounterUpdate(&state->disagreement, isDifferent);",
+CC-16,fuel_control.c,"interpolate(demandTable, DEMAND_POINTS, signals[SIGNAL_TLA].value)",demandTable[0].y
+CC-16,fuel_control.c,"interpolate(startTable, START_POINTS, signals[SIGNAL_N2].value)",startTable[0].y
+CC-16,fuel_control.c,"interpolate(ratioTable, RATIO_POINTS, n2)",ratioTable[0].y
+CC-17,fuel_control.c,"step = minValue(step, N2_GAIN * (N2_LIMIT - n2));",
+CC-17,fuel_control.c,"step = minValue(step, ITT_GAIN * (ITT_LIMIT - signals[SIGNAL_ITT].value));",
+CC-17,fuel_control.c,"minValue(step, STEP_PS3_LOST)",step
+CC-18,fuel_control.c,"step = maxValue(step, N1_GAIN * (N1_FLOOR - n1));",
+CC-18,fuel_control.c,"step = maxValue(step, N2_GAIN * (N2_FLOOR - n2));",
+CC-19,fuel_control.c,"return clampValue(fuelFlow, FUEL_MIN, FUEL_MAX);",return fuelFlow;
+CC-19,fuel_control.c,"fuelFlow = clampValue(fuelFlow + step, RATIO_MIN * ps3, interpolate(ratioTable, RATIO_POINTS, n2) * ps3);",fuelFlow = fuelFlow + step;
+CC-19,fuel_control.c,"state->fuelFlow = clampValue(fuelFlow, 0.0F, FUEL_MAX);",state->fuelFlow = fuelFlow;
+DC-01,signal_select.c,const float32_t own              = samples[SENSOR_OWN].value;,const float32_t own = samples[SENSOR_CROSS].value;
+DC-01,signal_select.c,const float32_t cross            = samples[SENSOR_CROSS].value;,const float32_t cross = samples[SENSOR_OWN].value;
+DC-02,eec_app.c,"app->mode.mode == MODE_OFF, signals)","false, signals)"
+DC-02,eec_app.c,"app->mode.mode == MODE_OFF, signals)","true, signals)"
+DC-03,eec_app.c,"modeUpdate(&app->mode, signals, &modeInputs);","signals[SIGNAL_N2] = signals[SIGNAL_N1]; modeUpdate(&app->mode, signals, &modeInputs);"
+DC-03,eec_app.c,"modeUpdate(&app->mode, signals, &modeInputs);","signals[SIGNAL_ITT].isValid = true; modeUpdate(&app->mode, signals, &modeInputs);"
+DC-03,eec_app.c,"fuelUpdate(&app->fuel, signals, app->mode.mode);","signals[SIGNAL_N1] = signals[SIGNAL_N2]; fuelUpdate(&app->fuel, signals, app->mode.mode);"
+DC-03,eec_app.c,"fuelUpdate(&app->fuel, signals, app->mode.mode);","signals[SIGNAL_PS3].isValid = true; fuelUpdate(&app->fuel, signals, app->mode.mode);"
+DC-03,eec_app.c,"fuelUpdate(&app->fuel, signals, app->mode.mode);","signals[SIGNAL_TLA].isValid = true; fuelUpdate(&app->fuel, signals, app->mode.mode);"
+DC-04,eec_app.c,"overspeedUpdate(&app->overspeed, inputs->sensors, app->mode.mode, ","overspeedUpdate(&app->overspeed, inputs->sensors, MODE_RUN, "
+DC-04,eec_app.c,"overspeedUpdate(&app->overspeed, inputs->sensors, app->mode.mode, ","overspeedUpdate(&app->overspeed, inputs->sensors, MODE_OFF, "
+DC-05,eec_app.c,"app->mode.mode, inputs->isOverspeedCoilOn)","app->mode.mode, false)"
+DC-05,eec_app.c,"app->mode.mode, inputs->isOverspeedCoilOn)","app->mode.mode, true)"
+DC-06,eec_app.c,"health == HEALTH_FAILED, isTripped, app->overspeed.isTestPassed}","health == HEALTH_FAILED, false, app->overspeed.isTestPassed}"
+DC-07,eec_app.c,"health == HEALTH_FAILED, isTripped, app->overspeed.isTestPassed}","health == HEALTH_FAILED, isTripped, true}"
+DC-07,eec_app.c,&& (!app->overspeed.isTestPassed),&& false
+DC-08,eec_app.c,app->signals[i].sensors[j].fault.isConfirmed,false
+DC-08,eec_app.c,!signals[i].isValid,false
+DC-08,eec_app.c,app->signals[i].disagreement.isConfirmed,false
+DC-09,eec_app.c,channelFindHealth(outputs->faults),channelFindHealth(0U)
+DC-10,eec_app.c,"channelDecide(&app->ownData, health, ","channelDecide(&inputs->crossData, health, "
+DC-10,eec_app.c,"channelDecide(&app->ownData, health, ","channelDecide(&app->ownData, HEALTH_GOOD, "
+DC-11,eec_app.c,"health, app->isChannelA, inputs)","health, true, inputs)"
+DC-11,eec_app.c,"health, app->isChannelA, inputs)","health, false, inputs)"
+DC-12,channel_control.c,inputs->isCrossDataValid && inputs->crossData.isReceiving;,inputs->isCrossDataValid;
+DC-12,channel_control.c,inputs->isCrossDataValid && inputs->crossData.isReceiving;,inputs->crossData.isReceiving;
+DC-13,channel_control.c,: inputs->isCrossInControl;,: false;
+DC-13,channel_control.c,: inputs->isCrossInControl;,: true;
+DC-14,channel_control.c,isLinkOk ? inputs->crossData.isInControl,isLinkOk ? inputs->isCrossInControl
+DC-14,channel_control.c,(ownData->health < inputs->crossData.health),(ownData->health > inputs->crossData.health)
+DC-15,eec_app.c,"modeTrack(&app->mode, inputs->crossData.mode, ","modeTrack(&app->mode, app->mode.mode, "
+DC-16,eec_app.c,"inputs->crossData.mode, signals[SIGNAL_ITT].value);","inputs->crossData.mode, 0.0F);"
+DC-17,eec_app.c,"{inputs->isMasterOn,","{true,"
+DC-18,eec_app.c,"                                         isInControl, health == HEALTH_FAILED,","                                         true, health == HEALTH_FAILED,"
+DC-19,eec_app.c,"isInControl, health == HEALTH_FAILED, isTripped,","isInControl, false, isTripped,"
+DC-20,eec_app.c,"modeGetCommands(&app->mode, signals[SIGNAL_N2].value)","modeGetCommands(&app->mode, 0.0F)"
+DC-20,eec_app.c,"modeGetCommands(&app->mode, signals[SIGNAL_N2].value)","modeGetCommands(&app->mode, signals[SIGNAL_N1].value)"
+DC-21,eec_app.c,"fuelUpdate(&app->fuel, signals, app->mode.mode);","fuelUpdate(&app->fuel, signals, app->ownData.mode);"
+DC-22,eec_app.c,isFollowing ? inputs->crossData.fuelFlow : app->fuel.fuelFlow,app->fuel.fuelFlow
+DC-22,eec_app.c,isFollowing ? inputs->crossData.fuelFlow : app->fuel.fuelFlow,inputs->crossData.fuelFlow
+DC-23,eec_app.c,fuelFlow = app->fuel.fuelFlow;,fuelFlow = 0.0F;
+DC-24,eec_app.c,outputs->isFuelValveOpen = commands.isFuelValveOpen;,outputs->isFuelValveOpen = commands.isStarterOn;
+DC-24,eec_app.c,outputs->isIgnitionOn    = commands.isIgnitionOn;,outputs->isIgnitionOn = commands.isStarterOn;
+DC-24,eec_app.c,outputs->isStarterOn     = commands.isStarterOn;,outputs->isStarterOn = commands.isIgnitionOn;
+DC-25,eec_app.c,outputs->isOverspeedCoilOn = isTripped;,outputs->isOverspeedCoilOn = app->overspeed.isLatched;
+DC-26,eec_app.c,app->ownData.health      = health;,app->ownData.health = HEALTH_GOOD;
+DC-27,eec_app.c,app->ownData.mode        = app->mode.mode;,app->ownData.mode = MODE_RUN;
+DC-28,eec_app.c,app->ownData.fuelFlow    = app->fuel.fuelFlow;,app->ownData.fuelFlow = fuelFlow;
+DC-29,eec_app.c,app->ownData.isInControl = isInControl;,app->ownData.isInControl = app->isChannelA;
+DC-30,eec_app.c,app->ownData.isReceiving = inputs->isCrossDataValid;,app->ownData.isReceiving = true;
+DC-31,eec_app.c,outputs->abortReason     = app->mode.abortReason;,outputs->abortReason = ABORT_NONE;
+DC-32,eec_app.c,!inputs->isPlatformOk,false
+DC-33,eec_app.c,if (!inputs->isFuelValveOk),if (false)
+DC-34,eec_app.c,!inputs->isCrossDataValid),false)

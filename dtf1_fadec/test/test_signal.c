@@ -63,17 +63,21 @@ static bool isFaulty(uint32_t signal, uint32_t sensor)
 
 static void TC_SIGNAL_001(void)
 {
-    memset(states, 0x55, sizeof(states));
-    signalInit(states);
-    for (uint32_t s = 0U; s < SIGNAL_COUNT; s++)
+    /* Two contents of the memory before the call, so that every missing assignment is seen */
+    for (int pattern = 0; pattern < 2; pattern++)
     {
-        for (uint32_t i = 0U; i < SENSOR_COUNT; i++)
+        memset(states, pattern, sizeof(states));
+        signalInit(states);
+        for (uint32_t s = 0U; s < SIGNAL_COUNT; s++)
         {
-            CHECK((states[s].sensors[i].fault.count == 100U) && isFaulty(s, i));
-            CHECK_NEAR(states[s].sensors[i].lastSample, 0.0F, 0.0F);
+            for (uint32_t i = 0U; i < SENSOR_COUNT; i++)
+            {
+                CHECK((states[s].sensors[i].fault.count == 100U) && isFaulty(s, i));
+                CHECK_NEAR(states[s].sensors[i].lastSample, 0.0F, 0.0F);
+            }
+            CHECK((states[s].disagreement.count == 0U) && !states[s].disagreement.isConfirmed);
+            CHECK_NEAR(states[s].value, 0.0F, 0.0F);
         }
-        CHECK((states[s].disagreement.count == 0U) && !states[s].disagreement.isConfirmed);
-        CHECK_NEAR(states[s].value, 0.0F, 0.0F);
     }
 }
 

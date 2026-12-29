@@ -52,7 +52,7 @@ static void TC_APP_001(void)
 {
     for (uint32_t i = 0U; i < 2U; i++)
     {
-        memset(&app, 0x55, sizeof(app));
+        memset(&app, (int)i, sizeof(app));
         eecAppInit(&app, i == 0U);
         CHECK(app.isChannelA == (i == 0U));
         CHECK(!app.isFuelValveFaulty);
@@ -269,7 +269,15 @@ static void TC_APP_011(void)
     inputs.isCrossDataValid = false;
     step(1U);
     CHECK(outputs.ownData.isInControl && !outputs.ownData.isReceiving);
+    /* The decision of this cycle is sent in this cycle */
+    begin(true, false, MODE_OFF);
+    inputs.crossData.isInControl = false;
+    inputs.isCrossInControl      = false;
+    step(1U);
+    CHECK(app.ownData.isInControl && outputs.ownData.isInControl);
     /* Reason of the last abort */
+    begin(true, true, MODE_RUN);
+    step(1U);
     CHECK(outputs.abortReason == ABORT_NONE);
     setSensors(SIGNAL_N2, 49.0F);
     app.signals[SIGNAL_N2].sensors[SENSOR_OWN].lastSample   = 49.0F;

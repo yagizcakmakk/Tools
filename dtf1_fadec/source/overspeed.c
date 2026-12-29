@@ -54,8 +54,8 @@ void overspeedInit(overspeed_t *state)
 
 bool overspeedUpdate(overspeed_t *state, const sample_t sensors[SIGNAL_COUNT][SENSOR_COUNT], engineMode_t mode, bool isCoilOn)
 {
-    const bool isTest      = (mode == MODE_TEST); /* The test is running @range false, true */
-    bool       isOverspeed = false;               /* A spool was above its limit for OVERSPEED_CYCLES @range false, true */
+    const bool isTest = (mode == MODE_TEST); /* The test is running @range false, true */
+    uint32_t   count  = 0U;                  /* Spools that were above their limits for OVERSPEED_CYCLES @range 0 .. SPOOL_COUNT */
 
     for (uint32_t i = 0U; i < SPOOL_COUNT; i++)
     {
@@ -75,7 +75,7 @@ bool overspeedUpdate(overspeed_t *state, const sample_t sensors[SIGNAL_COUNT][SE
 
         if (state->cycles[i] >= OVERSPEED_CYCLES)
         {
-            isOverspeed = true;
+            count++;
         }
     }
 
@@ -89,12 +89,12 @@ bool overspeedUpdate(overspeed_t *state, const sample_t sensors[SIGNAL_COUNT][SE
     else if (isTest)
     {
         /* LLR-OVERSPEED-007 */
-        if (isOverspeed && isCoilOn && state->isCoilOffSeen)
+        if ((count == SPOOL_COUNT) && isCoilOn && state->isCoilOffSeen)
         {
             state->isTestPassed = true;
         }
     }
-    else if (isOverspeed)
+    else if (count > 0U)
     {
         /* LLR-OVERSPEED-008 */
         state->isLatched = true;
@@ -105,5 +105,5 @@ bool overspeedUpdate(overspeed_t *state, const sample_t sensors[SIGNAL_COUNT][SE
     }
 
     /* LLR-OVERSPEED-009 */
-    return isOverspeed || state->isLatched;
+    return (count > 0U) || state->isLatched;
 }

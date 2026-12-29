@@ -65,7 +65,7 @@ Her sinyalin iki algılayıcısı vardır: kanalın kendi algılayıcısı ve CC
 | HLR-OSP-003 | Koruma ham hız örnekleriyle çalışacak; sinyal seçiminin sonucundan, motor kontrolünün hangi kanalda olduğundan ve kanalın sağlığından etkilenmeyecektir. | Safety, Constraint | H | SYS-09 | Test | |
 | HLR-OSP-004 | OFF ve TEST dışındaki bir modda oluşan aşırı devir isteği, hız düşse bile OFF moduna kadar sürecektir. | Functional, Safety | H | SYS-09, SYS-18 | Test | |
 | HLR-OSP-005 | TEST modunda koruma, gerçek örnekler yerine her mil için sınırın %1 üzerindeki sanal örneklerle çalıştırılacaktır. | Functional, Safety | H | SYS-10 | Test | |
-| HLR-OSP-006 | Koruma sınaması, bobin akımı sınamadan hemen önceki OFF çevriminde yok ve sınama sırasında istek verilirken var ise başarılı sayılacaktır. | Functional, Safety | H | SYS-10 | Test | |
+| HLR-OSP-006 | Koruma sınaması, bobin akımı sınamadan hemen önceki OFF çevriminde yok ve sınama sırasında iki milin de 3 çevrimdir sınırın üzerinde olduğu saptanmışken var ise başarılı sayılacaktır. | Functional, Safety | H | SYS-10 | Test | |
 
 ## 5. Motor modu (MOD)
 
@@ -166,7 +166,7 @@ HLR-CHN-002 diğerlerinden önceliklidir.
 | HLR-CHN-003 | CCDL sağlamken iki kanalın bir önceki çevrimdeki sağlığı farklıysa sağlığı iyi olan kanal kontrolde olacaktır. | Functional, Safety | H | SYS-11, SYS-16 | Test | |
 | HLR-CHN-004 | CCDL sağlamken iki kanalın sağlığı aynıysa kontroldeki kanal kontrolde kalacaktır. | Functional, Safety | E | SYS-16 | Test | Aynı arızayı gören iki kanal arasında kontrolün sürekli gidip gelmesini önler (CFM56-5C olayı). |
 | HLR-CHN-005 | CCDL sağlamken sağlıkları aynı olan kanalların ikisi de ya da hiçbiri kontrolde değilse A kanalı kontrole geçecek, B kanalı bırakacaktır. | Functional, Safety | H | SYS-16 | Test | |
-| HLR-CHN-006 | CCDL sağlam değilken karşı kanalın kontrolde olup olmadığı kablolu bitten okunacaktır. A kanalı kontroldeyse kalacak, değilse karşı kanal kontrolde olmadığında kontrole geçecektir. B kanalı yalnızca karşı kanal kontrolde değilken kontrolde olacaktır. | Functional, Safety | H | SYS-11, SYS-16 | Test | |
+| HLR-CHN-006 | Karşı kanalın kontrolde olup olmadığı CCDL sağlamken CCDL verisinden, değilken kablolu bitten okunacaktır. CCDL sağlam değilken A kanalı kontroldeyse kalacak, değilse karşı kanal kontrolde olmadığında kontrole geçecektir. B kanalı yalnızca karşı kanal kontrolde değilken kontrolde olacaktır. | Functional, Safety | H | SYS-11, SYS-16 | Test | |
 | HLR-CHN-007 | CCDL sağlamken iki kanal aynı çevrimde kontrolde olmayacaktır. CCDL'in arızası ne olursa olsun ikisinin birden kontrolde olması 3 çevrimi (30 ms) aşmayacaktır. Kanallardan biri sürekli FAILED dışındaysa hiçbirinin kontrolde olmaması 2 çevrimi (20 ms) aşmayacaktır. | Performance, Safety | H | SYS-16 | Test | |
 | HLR-CHN-008 | Yedek kanal, sağlığı FAILED değilse, CCDL verisi geçerliyse ve karşı kanal kontroldeyse karşı kanalın modunu ve yakıt komutunu kendi modu ve yakıt komutu olarak alacaktır. | Functional, Safety | H | SYS-11, SYS-16 | Test | |
 | HLR-CHN-009 | Yedek kanal, HLR-CHN-008'in koşulları sağlanmıyorsa modunu kendi girdileriyle sürdürecektir. CCDL verisi geçersizse ya da karşı kanal kontrolde değilse yakıt komutunun son değerini koruyacaktır. | Functional, Safety | E | SYS-11, SYS-18 | Test | Yeniden başlayan bir kanalın OFF modu ve 0 kg/h yakıtı, kontrole geçmek üzere olan diğer kanala aktarılmamalıdır. |

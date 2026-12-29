@@ -54,6 +54,8 @@ static void TC_OVERSPEED_002(void)
         CHECK(!isTripped);
         run(1U, MODE_RUN, false);
         CHECK(isTripped);
+        run(10U, MODE_RUN, false);
+        CHECK(isTripped && (state.cycles[spool] == 3U) && (state.cycles[1U - spool] == 0U));
     }
 }
 
@@ -167,6 +169,7 @@ static void TC_OVERSPEED_009(void)
     CHECK(!isTripped);
     run(1U, MODE_TEST, false);
     CHECK(isTripped && !state.isLatched);
+    CHECK((state.cycles[0] == 3U) && (state.cycles[1] == 3U));
     run(47U, MODE_TEST, true);
     CHECK(isTripped && !state.isLatched);
     /* The simulated samples are not used any more */
@@ -210,6 +213,19 @@ static void TC_OVERSPEED_011(void)
     run(1U, MODE_OFF, false);
     run(2U, MODE_TEST, true);
     CHECK(!state.isTestPassed);
+    /* Only one spool has reached the 3rd cycle: trip command, but not passed */
+    for (uint32_t spool = 0U; spool < SPOOL_COUNT; spool++)
+    {
+        begin();
+        run(1U, MODE_OFF, false);
+        state.cycles[spool] = 2U;
+        run(1U, MODE_TEST, true);
+        CHECK(isTripped && !state.isTestPassed);
+        run(1U, MODE_TEST, true);
+        CHECK(isTripped && !state.isTestPassed);
+        run(1U, MODE_TEST, true);
+        CHECK(isTripped && state.isTestPassed);
+    }
     /* A real trip in another mode is not a test */
     begin();
     run(1U, MODE_OFF, false);

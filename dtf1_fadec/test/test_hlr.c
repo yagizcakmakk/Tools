@@ -72,6 +72,7 @@ static void powerUp(void)
     in.isFuelValveOk    = true;
     in.isCrossDataValid = true;
     in.crossData        = (channelData_t){HEALTH_GOOD, MODE_OFF, 0.0F, false, true};
+    memset(&app, 0x43, sizeof(app)); /* The memory has any content before the call. As a number: 195.3 */
     eecAppInit(&app, true);
 }
 
@@ -163,16 +164,21 @@ static void TC_HLR_001(void)
 
 static void TC_HLR_002(void)
 {
-    /* Restart of the channel while the engine runs */
-    goToCruise();
-    memset(&out, 0xFF, sizeof(out));
-    memset(&app, 0xFF, sizeof(app));
-    eecAppInit(&app, true);
-    in.isOverspeedCoilOn = false;
-    eecAppStep(&app, &in, &out);
-    CHECK(areOff() && !out.isOverspeedCoilOn && !out.ownData.isInControl);
-    CHECK((out.ownData.mode == MODE_OFF) && (out.abortReason == ABORT_NONE) && (out.ownData.health == HEALTH_FAILED));
-    CHECK_NEAR(out.ownData.fuelFlow, 0.0F, 0.0F);
+    /* Restart of the channel while the engine runs. Two contents of the memory: as numbers NaN and 195.3 */
+    static const int patterns[] = {0xFF, 0x43};
+
+    for (uint32_t i = 0U; i < COUNT_OF(patterns); i++)
+    {
+        goToCruise();
+        memset(&out, patterns[i], sizeof(out));
+        memset(&app, patterns[i], sizeof(app));
+        eecAppInit(&app, true);
+        in.isOverspeedCoilOn = false;
+        eecAppStep(&app, &in, &out);
+        CHECK(areOff() && !out.isOverspeedCoilOn && !out.ownData.isInControl);
+        CHECK((out.ownData.mode == MODE_OFF) && (out.abortReason == ABORT_NONE) && (out.ownData.health == HEALTH_FAILED));
+        CHECK_NEAR(out.ownData.fuelFlow, 0.0F, 0.0F);
+    }
 }
 
 static void TC_HLR_003(void)
@@ -429,6 +435,13 @@ static void TC_HLR_013(void)
     CHECK(!out.isOverspeedCoilOn);
     step(1U);
     CHECK(out.isOverspeedCoilOn);
+    /* The channel is switched on during an overspeed: also 3 cycles */
+    powerUp();
+    setSignal(SIGNAL_N2, 110.0F, 110.0F);
+    step(2U);
+    CHECK(!out.isOverspeedCoilOn);
+    step(1U);
+    CHECK(out.isOverspeedCoilOn);
 }
 
 static void TC_HLR_014(void)
@@ -533,6 +546,14 @@ static void TC_HLR_018(void)
     CHECK(out.ownData.mode == MODE_TEST);
     in.isOverspeedCoilOn = false;
     eecAppStep(&app, &in, &out);
+    CHECK(isAborted(ABORT_TEST) && areOff());
+    /* Current only before the trip command */
+    goTo(MODE_TEST);
+    for (uint32_t i = 0U; i < 50U; i++)
+    {
+        in.isOverspeedCoilOn = (i < 2U);
+        eecAppStep(&app, &in, &out);
+    }
     CHECK(isAborted(ABORT_TEST) && areOff());
     /* The current is always there */
     powerUp();
@@ -1247,6 +1268,24 @@ static void TC_HLR_047(void)
         step(1U);
         CHECK(out.ownData.isInControl == isChannelA);
     }
+    /* The CCDL works: a wired discrete that is stuck has no effect */
+    powerUp();
+    in.isCrossInControl = true;
+    step(101U);
+    CHECK(out.ownData.isInControl);
+    powerUp();
+    in.crossData.health = HEALTH_FAILED;
+    eecAppInit(&app, false);
+    step(101U);
+    CHECK(out.ownData.isInControl);
+    in.crossData.health = HEALTH_GOOD;
+    in.isCrossInControl = true;
+    step(10U);
+    CHECK(out.ownData.isInControl);
+    in.crossData.isInControl = true;
+    in.isCrossInControl      = false;
+    step(1U);
+    CHECK(!out.ownData.isInControl);
 }
 
 static void TC_HLR_048(void)
@@ -1298,6 +1337,34 @@ static void TC_HLR_049(void)
     }
 }
 
+static void TC_HLR_050(void)
+{
+    /* Warm engine, 300 degC when the fuel is opened. This channel takes over in MODE_LIGHT and needs the same rise of 50 degC */
+    powerUp();
+    in.crossData.isInControl = true;
+    in.isCrossInControl      = true;
+    step(101U);
+    in.isMasterOn     = true;
+    in.crossData.mode = MODE_TEST;
+    step(50U);
+    in.crossData.mode = MODE_CRANK;
+    moveSignal(SIGNAL_ITT, 300.0F);
+    moveSignal(SIGNAL_N2, 20.0F);
+    in.crossData.mode     = MODE_LIGHT;
+    in.crossData.fuelFlow = 40.0F;
+    moveSignal(SIGNAL_ITT, 340.0F);
+    CHECK(!out.ownData.isInControl && (out.ownData.mode == MODE_LIGHT));
+    in.crossData.health      = HEALTH_FAILED;
+    in.crossData.isInControl = false;
+    in.isCrossInControl      = false;
+    step(5U);
+    CHECK(out.ownData.isInControl && (out.ownData.mode == MODE_LIGHT));
+    moveSignal(SIGNAL_ITT, 349.0F);
+    CHECK(out.ownData.mode == MODE_LIGHT);
+    moveSignal(SIGNAL_ITT, 350.0F);
+    CHECK(out.ownData.mode == MODE_ACCEL);
+}
+
 void testHlr(void)
 {
     static const testCase_t cases[] = {
@@ -1308,7 +1375,7 @@ void testHlr(void)
         CASE(TC_HLR_029), CASE(TC_HLR_030), CASE(TC_HLR_031), CASE(TC_HLR_032), CASE(TC_HLR_033), CASE(TC_HLR_034), CASE(TC_HLR_035),
         CASE(TC_HLR_036), CASE(TC_HLR_037), CASE(TC_HLR_038), CASE(TC_HLR_039), CASE(TC_HLR_040), CASE(TC_HLR_041), CASE(TC_HLR_042),
         CASE(TC_HLR_043), CASE(TC_HLR_044), CASE(TC_HLR_045), CASE(TC_HLR_046), CASE(TC_HLR_047), CASE(TC_HLR_048),
-        CASE(TC_HLR_049)};
+        CASE(TC_HLR_049), CASE(TC_HLR_050)};
 
     testRun(cases, COUNT_OF(cases));
 }
