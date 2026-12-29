@@ -992,7 +992,7 @@ static void TC_HLR_038(void)
         /* The largest ratio with 1000 kPa would be 400 kg/h */
         step(100U);
         CHECK(out.fuelFlow > 401.0F);
-        /* A smaller step is not affected, 79 % is 1 % below the demand */
+        /* A smaller step is not affected, N1 = 99 % is 1 % below the demand */
         moveSignal(SIGNAL_N1, 99.0F);
         CHECK_NEAR(fuelChange(), 0.25F, 0.01F);
         moveSignal(SIGNAL_TLA, 60.0F);
@@ -1125,8 +1125,8 @@ static void TC_HLR_044(void)
     CHECK(out.faults == 0x00F07FFFU);
 }
 
-/* Exhaustive check of the decision which channel is in control. Both channels run with all combinations of their health and of
- * the CCDL reception. The search covers every reachable state of the decision */
+/* Decision which channel is in control. Both channels run together, their health and the CCDL reception change at random. All
+ * transitions are checked by test/analysis/channel_states.c, here the complete software shows the same limits */
 typedef struct
 {
     eecApp_t      apps[2];
@@ -1219,7 +1219,7 @@ static void TC_HLR_045(void)
     CHECK(isFailedOff);
     CHECK(bothRunMax <= 3U);
     CHECK(noneRunMax <= 2U);
-    /* 96 states are reachable (see the SVR), the random walk has to visit all of them */
+    /* 96 states can be reached (test/analysis/channel_states.c), the random walk has to visit all of them */
     CHECK(stateCount == 96U);
 }
 

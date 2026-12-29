@@ -194,6 +194,14 @@ def step_tests():
     return '\n'.join(lines) + '\n'
 
 
+def step_channels():
+    """All states of the channel decision (HLR-CHN-007)."""
+    out = fresh('channels')
+    run(['gcc', *TEST_WARNINGS, '-O1', '-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-Isource',
+         'test/analysis/channel_states.c', 'source/channel_control.c', '-o', out / 'channels'])
+    return run([out / 'channels'])
+
+
 def step_coverage():
     """Structural coverage of the LLR tests and of the HLR tests, each measured with two tools."""
     lines, is_ok = [], True
@@ -348,11 +356,11 @@ def step_faults():
     return run([sys.executable, 'tools/mutate.py'], timeout=3600)
 
 
-STEPS = {'documents': step_documents, 'compile': step_compile, 'static': step_static, 'metrics': step_metrics, 'tests': step_tests,
+STEPS = {'documents': step_documents, 'compile': step_compile, 'static': step_static, 'metrics': step_metrics, 'tests': step_tests, 'channels': step_channels,
          'coverage': step_coverage, 'target': step_target, 'qemu': step_qemu, 'object': step_object, 'trace': step_trace,
          'faults': step_faults}
 # Steps of one group run at the same time, the groups one after the other
-GROUPS = [['documents', 'compile', 'static', 'metrics', 'tests', 'target'], ['coverage', 'qemu', 'object'], ['trace'], ['faults']]
+GROUPS = [['documents', 'compile', 'static', 'metrics', 'tests', 'channels', 'target'], ['coverage', 'qemu', 'object'], ['trace'], ['faults']]
 
 
 def main():

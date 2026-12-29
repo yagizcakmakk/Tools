@@ -98,7 +98,7 @@ Yazılımın bütün girdi ve çıktıları OS tarafından her çevrimde aktarı
 | Ateşleme, starter | – | kapalı, açık | Röleler |
 | Aşırı devir bobini | – | enerjisiz, enerjili (yakıtı keser) | Solenoid |
 | Yakıt debisi komutu | kg/h | 0 – 600 | Yakıt ölçme valfi |
-| Kanal verisi | – | girdideki karşı kanal verisiyle aynı | CCDL ve kablolu bit |
+| Kanal verisi | – | girdideki karşı kanal verisiyle aynı | CCDL. "Kontrolde" bilgisi ayrıca kablolu bit ve sürücü izni |
 | Durdurma nedeni | – | 0 – 9 | Uçak |
 | Arıza sözcüğü | – | 24 bit | Uçak, bakım |
 
@@ -113,7 +113,7 @@ Yazılımın doğruluğu bu maddelere dayanır. Gerçek projede her biri OS'in y
 | ASM-03 | Bellek ve işlemci hataları donanımda yakalanır (ECC, bekçi zamanlayıcı). Yakalanan hatada platform "sağlam değil" bildirilir ya da kanal yeniden başlar. | Donanım, OS |
 | ASM-04 | CCDL verisi CRC-32 ve çevrim sayacı taşır. Yalnızca karşı kanalın bir önceki çevrimine ait, doğru veri "geçerli" bildirilir. Veri geçersizse karşı algılayıcıların örnekleri de geçersizdir. | OS |
 | ASM-05 | İki kanalın çevrimleri birbirine göre en çok 1 ms kayar. | OS |
-| ASM-06 | Yakıt kesme valfi, hiçbir kanal sürmediğinde konumunu en az 50 ms korur ve en geç 80 ms içinde kapanır. | Donanım |
+| ASM-06 | Valf sürücüleri yalnızca kanal "kontrolde" bildirirken etkindir. Kontroldeki kanalın kapatma komutu yakıt kesme valfini en geç 15 ms içinde kapatır. Hiçbir kanal sürmediğinde valf konumunu en az 50 ms korur ve en geç 80 ms içinde kapanır. | Donanım |
 | ASM-07 | Ana anahtarın konumu birbirinden ayrı iki kontaktan okunur ve gürültüsü süzülür. Tek bir kontak ya da kablo arızası "kapalı" olarak okunmaz. Anahtar ayrıca alçak basınç yakıt valfini EEC'den bağımsız kapatır. | Uçak, OS |
 | ASM-08 | Bir sinyalin iki algılayıcısı ayrı kablo, bağlayıcı ve besleme kullanır. Yıldırım ya da HIRF gibi ortak bir olay iki hız algılayıcısını birden art arda 5 çevrim (50 ms) bozmaz. | Donanım |
 | ASM-09 | "Yakıt valfi sağlam değil" yalnızca kanal kontroldeyken ve valf komutu izlemediğinde bildirilir. | OS |
