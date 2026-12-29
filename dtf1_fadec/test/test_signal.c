@@ -353,12 +353,13 @@ static void TC_SIGNAL_014(void)
         run(4U, false);
         CHECK(!states[s].disagreement.isConfirmed);
         run(1U, false);
-        CHECK(states[s].disagreement.isConfirmed && signals[s].isValid);
+        /* Only PS3 is invalid during a disagreement */
+        CHECK(states[s].disagreement.isConfirmed && (signals[s].isValid == (s != SIGNAL_PS3)));
         setSample(s, value, value + limits[s].tolerance);
         run(99U, false);
-        CHECK(states[s].disagreement.isConfirmed);
+        CHECK(states[s].disagreement.isConfirmed && (signals[s].isValid == (s != SIGNAL_PS3)));
         run(1U, false);
-        CHECK(!states[s].disagreement.isConfirmed);
+        CHECK(!states[s].disagreement.isConfirmed && signals[s].isValid);
     }
 }
 

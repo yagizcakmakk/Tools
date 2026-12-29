@@ -159,22 +159,21 @@ static void TC_LOOP_005(void)
 
 static void TC_LOOP_006(void)
 {
-    /* Ratio of fuel flow and PS3 during fast lever movements */
+    /* Ratio of fuel flow and PS3 during fast lever movements. Without noise, to compare with the exact limits */
     uint32_t cyclesAtLimit = 0U;
 
     CHECK(simulationStartEngine(&sim, 0.0F));
+    sim.faults.noise = 0.0F;
+    simulationRun(&sim, 100U);
+    simulationClearStatistics(&sim);
     for (uint32_t i = 0U; i < 10U; i++)
     {
         simulationMoveLever(&sim, ((i % 2U) == 0U) ? 78.0F : 5.0F, 30U);
         for (uint32_t n = 0U; n < 250U; n++)
         {
-            const eecInputs_t *inputs = &sim.inputs[CHANNEL_A];
-            const float32_t    ps3    = inputs->sensors[SIGNAL_PS3][SENSOR_OWN].value;
-            const float32_t    fuel   = sim.outputs[CHANNEL_A].fuelFlow;
-
             simulationRun(&sim, 1U);
-            CHECK(sim.outputs[CHANNEL_A].fuelFlow >= (0.0999F * inputs->sensors[SIGNAL_PS3][SENSOR_OWN].value));
-            cyclesAtLimit += (fuel >= (0.339F * ps3)) ? 1U : 0U;
+            CHECK(sim.outputs[CHANNEL_A].fuelFlow >= (0.0999F * sim.engine.ps3));
+            cyclesAtLimit += (sim.outputs[CHANNEL_A].fuelFlow >= (0.339F * sim.engine.ps3)) ? 1U : 0U;
         }
     }
     CHECK(sim.statistics.ratioMax <= 1.0001F);
@@ -328,20 +327,26 @@ static void TC_LOOP_013(void)
 
 static void TC_LOOP_014(void)
 {
-    /* PS3 lost, then full lever */
-    float32_t fuel;
+    /* PS3 lost: slower acceleration, but still full control of the thrust */
+    float32_t time;
 
-    CHECK(simulationStartEngine(&sim, 40.0F));
+    CHECK(simulationStartEngine(&sim, 0.0F));
     setSensorFault(SIGNAL_PS3, CHANNEL_A, NAN);
     setSensorFault(SIGNAL_PS3, CHANNEL_B, NAN);
     simulationRun(&sim, SECONDS(1.0F));
-    fuel = sim.outputs[CHANNEL_A].fuelFlow;
     simulationClearStatistics(&sim);
     simulationMoveLever(&sim, 78.0F, 50U);
+    time = 0.5F + timeUntilN1(98.0F, true, 3000U);
+    CHECK(time <= 30.0F);
+    CHECK(sim.statistics.ratioMax <= 0.9F);
+    testReport("N1 from 28 % to 98 % without PS3", time, "s");
+    testReport("largest ratio of fuel flow and its limit without PS3", sim.statistics.ratioMax, "");
+    simulationRun(&sim, SECONDS(10.0F));
+    CHECK_NEAR(sim.engine.n1, 100.0F, 0.5F);
+    simulationMoveLever(&sim, 0.0F, 50U);
     simulationRun(&sim, SECONDS(20.0F));
     CHECK(isRunning());
-    CHECK(sim.statistics.fuelMax <= fuel);
-    CHECK(sim.engine.n1 < 73.0F);
+    CHECK_NEAR(sim.engine.n1, 28.0F, 0.5F);
 }
 
 static void TC_LOOP_015(void)
@@ -594,24 +599,51 @@ static uint32_t draw(uint32_t count)
     return (state >> 16U) % count;
 }
 
+/* N1 demand, table F-2 of the SRD */
+static float32_t demandOf(float32_t tla)
+{
+    static const float32_t points[][2] = {{0.0F, 28.0F}, {20.0F, 50.0F}, {40.0F, 72.0F}, {60.0F, 88.0F}, {78.0F, 100.0F}};
+    uint32_t               i           = 1U;
+
+    while ((i < (COUNT_OF(points) - 1U)) && (tla > points[i][0]))
+    {
+        i++;
+    }
+    return points[i - 1U][1]
+           + ((points[i][1] - points[i - 1U][1]) * (tla - points[i - 1U][0]) / (points[i][0] - points[i - 1U][0]));
+}
+
+/* Engine at a random lever position with a random lever movement a random time ago */
+static void startRandom(void)
+{
+    float32_t tla    = (float32_t)draw(79U);
+    uint32_t  cycles;
+
+    CHECK(simulationStartEngine(&sim, tla));
+    tla    = (float32_t)draw(79U);
+    cycles = 20U + draw(200U);
+    simulationMoveLever(&sim, tla, cycles);
+    simulationRun(&sim, draw(400U));
+}
+
 static void TC_LOOP_026(void)
 {
-    /* Random single faults at random lever positions and times: the engine keeps running, N1 stays near the demand */
-    uint32_t stops = 0U;
+    /* Random single faults that the software can detect: the engine keeps running, N1 is right again after 20 s */
+    float32_t deviation = 0.0F;
 
     for (uint32_t i = 0U; i < 60U; i++)
     {
         const uint32_t channel = draw(2U);
         const uint32_t kind    = draw(9U);
+        const uint32_t cycles  = 20U + draw(200U);
+        const float32_t tla    = (float32_t)draw(79U);
 
-        (void)simulationStartEngine(&sim, (float32_t)draw(79U));
-        simulationMoveLever(&sim, (float32_t)draw(79U), 20U + draw(200U));
-        simulationRun(&sim, draw(400U));
+        startRandom();
         if (kind < SIGNAL_COUNT)
         {
-            static const float32_t span[SIGNAL_COUNT] = {130.0F, 130.0F, 1200.0F, 2500.0F, 82.0F};
+            static const float32_t outOfRange[] = {-1.0F, 131.0F, 1201.0F, 9.0F, 83.0F};
 
-            setSensorFault(kind, channel, span[kind] * (float32_t)draw(101U) / 100.0F);
+            setSensorFault(kind, channel, (draw(2U) == 0U) ? NAN : outOfRange[kind]);
         }
         else if (kind == 5U)
         {
@@ -629,13 +661,94 @@ static void TC_LOOP_026(void)
         {
             sim.faults.isValveDriverFaulty[channel] = true;
         }
-        simulationMoveLever(&sim, (float32_t)draw(79U), 20U + draw(200U));
+        simulationMoveLever(&sim, tla, cycles);
         simulationRun(&sim, SECONDS(20.0F));
-        stops += isRunning() ? 0U : 1U;
+        CHECK(isRunning());
         CHECK((sim.statistics.bothRun <= 3U) && (sim.statistics.noneRun <= 5U) && (sim.statistics.changes <= 1U));
         CHECK((sim.statistics.n1Max <= 101.0F) && (sim.statistics.n2Max <= 102.0F));
+        deviation = fmaxf(deviation, fabsf(sim.engine.n1 - demandOf(tla)));
     }
-    CHECK(stops == 0U);
+    CHECK(deviation <= 1.0F);
+    testReport("largest deviation of N1 after random detectable faults", deviation, "% N1");
+}
+
+static void TC_LOOP_027(void)
+{
+    /* One sensor stays at its last value or drifts away, both inside of the range. The lever moves at the same time */
+    static const float32_t drift[SIGNAL_COUNT]     = {0.02F, 0.02F, 0.2F, 2.0F, 0.02F};
+    static const float32_t limits[SIGNAL_COUNT][2] = {{0.0F, 130.0F}, {0.0F, 130.0F}, {-60.0F, 1200.0F}, {10.0F, 2500.0F}, {-2.0F, 82.0F}};
+    float32_t              above = 0.0F;
+    float32_t              n1Min = 100.0F;
+
+    for (uint32_t i = 0U; i < (3U * 4U * SIGNAL_COUNT); i++)
+    {
+        const uint32_t  signal  = i % SIGNAL_COUNT;
+        const uint32_t  channel = draw(2U);
+        const float32_t rate    = drift[signal] * ((float32_t)((i / SIGNAL_COUNT) % 3U) - 1.0F); /* Down, constant, up */
+        const float32_t tla     = (float32_t)draw(79U);
+        float32_t       start;
+        float32_t       value;
+
+        startRandom();
+        start = sim.tla;
+        value = sim.inputs[channel].sensors[signal][SENSOR_OWN].value;
+        for (uint32_t n = 1U; n <= 6000U; n++)
+        {
+            value = fminf(fmaxf(value + rate, limits[signal][0]), limits[signal][1]);
+            setSensorFault(signal, channel, value);
+            sim.tla = (n <= 100U) ? (start + ((tla - start) * (float32_t)n / 100.0F)) : tla;
+            simulationRun(&sim, 1U);
+            if (n == 2000U)
+            {
+                /* The lever movement is over */
+                simulationClearStatistics(&sim);
+            }
+        }
+        CHECK(isRunning());
+        above = fmaxf(above, sim.statistics.n1Max - demandOf(tla));
+        n1Min = fminf(n1Min, sim.statistics.n1Min);
+    }
+    CHECK(above <= 2.0F);
+    CHECK(n1Min >= 20.0F);
+    testReport("largest N1 above the demand with a sensor that is wrong inside of its range", above, "% N1");
+    testReport("smallest N1 with a sensor that is wrong inside of its range", n1Min, "%");
+}
+
+static void TC_LOOP_028(void)
+{
+    /* One PS3 sensor frozen at idle: the engine still reaches its full thrust */
+    for (uint32_t c = 0U; c < 2U; c++)
+    {
+        CHECK(simulationStartEngine(&sim, 0.0F));
+        setSensorFault(SIGNAL_PS3, c, sim.engine.ps3);
+        simulationMoveLever(&sim, 78.0F, 50U);
+        CHECK(timeUntilN1(98.0F, true, 3000U) <= 30.0F);
+        CHECK(sim.statistics.ratioMax <= 1.02F);
+        CHECK(isRunning());
+    }
+}
+
+static void TC_LOOP_029(void)
+{
+    /* Twice the largest sensor noise: no fault, small error at idle, at cruise and at take-off */
+    static const float32_t points[][2] = {{0.0F, 28.0F}, {40.0F, 72.0F}, {78.0F, 100.0F}};
+    float32_t              errorMax    = 0.0F;
+
+    for (uint32_t i = 0U; i < COUNT_OF(points); i++)
+    {
+        CHECK(simulationStartEngine(&sim, points[i][0]));
+        sim.faults.noise = 2.0F;
+        simulationRun(&sim, SECONDS(10.0F));
+        for (uint32_t n = 0U; n < 3000U; n++)
+        {
+            simulationRun(&sim, 1U);
+            errorMax = fmaxf(errorMax, fabsf(sim.engine.n1 - points[i][1]));
+        }
+        CHECK((sim.outputs[CHANNEL_A].faults == 0U) && (sim.outputs[CHANNEL_B].faults == 0U));
+        CHECK(isRunning() && (sim.statistics.changes == 0U));
+    }
+    CHECK(errorMax <= 0.5F);
+    testReport("largest error of N1 with twice the largest sensor noise", errorMax, "% N1");
 }
 
 void testLoop(void)
@@ -645,7 +758,8 @@ void testLoop(void)
         CASE(TC_LOOP_007), CASE(TC_LOOP_008), CASE(TC_LOOP_009), CASE(TC_LOOP_010), CASE(TC_LOOP_011), CASE(TC_LOOP_012),
         CASE(TC_LOOP_013), CASE(TC_LOOP_014), CASE(TC_LOOP_015), CASE(TC_LOOP_016), CASE(TC_LOOP_017), CASE(TC_LOOP_018),
         CASE(TC_LOOP_019), CASE(TC_LOOP_020), CASE(TC_LOOP_021), CASE(TC_LOOP_022), CASE(TC_LOOP_023), CASE(TC_LOOP_024),
-        CASE(TC_LOOP_025), CASE(TC_LOOP_026)};
+        CASE(TC_LOOP_025), CASE(TC_LOOP_026), CASE(TC_LOOP_027),
+        CASE(TC_LOOP_028), CASE(TC_LOOP_029)};
 
     testRun(cases, COUNT_OF(cases));
 }

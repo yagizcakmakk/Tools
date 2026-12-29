@@ -21,11 +21,17 @@ static void setSignals(float32_t n1, float32_t n2, float32_t itt, float32_t ps3,
     }
 }
 
-/* Stationary point in MODE_RUN: N1 is 1 % below the demand of 88 %, all limits are far away. The change is +0.25 kg/h */
+/* Fuel flow 300 kg/h, both speeds are steady */
+static void beginAt(float32_t n1, float32_t n2, float32_t itt, float32_t ps3, float32_t tla)
+{
+    setSignals(n1, n2, itt, ps3, tla);
+    state = (fuelState_t){300.0F, n1, n2};
+}
+
+/* Stationary point in MODE_RUN: N1 is 1 % below the demand of 88 %, all limits are far away. The step is +0.25 kg/h */
 static void begin(void)
 {
-    setSignals(87.0F, 90.0F, 700.0F, 1500.0F, 60.0F);
-    state = (fuelState_t){300.0F, 87.0F, 90.0F, 700.0F};
+    beginAt(87.0F, 90.0F, 700.0F, 1500.0F, 60.0F);
 }
 
 static float32_t run(engineMode_t mode)
@@ -41,7 +47,6 @@ static void TC_FUEL_001(void)
     CHECK_NEAR(state.fuelFlow, 0.0F, 0.0F);
     CHECK_NEAR(state.n1, 0.0F, 0.0F);
     CHECK_NEAR(state.n2, 0.0F, 0.0F);
-    CHECK_NEAR(state.itt, 0.0F, 0.0F);
 }
 
 static void TC_FUEL_002(void)
@@ -104,70 +109,59 @@ static void TC_FUEL_006(void)
 
 static void TC_FUEL_007(void)
 {
-    /* Moving signals: integral * error - proportional * change */
+    /* Damping: 16 kg/h per % of N1 change, 10 kg/h per % of N2 change */
     begin();
     state.n1 = 86.9F;
-    CHECK_NEAR(run(MODE_RUN), 300.0F + 0.25F - 1.8F, TOLERANCE);
+    CHECK_NEAR(run(MODE_RUN), 300.0F + 0.25F - 1.6F, TOLERANCE);
     begin();
     state.n1 = 87.1F;
-    CHECK_NEAR(run(MODE_RUN), 300.0F + 0.25F + 1.8F, TOLERANCE);
+    CHECK_NEAR(run(MODE_RUN), 300.0F + 0.25F + 1.6F, TOLERANCE);
+    begin();
+    state.n2 = 89.8F;
+    CHECK_NEAR(run(MODE_RUN), 300.0F + 0.25F - 2.0F, TOLERANCE);
+    begin();
+    state.n2 = 90.2F;
+    CHECK_NEAR(run(MODE_RUN), 300.0F + 0.25F + 2.0F, TOLERANCE);
 }
 
 static void TC_FUEL_008(void)
 {
-    begin();
-    signals[SIGNAL_N1].value = 60.0F;
-    state.n1                 = 60.0F;
-    signals[SIGNAL_N2].value = 101.5F;
-    state.n2                 = 101.0F;
-    CHECK_NEAR(run(MODE_RUN), 300.0F - 0.25F - 10.0F, TOLERANCE);
-    /* Steady at the limit: the fuel flow stays, although N1 asks for more */
-    begin();
-    signals[SIGNAL_N1].value = 60.0F;
-    state.n1                 = 60.0F;
-    signals[SIGNAL_N2].value = 101.0F;
-    state.n2                 = 101.0F;
-    CHECK_NEAR(run(MODE_RUN), 300.0F, TOLERANCE);
+    /* N2 near its limit of 101 %, the N1 error of 28 % asks for +7 kg/h */
+    static const float32_t points[][2] = {{93.0F, 307.0F}, {95.0F, 306.0F}, {100.5F, 300.5F}, {101.0F, 300.0F}, {103.0F, 298.0F}};
+
+    for (uint32_t i = 0U; i < COUNT_OF(points); i++)
+    {
+        beginAt(60.0F, points[i][0], 700.0F, 1500.0F, 60.0F);
+        CHECK_NEAR(run(MODE_RUN), points[i][1], TOLERANCE);
+    }
 }
 
 static void TC_FUEL_009(void)
 {
-    begin();
-    signals[SIGNAL_N1].value  = 60.0F;
-    state.n1                  = 60.0F;
-    signals[SIGNAL_ITT].value = 870.0F;
-    state.itt                 = 865.0F;
-    CHECK_NEAR(run(MODE_RUN), 300.0F - 0.3F - 4.0F, TOLERANCE);
-    begin();
-    signals[SIGNAL_N1].value  = 60.0F;
-    state.n1                  = 60.0F;
-    signals[SIGNAL_ITT].value = 860.0F;
-    state.itt                 = 860.0F;
-    CHECK_NEAR(run(MODE_RUN), 300.0F, TOLERANCE);
-    /* N1 above its demand: the N1 loop wins although ITT is above the limit */
-    begin();
-    signals[SIGNAL_N1].value  = 98.0F;
-    state.n1                  = 98.0F;
-    signals[SIGNAL_ITT].value = 861.0F;
-    state.itt                 = 861.0F;
-    CHECK_NEAR(run(MODE_RUN), 300.0F - 2.5F, TOLERANCE);
+    /* ITT near its limit of 860 degC, the N1 error of 28 % asks for +7 kg/h */
+    static const float32_t points[][2] = {{760.0F, 307.0F}, {850.0F, 300.8F}, {860.0F, 300.0F}, {885.0F, 298.0F}};
+
+    for (uint32_t i = 0U; i < COUNT_OF(points); i++)
+    {
+        beginAt(60.0F, 90.0F, points[i][0], 1500.0F, 60.0F);
+        CHECK_NEAR(run(MODE_RUN), points[i][1], TOLERANCE);
+    }
+    /* The smallest step wins: N1 -2.5, N2 -1, ITT -2. Then N1 +7, N2 -3, ITT -2 */
+    beginAt(98.0F, 102.0F, 885.0F, 1500.0F, 60.0F);
+    CHECK_NEAR(run(MODE_RUN), 297.5F, TOLERANCE);
+    beginAt(60.0F, 104.0F, 885.0F, 1500.0F, 60.0F);
+    CHECK_NEAR(run(MODE_RUN), 297.0F, TOLERANCE);
 }
 
 static void TC_FUEL_010(void)
 {
-    /* ITT invalid: demand not above 85 %, the ITT loop is off */
-    begin();
-    signals[SIGNAL_ITT]       = (sample_t){1100.0F, false};
-    signals[SIGNAL_TLA].value = 78.0F;
-    signals[SIGNAL_N1].value  = 84.0F;
-    state.n1                  = 84.0F;
+    /* ITT invalid: demand not above 85 %, no ITT limit */
+    beginAt(84.0F, 90.0F, 1100.0F, 1500.0F, 78.0F);
+    signals[SIGNAL_ITT].isValid = false;
     CHECK_NEAR(run(MODE_RUN), 300.25F, TOLERANCE);
     /* A smaller demand stays as it is */
-    begin();
+    beginAt(73.0F, 90.0F, 1100.0F, 1500.0F, 40.0F);
     signals[SIGNAL_ITT].isValid = false;
-    signals[SIGNAL_TLA].value   = 40.0F;
-    signals[SIGNAL_N1].value    = 73.0F;
-    state.n1                    = 73.0F;
     CHECK_NEAR(run(MODE_RUN), 299.75F, TOLERANCE);
 }
 
@@ -196,8 +190,12 @@ static void TC_FUEL_012(void)
         state.n2                  = points[i][0];
         state.fuelFlow            = largest - 0.1F;
         CHECK_NEAR(run(MODE_RUN), largest, TOLERANCE);
-        state.fuelFlow = largest - 0.3F;
-        CHECK_NEAR(run(MODE_RUN), largest - 0.05F, TOLERANCE);
+        if (points[i][0] >= 56.0F)
+        {
+            /* Below the largest ratio the step counts. The idle floor raises it for N2 < 56 % */
+            state.fuelFlow = largest - 0.3F;
+            CHECK_NEAR(run(MODE_RUN), largest - 0.05F, TOLERANCE);
+        }
     }
 }
 
@@ -214,13 +212,24 @@ static void TC_FUEL_013(void)
 
 static void TC_FUEL_014(void)
 {
-    begin();
-    signals[SIGNAL_PS3] = (sample_t){2000.0F, false};
-    CHECK_NEAR(run(MODE_RUN), 300.0F, 0.0F);
-    /* It may still fall, but not below 50 kg/h */
-    signals[SIGNAL_TLA].value = 0.0F;
-    CHECK_NEAR(run(MODE_RUN), 300.0F - (0.25F * 59.0F), TOLERANCE);
-    state.fuelFlow = 52.0F;
+    /* PS3 invalid: the step is not above 1 kg/h, the value of PS3 does not count */
+    static const float32_t points[][2] = {{60.0F, 301.0F}, {84.0F, 301.0F}, {87.0F, 300.25F}, {90.0F, 299.5F}};
+
+    for (uint32_t i = 0U; i < COUNT_OF(points); i++)
+    {
+        beginAt(points[i][0], 90.0F, 700.0F, 10.0F, 60.0F);
+        signals[SIGNAL_PS3].isValid = false;
+        CHECK_NEAR(run(MODE_RUN), points[i][1], TOLERANCE);
+    }
+    /* Damping as usual */
+    beginAt(60.0F, 90.0F, 700.0F, 2500.0F, 60.0F);
+    signals[SIGNAL_PS3].isValid = false;
+    state.n1                    = 59.8F;
+    CHECK_NEAR(run(MODE_RUN), 300.0F + 1.0F - 3.2F, TOLERANCE);
+    /* Not below 50 kg/h */
+    beginAt(87.0F, 90.0F, 700.0F, 1500.0F, 0.0F);
+    signals[SIGNAL_PS3].isValid = false;
+    state.fuelFlow              = 52.0F;
     CHECK_NEAR(run(MODE_RUN), 50.0F, 0.0F);
 }
 
@@ -263,14 +272,12 @@ static void TC_FUEL_017(void)
         (void)run(modes[i]);
         CHECK_NEAR(state.n1, 51.0F, 0.0F);
         CHECK_NEAR(state.n2, 61.0F, 0.0F);
-        CHECK_NEAR(state.itt, 710.0F, 0.0F);
     }
     begin();
     setSignals(52.0F, 62.0F, 720.0F, 1500.0F, 60.0F);
     fuelTrack(&state, signals, 200.0F);
     CHECK_NEAR(state.n1, 52.0F, 0.0F);
     CHECK_NEAR(state.n2, 62.0F, 0.0F);
-    CHECK_NEAR(state.itt, 720.0F, 0.0F);
 }
 
 static void TC_FUEL_018(void)
@@ -297,13 +304,49 @@ static void TC_FUEL_019(void)
     }
 }
 
+static void TC_FUEL_020(void)
+{
+    /* N1 sensor stuck at 90 %, demand 28 %: the N1 error asks for -15.5 kg/h, N2 decides below 71.5 % */
+    static const float32_t points[][2] = {{95.0F, 284.5F}, {57.0F, 299.0F}, {56.0F, 300.0F}, {55.0F, 301.0F}, {52.0F, 304.0F}};
+
+    for (uint32_t i = 0U; i < COUNT_OF(points); i++)
+    {
+        beginAt(90.0F, points[i][0], 700.0F, 1500.0F, 0.0F);
+        CHECK_NEAR(run(MODE_RUN), points[i][1], TOLERANCE);
+    }
+}
+
+static void TC_FUEL_021(void)
+{
+    /* N2 or ITT too high: these limits ask for less fuel, N1 decides. The demand is 88 % */
+    static const float32_t points[][4] = {
+        {26.0F, 125.0F, 700.0F, 299.75F}, {25.0F, 125.0F, 700.0F, 300.0F}, {24.0F, 125.0F, 700.0F, 300.25F}, {23.0F, 90.0F, 1200.0F, 300.5F}};
+
+    for (uint32_t i = 0U; i < COUNT_OF(points); i++)
+    {
+        beginAt(points[i][0], points[i][1], points[i][2], 1500.0F, 60.0F);
+        CHECK_NEAR(run(MODE_RUN), points[i][3], TOLERANCE);
+    }
+}
+
+static void TC_FUEL_022(void)
+{
+    /* The idle floor asks for +6 kg/h. Largest ratio and the largest step without PS3 stay in force */
+    beginAt(90.0F, 50.0F, 700.0F, 800.0F, 0.0F);
+    state.fuelFlow = 270.0F;
+    CHECK_NEAR(run(MODE_RUN), 272.0F, TOLERANCE);
+    beginAt(90.0F, 50.0F, 700.0F, 800.0F, 0.0F);
+    signals[SIGNAL_PS3].isValid = false;
+    CHECK_NEAR(run(MODE_RUN), 301.0F, TOLERANCE);
+}
+
 void testFuel(void)
 {
     static const testCase_t cases[] = {
         CASE(TC_FUEL_001), CASE(TC_FUEL_002), CASE(TC_FUEL_003), CASE(TC_FUEL_004), CASE(TC_FUEL_005), CASE(TC_FUEL_006),
         CASE(TC_FUEL_007), CASE(TC_FUEL_008), CASE(TC_FUEL_009), CASE(TC_FUEL_010), CASE(TC_FUEL_011), CASE(TC_FUEL_012),
         CASE(TC_FUEL_013), CASE(TC_FUEL_014), CASE(TC_FUEL_015), CASE(TC_FUEL_016), CASE(TC_FUEL_017), CASE(TC_FUEL_018),
-        CASE(TC_FUEL_019)};
+        CASE(TC_FUEL_019), CASE(TC_FUEL_020), CASE(TC_FUEL_021), CASE(TC_FUEL_022)};
 
     testRun(cases, COUNT_OF(cases));
 }

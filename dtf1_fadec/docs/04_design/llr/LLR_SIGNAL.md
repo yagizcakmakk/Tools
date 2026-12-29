@@ -55,6 +55,7 @@ This section describes module specific types to be used for software coding proc
 | `stepMax` | `float32_t` | Unit of the signal | Largest possible change between two cycles |
 | `tolerance` | `float32_t` | Unit of the signal | Largest normal difference of the two sensors |
 | `isHighSelected` | `bool` | false, true | true: the higher sensor is used, false: the lower one |
+| `isLostOnDisagreement` | `bool` | false, true | true: the signal is lost while the sensors disagree |
 
 ### sensorState\_t
 
@@ -91,7 +92,7 @@ This section describes global data dictionary and module function data dictionar
 
 | Data Name | Data Type | Initial Value | Data Range | Description |
 |---|---|---|---|---|
-| `signalLimits` | `static const signalLimits_t[SIGNAL_COUNT]` | `{ { 0.0F, 130.0F, 3.0F, 3.0F, true }, { 0.0F, 130.0F, 3.0F, 3.0F, true }, { -60.0F, 1200.0F, 20.0F, 40.0F, true }, { 10.0F, 2500.0F, 100.0F, 50.0F, false }, { -2.0F, 82.0F, 10.0F, 3.0F, false } }` | Defined in the type description | Limits of all signals, in the order of SIGNAL\_x |
+| `signalLimits` | `static const signalLimits_t[SIGNAL_COUNT]` | `{ { 0.0F, 130.0F, 3.0F, 3.0F, true, false }, { 0.0F, 130.0F, 3.0F, 3.0F, true, false }, { -60.0F, 1200.0F, 20.0F, 40.0F, true, false }, { 10.0F, 2500.0F, 100.0F, 50.0F, false, true }, { -2.0F, 82.0F, 10.0F, 3.0F, false, false } }` | Defined in the type description | Limits of all signals, in the order of SIGNAL\_x |
 
 ### 4.2 MODULE FUNCTIONS DATA DICTIONARY
 
@@ -322,10 +323,10 @@ This section describes global data dictionary and module function data dictionar
 
 - **Requirement ID:** `LLR-SIGNAL-009`
 - **Requirement Type:** Functional, Safety
-- **Requirement Description:** `signal->value`, `state->value` değeridir. `signal->isValid`, yalnızca iki algılayıcının arızası da kesinse false olur.
+- **Requirement Description:** `signal->value`, `state->value` değeridir. `signal->isValid` şu iki durumda false, diğer bütün durumlarda true olur: iki algılayıcının arızası da kesin ya da `isLostOnDisagreement` true ve uyuşmazlık kesin.
 - **Applies To:** AS (DTF1-AS-0100)
 - **Is Derived:** NO
-- **Rationale / Justification:** –
+- **Rationale / Justification:** `isLostOnDisagreement` yalnızca PS3 için true'dur. Takılı kalan bir PS3 algılayıcısı, küçük olan seçildiği için hızlanmayı tümüyle engellerdi.
 - **Is Robustness:** NO
 - **Trace Data:** HLR-SIG-010
 - **Verification Method:** Test

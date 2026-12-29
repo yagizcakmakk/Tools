@@ -136,7 +136,8 @@ static void TC_APP_004(void)
         app.signals[s].disagreement.isConfirmed = true;
         app.signals[s].disagreement.count       = 100U;
         step(1U);
-        CHECK(outputs.faults == ((uint32_t)1U << (15U + s)));
+        /* PS3 is lost while its sensors disagree */
+        CHECK(outputs.faults == (((uint32_t)1U << (15U + s)) | ((s == SIGNAL_PS3) ? ((uint32_t)1U << 13U) : 0U)));
     }
     begin(true, true, MODE_RUN);
     inputs.isCrossDataValid = false;

@@ -286,6 +286,28 @@ This section describes global data dictionary and module function data dictionar
 - **Return Value Type:** `float32_t`
 - **Return Value Description:** smaller value
 
+#### maxValue
+
+- **Function Name:** `maxValue`
+- **Function Description:** Returns the larger of two values.
+- **Linkage:** External
+
+**Function Parameters**
+
+| Parameter Name | Parameter Type | Direction | Parameter Valid Range | Parameter Description |
+|---|---|---|---|---|
+| `a` | `float32_t` | in | Any finite number | first value |
+| `b` | `float32_t` | in | Any finite number | second value |
+
+**Local Data**
+
+| Local Data Name | Local Data Type | Local Data Valid Range | Local Data Description |
+|---|---|---|---|
+| `result` | `float32_t` | -3.4028235E+38 .. 3.4028235E+38 | Larger value |
+
+- **Return Value Type:** `float32_t`
+- **Return Value Description:** larger value
+
 #### interpolate
 
 - **Function Name:** `interpolate`
@@ -379,7 +401,7 @@ This section describes global data dictionary and module function data dictionar
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
-- **Trace Data:** HLR-FUE-007, HLR-FUE-008, HLR-FUE-013
+- **Trace Data:** HLR-FUE-007, HLR-FUE-008, HLR-FUE-013, HLR-FUE-014
 - **Verification Method:** Test
 
 ### LLR-COMMON-005
@@ -452,4 +474,16 @@ This section describes global data dictionary and module function data dictionar
 - **Rationale / Justification:** 100'den 0'a inmek 100 iyi çevrim (1 s) sürer.
 - **Is Robustness:** NO
 - **Trace Data:** HLR-SIG-005, HLR-SIG-006, HLR-SIG-011
+- **Verification Method:** Test
+
+### LLR-COMMON-011
+
+- **Requirement ID:** `LLR-COMMON-011`
+- **Requirement Type:** Functional
+- **Requirement Description:** `maxValue`, `a` ve `b` değerlerinden büyük olanı döndürür.
+- **Applies To:** AS (DTF1-AS-0100)
+- **Is Derived:** NO
+- **Rationale / Justification:** –
+- **Is Robustness:** NO
+- **Trace Data:** HLR-FUE-016
 - **Verification Method:** Test

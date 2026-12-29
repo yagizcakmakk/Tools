@@ -116,11 +116,19 @@ static void TC_COMMON_010(void)
     CHECK((counter.count == 100U) && counter.isConfirmed);
 }
 
+static void TC_COMMON_011(void)
+{
+    CHECK_NEAR(maxValue(1.0F, 2.0F), 2.0F, 0.0F);
+    CHECK_NEAR(maxValue(2.0F, 1.0F), 2.0F, 0.0F);
+    CHECK_NEAR(maxValue(3.0F, 3.0F), 3.0F, 0.0F);
+    CHECK_NEAR(maxValue(-5.0F, -4.0F), -4.0F, 0.0F);
+}
+
 void testCommon(void)
 {
     static const testCase_t cases[] = {CASE(TC_COMMON_001), CASE(TC_COMMON_002), CASE(TC_COMMON_003), CASE(TC_COMMON_004),
                                        CASE(TC_COMMON_005), CASE(TC_COMMON_006), CASE(TC_COMMON_007), CASE(TC_COMMON_008),
-                                       CASE(TC_COMMON_009), CASE(TC_COMMON_010)};
+                                       CASE(TC_COMMON_009), CASE(TC_COMMON_010), CASE(TC_COMMON_011)};
 
     testRun(cases, COUNT_OF(cases));
 }

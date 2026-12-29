@@ -86,23 +86,44 @@ static void updateEngine(engine_t *engine, const faults_t *faults, float32_t val
     engine->itt += (ittTarget - engine->itt) * (DT / (engine->isBurning ? 0.5F : 4.0F));
 }
 
+/* Evenly distributed noise -1 .. 1 */
+static float32_t drawNoise(simulation_t *sim)
+{
+    sim->random = (sim->random * 1103515245U) + 12345U;
+    return ((float32_t)((sim->random >> 16U) & 0x7FFFU) / 16383.5F) - 1.0F;
+}
+
+/* Sample of a healthy sensor. The noise of the speeds is proportional, a standing spool reads exactly 0 */
+static float32_t readSensor(simulation_t *sim, uint32_t signal, float32_t value)
+{
+    static const float32_t amplitude[SIGNAL_COUNT] = {0.001F, 0.001F, 2.0F, 5.0F, 0.05F};
+    const float32_t        noise                   = sim->faults.noise * amplitude[signal] * drawNoise(sim);
+
+    return (signal < SPOOL_COUNT) ? (value * (1.0F + noise)) : (value + noise);
+}
+
 static void readSensors(simulation_t *sim)
 {
-    const float32_t values[SIGNAL_COUNT] = {sim->engine.n1, sim->engine.n2, sim->engine.itt,
-                                            sim->faults.ps3Factor * LOOKUP(ps3OverN2, sim->engine.n2), sim->tla};
+    const float32_t values[SIGNAL_COUNT] = {sim->engine.n1, sim->engine.n2, sim->engine.itt, sim->engine.ps3, sim->tla};
+    float32_t       samples[SIGNAL_COUNT][2];
 
+    for (uint32_t s = 0U; s < SIGNAL_COUNT; s++)
+    {
+        for (uint32_t c = 0U; c < 2U; c++)
+        {
+            samples[s][c] = sim->faults.isSensorBad[s][c] ? sim->faults.badValue[s][c] : readSensor(sim, s, values[s]);
+        }
+    }
     for (uint32_t c = 0U; c < 2U; c++)
     {
-        const uint32_t other      = 1U - c;
+        const uint32_t other       = 1U - c;
         const bool     isDataValid = !sim->faults.isLinkBroken[c] && !sim->faults.isChannelDead[other];
-        eecInputs_t   *inputs     = &sim->inputs[c];
+        eecInputs_t   *inputs      = &sim->inputs[c];
 
         for (uint32_t s = 0U; s < SIGNAL_COUNT; s++)
         {
-            inputs->sensors[s][SENSOR_OWN].value     = sim->faults.isSensorBad[s][c] ? sim->faults.badValue[s][c] : values[s];
-            inputs->sensors[s][SENSOR_OWN].isValid   = true;
-            inputs->sensors[s][SENSOR_CROSS].value   = sim->faults.isSensorBad[s][other] ? sim->faults.badValue[s][other] : values[s];
-            inputs->sensors[s][SENSOR_CROSS].isValid = isDataValid;
+            inputs->sensors[s][SENSOR_OWN]   = (sample_t){samples[s][c], true};
+            inputs->sensors[s][SENSOR_CROSS] = (sample_t){samples[s][other], isDataValid};
         }
         inputs->isMasterOn        = sim->isMasterOn;
         inputs->isPlatformOk      = !sim->faults.isPlatformFaulty[c];
@@ -120,6 +141,7 @@ void simulationInit(simulation_t *sim)
     sim->engine.itt        = 15.0F;
     sim->faults.n1Factor   = 1.0F;
     sim->faults.ps3Factor  = 1.0F;
+    sim->faults.noise      = 1.0F;
     sim->lastActive        = 2U;
     simulationResetChannel(sim, CHANNEL_A);
     simulationResetChannel(sim, CHANNEL_B);
@@ -207,14 +229,12 @@ static void updateStatistics(simulation_t *sim)
     KEEP_LARGER(statistics->noneRun, sim->none);
     if (active < 2U)
     {
-        const eecInputs_t *inputs = &sim->inputs[active];
-        const float32_t    fuel   = sim->outputs[active].fuelFlow;
+        const float32_t fuel = sim->outputs[active].fuelFlow;
 
         KEEP_LARGER(statistics->fuelMax, fuel);
         if ((sim->outputs[active].ownData.mode == MODE_RUN) && (fuel > 50.0F))
         {
-            const float32_t limit = LOOKUP(ratioOverN2, inputs->sensors[SIGNAL_N2][SENSOR_OWN].value)
-                                    * inputs->sensors[SIGNAL_PS3][SENSOR_OWN].value;
+            const float32_t limit = LOOKUP(ratioOverN2, sim->engine.n2) * sim->engine.ps3;
 
             KEEP_LARGER(statistics->ratioMax, fuel / limit);
         }
@@ -230,6 +250,7 @@ void simulationRun(simulation_t *sim, uint32_t cycles)
 {
     for (uint32_t i = 0U; i < cycles; i++)
     {
+        sim->engine.ps3 = sim->faults.ps3Factor * LOOKUP(ps3OverN2, sim->engine.n2);
         readSensors(sim);
         for (uint32_t c = 0U; c < 2U; c++)
         {

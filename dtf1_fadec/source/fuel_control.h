@@ -1,6 +1,6 @@
 /**
  * @file  fuel_control.h
- * @brief Fuel flow command: start schedule, N1 control and the limits of N2, ITT and fuel/air ratio.
+ * @brief Fuel flow command: start schedule, N1 control, idle floor and the limits of N2, ITT and fuel/air ratio.
  */
 #ifndef FUEL_CONTROL_H
 #define FUEL_CONTROL_H
@@ -13,7 +13,6 @@ typedef struct
     float32_t fuelFlow; /**< Command of the last cycle, kg/h @range 0.0 .. 600.0 */
     float32_t n1;       /**< N1 of the last cycle, % @range 0.0 .. 130.0 */
     float32_t n2;       /**< N2 of the last cycle, % @range 0.0 .. 130.0 */
-    float32_t itt;      /**< ITT of the last cycle, degC @range -60.0 .. 1200.0 */
 } fuelState_t;
 
 /**

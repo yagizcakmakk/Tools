@@ -16,6 +16,7 @@ typedef struct
     float32_t n1;        /* % */
     float32_t n2;        /* % */
     float32_t itt;       /* degC */
+    float32_t ps3;       /* kPa */
     float32_t fuelFlow;  /* kg/h at the nozzles */
     float32_t valve;     /* kg/h, position of the fuel metering valve */
     bool      isValveOpen;  /* Shut-off valve */
@@ -38,6 +39,7 @@ typedef struct
     float32_t drag;                                        /* Additional deceleration of N2, %/s */
     float32_t ps3Factor;                                   /* 1 = normal, a smaller value stands for a surge */
     float32_t n1Factor;                                    /* 1 = normal, a smaller value gives less N1 for the same N2 */
+    float32_t noise;                                       /* Sensor noise: 1 = largest value of ASM-15, 0 = none */
 } faults_t;
 
 /* What happened since simulationClearStatistics() */
@@ -48,7 +50,7 @@ typedef struct
     float32_t n2Max;
     float32_t ittMax;
     float32_t fuelMax;     /* Largest fuel flow command, kg/h */
-    float32_t ratioMax;    /* Largest quotient of fuel flow command and its limit in MODE_RUN, table F-3 */
+    float32_t ratioMax;    /* Largest quotient of fuel flow command and its limit in MODE_RUN (table F-3 with the real N2 and PS3) */
     uint32_t  bothRun;     /* Longest run of cycles with both channels in control */
     uint32_t  noneRun;     /* Longest run of cycles without a channel in control */
     uint32_t  changes;     /* Changes of the channel in control */
@@ -68,6 +70,7 @@ typedef struct
     uint32_t     both;        /* Current run of cycles with both channels in control */
     uint32_t     none;        /* Current run of cycles without a channel in control */
     uint32_t     lastActive;  /* Last channel that was in control alone */
+    uint32_t     random;      /* State of the noise generator */
 } simulation_t;
 
 /* Power-up of both channels with the engine at rest */

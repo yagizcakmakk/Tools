@@ -7,20 +7,21 @@
 /** Limits of one signal */
 typedef struct
 {
-    float32_t min;            /**< Smallest possible value @range Unit of the signal */
-    float32_t max;            /**< Largest possible value @range Unit of the signal */
-    float32_t stepMax;        /**< Largest possible change between two cycles @range Unit of the signal */
-    float32_t tolerance;      /**< Largest normal difference of the two sensors @range Unit of the signal */
-    bool      isHighSelected; /**< true: the higher sensor is used, false: the lower one @range false, true */
+    float32_t min;                  /**< Smallest possible value @range Unit of the signal */
+    float32_t max;                  /**< Largest possible value @range Unit of the signal */
+    float32_t stepMax;              /**< Largest possible change between two cycles @range Unit of the signal */
+    float32_t tolerance;            /**< Largest normal difference of the two sensors @range Unit of the signal */
+    bool      isHighSelected;       /**< true: the higher sensor is used, false: the lower one @range false, true */
+    bool      isLostOnDisagreement; /**< true: the signal is lost while the sensors disagree @range false, true */
 } signalLimits_t;
 
 /** Limits of all signals, in the order of SIGNAL_x */
 static const signalLimits_t signalLimits[SIGNAL_COUNT] = {
-    {0.0F, 130.0F, 3.0F, 3.0F, true},        /* SIGNAL_N1 */
-    {0.0F, 130.0F, 3.0F, 3.0F, true},        /* SIGNAL_N2 */
-    {-60.0F, 1200.0F, 20.0F, 40.0F, true},   /* SIGNAL_ITT */
-    {10.0F, 2500.0F, 100.0F, 50.0F, false},  /* SIGNAL_PS3 */
-    {-2.0F, 82.0F, 10.0F, 3.0F, false}       /* SIGNAL_TLA */
+    {0.0F, 130.0F, 3.0F, 3.0F, true, false},       /* SIGNAL_N1 */
+    {0.0F, 130.0F, 3.0F, 3.0F, true, false},       /* SIGNAL_N2 */
+    {-60.0F, 1200.0F, 20.0F, 40.0F, true, false},  /* SIGNAL_ITT */
+    {10.0F, 2500.0F, 100.0F, 50.0F, false, true},  /* SIGNAL_PS3 */
+    {-2.0F, 82.0F, 10.0F, 3.0F, false, false}      /* SIGNAL_TLA */
 };
 
 /**
@@ -116,7 +117,8 @@ static void updateSignal(signalState_t *state, const sample_t samples[SENSOR_COU
 
     /* LLR-SIGNAL-009 */
     signal->value   = state->value;
-    signal->isValid = !(ownSensor->fault.isConfirmed && crossSensor->fault.isConfirmed);
+    signal->isValid = !((ownSensor->fault.isConfirmed && crossSensor->fault.isConfirmed)
+                        || (limits->isLostOnDisagreement && state->disagreement.isConfirmed));
 }
 
 void signalInit(signalState_t states[SIGNAL_COUNT])

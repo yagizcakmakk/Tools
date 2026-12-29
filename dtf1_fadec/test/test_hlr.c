@@ -390,7 +390,8 @@ static void TC_HLR_012(void)
 {
     for (uint32_t s = 0U; s < SIGNAL_COUNT; s++)
     {
-        const float32_t normal = limits[s].normal;
+        const float32_t normal   = limits[s].normal;
+        const uint32_t  expected = BIT_DIFFERENT(s) | ((s == SIGNAL_PS3) ? BIT_LOST(s) : 0U);
 
         goTo(MODE_ACCEL);
         setSignal(s, normal - (limits[s].tolerance / 2.0F), normal + (limits[s].tolerance / 2.0F));
@@ -400,10 +401,10 @@ static void TC_HLR_012(void)
         step(4U);
         CHECK(out.faults == 0U);
         step(1U);
-        CHECK(out.faults == BIT_DIFFERENT(s));
+        CHECK(out.faults == expected);
         in.sensors[s][SENSOR_CROSS].value -= 0.01F;
         step(99U);
-        CHECK(out.faults == BIT_DIFFERENT(s));
+        CHECK(out.faults == expected);
         step(1U);
         CHECK(out.faults == 0U);
     }
@@ -592,16 +593,14 @@ static void TC_HLR_021(void)
     goTo(MODE_OFF);
     step(100U);
     CHECK(out.ownData.mode == MODE_OFF);
-    in.isMasterOn                                = true;
-    in.sensors[SIGNAL_ITT][SENSOR_OWN].isValid   = false;
-    in.sensors[SIGNAL_ITT][SENSOR_CROSS].isValid = false;
     goTo(MODE_OFF);
+    in.crossData.health                          = HEALTH_DEGRADED; /* This channel stays in control */
     in.sensors[SIGNAL_ITT][SENSOR_OWN].isValid   = false;
     in.sensors[SIGNAL_ITT][SENSOR_CROSS].isValid = false;
     step(5U);
     in.isMasterOn = true;
     step(100U);
-    CHECK(out.ownData.mode == MODE_OFF);
+    CHECK((out.ownData.mode == MODE_OFF) && out.ownData.isInControl);
     goTo(MODE_OFF);
     in.crossData = (channelData_t){HEALTH_GOOD, MODE_OFF, 0.0F, true, false};
     in.isCrossInControl   = true;
@@ -881,6 +880,8 @@ static void TC_HLR_034(void)
         moveSignal(SIGNAL_N1, 40.0F);
         step(500U);
         CHECK_NEAR(out.fuelFlow, points[i][1] * 1000.0F, 0.01F);
+        /* Below N2 = 56 % the idle floor raises the fuel flow (HLR-FUE-016) */
+        moveSignal(SIGNAL_N2, fmaxf(points[i][0], 60.0F));
         moveSignal(SIGNAL_TLA, 0.0F);
         moveSignal(SIGNAL_N1, 60.0F);
         step(500U);
@@ -948,25 +949,34 @@ static void TC_HLR_037(void)
 
 static void TC_HLR_038(void)
 {
-    /* PS3 lost: the fuel flow may fall, but not rise */
-    float32_t last;
-
-    goToCruise();
-    in.crossData.health = HEALTH_DEGRADED; /* This channel stays in control */
-    in.sensors[SIGNAL_PS3][SENSOR_OWN].isValid   = false;
-    in.sensors[SIGNAL_PS3][SENSOR_CROSS].isValid = false;
-    step(5U);
-    last = out.fuelFlow;
-    moveSignal(SIGNAL_TLA, 78.0F);
-    step(1000U);
-    CHECK_NEAR(out.fuelFlow, last, 0.0F);
-    moveSignal(SIGNAL_TLA, 40.0F);
-    step(10U);
-    CHECK(out.fuelFlow < last);
-    last = out.fuelFlow;
-    moveSignal(SIGNAL_TLA, 78.0F);
-    step(100U);
-    CHECK(out.fuelFlow <= last);
+    /* PS3 lost: the fuel flow rises by 1 kg/h per cycle at most. First both sensors fail, then they disagree */
+    for (uint32_t i = 0U; i < 2U; i++)
+    {
+        goToCruise();
+        in.crossData.health = HEALTH_DEGRADED; /* This channel stays in control */
+        moveSignal(SIGNAL_PS3, 1000.0F);
+        if (i == 0U)
+        {
+            in.sensors[SIGNAL_PS3][SENSOR_OWN].isValid   = false;
+            in.sensors[SIGNAL_PS3][SENSOR_CROSS].isValid = false;
+        }
+        else
+        {
+            in.sensors[SIGNAL_PS3][SENSOR_CROSS].value = 1051.0F;
+        }
+        step(5U);
+        CHECK((out.faults & BIT_LOST(SIGNAL_PS3)) != 0U);
+        moveSignal(SIGNAL_TLA, 78.0F);
+        CHECK_NEAR(fuelChange(), 1.0F, 0.01F);
+        /* The largest ratio with 1000 kPa would be 400 kg/h */
+        step(100U);
+        CHECK(out.fuelFlow > 401.0F);
+        /* A smaller step is not affected, 79 % is 1 % below the demand */
+        moveSignal(SIGNAL_N1, 99.0F);
+        CHECK_NEAR(fuelChange(), 0.25F, 0.01F);
+        moveSignal(SIGNAL_TLA, 60.0F);
+        CHECK_NEAR(fuelChange(), -2.75F, 0.01F);
+    }
 }
 
 static void TC_HLR_039(void)
@@ -1260,6 +1270,34 @@ static void TC_HLR_048(void)
     CHECK(isAborted(ABORT_LIGHT));
 }
 
+static void TC_HLR_049(void)
+{
+    /* Idle floor. The other signals ask for less fuel: N1 too high, then N2 too high, then ITT too high */
+    static const float32_t points[][5] = {/* N1, N2, ITT, TLA, change */
+                                          {80.0F, 55.0F, 600.0F, 0.0F, 1.0F},    {80.0F, 57.0F, 600.0F, 0.0F, -1.0F},
+                                          {24.0F, 105.0F, 600.0F, 40.0F, 0.25F}, {26.0F, 105.0F, 600.0F, 40.0F, -0.25F},
+                                          {24.0F, 90.0F, 1100.0F, 40.0F, 0.25F}, {26.0F, 90.0F, 1100.0F, 40.0F, -0.25F}};
+
+    for (uint32_t i = 0U; i < COUNT_OF(points); i++)
+    {
+        goToCruise();
+        moveSignal(SIGNAL_PS3, 1500.0F);
+        moveSignal(SIGNAL_TLA, points[i][3]);
+        moveSignal(SIGNAL_ITT, points[i][2]);
+        /* Just above the floor the fuel flow falls slowly to the middle of its range */
+        moveSignal(SIGNAL_N1, (points[i][0] < 30.0F) ? 30.0F : points[i][0]);
+        moveSignal(SIGNAL_N2, (points[i][1] < 60.0F) ? 60.0F : points[i][1]);
+        for (uint32_t n = 0U; (n < 1000U) && (out.fuelFlow > 350.0F); n++)
+        {
+            step(1U);
+        }
+        moveSignal(SIGNAL_N1, points[i][0]);
+        moveSignal(SIGNAL_N2, points[i][1]);
+        CHECK_NEAR(fuelChange(), points[i][4], 0.01F);
+        CHECK(out.ownData.mode == MODE_RUN);
+    }
+}
+
 void testHlr(void)
 {
     static const testCase_t cases[] = {
@@ -1269,7 +1307,8 @@ void testHlr(void)
         CASE(TC_HLR_022), CASE(TC_HLR_023), CASE(TC_HLR_024), CASE(TC_HLR_025), CASE(TC_HLR_026), CASE(TC_HLR_027), CASE(TC_HLR_028),
         CASE(TC_HLR_029), CASE(TC_HLR_030), CASE(TC_HLR_031), CASE(TC_HLR_032), CASE(TC_HLR_033), CASE(TC_HLR_034), CASE(TC_HLR_035),
         CASE(TC_HLR_036), CASE(TC_HLR_037), CASE(TC_HLR_038), CASE(TC_HLR_039), CASE(TC_HLR_040), CASE(TC_HLR_041), CASE(TC_HLR_042),
-        CASE(TC_HLR_043), CASE(TC_HLR_044), CASE(TC_HLR_045), CASE(TC_HLR_046), CASE(TC_HLR_047), CASE(TC_HLR_048)};
+        CASE(TC_HLR_043), CASE(TC_HLR_044), CASE(TC_HLR_045), CASE(TC_HLR_046), CASE(TC_HLR_047), CASE(TC_HLR_048),
+        CASE(TC_HLR_049)};
 
     testRun(cases, COUNT_OF(cases));
 }

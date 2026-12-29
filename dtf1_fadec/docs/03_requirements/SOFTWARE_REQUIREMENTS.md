@@ -13,7 +13,7 @@
 - "Yazılım", bir kanaldaki uygulama yazılımıdır (AS). İki kanal aynı yazılımı çalıştırır.
 - Sütunlar: **T** türetilmiş mi (E/H), **İz** karşılanan sistem gereksinimi, **D** doğrulama yöntemi (Test, Analysis, Review).
 - Çevrim 10 ms'dir. "Art arda n çevrim" n. çevrimin sonucunu da içerir.
-- *Kaybolmuş* sinyal, iki algılayıcısı da arızalı sayılan sinyaldir (HLR-SIG-010).
+- *Kaybolmuş* sinyal HLR-SIG-010'da tanımlıdır.
 - Girdi ve çıktı adları DTF1-SYS bölüm 4'tedir.
 
 ## 2. Genel (GEN)
@@ -47,10 +47,10 @@ Her sinyalin iki algılayıcısı vardır: kanalın kendi algılayıcısı ve CC
 | HLR-SIG-004 | Bir algılayıcı, art arda 5 çevrim (50 ms) hatalı örnek verdiğinde arızalı sayılacaktır. Aralıklı hatada arıza, hatalı çevrimlerin payı uzun süre 1/21'i aşarsa kesinleşecek, 1/21'in altında kalırsa kesinleşmeyecektir. | Functional, Safety | H | SYS-11, SYS-12 | Test | |
 | HLR-SIG-005 | Arızalı sayılan algılayıcının örnekleri motor durana kadar kullanılmayacaktır. OFF modunda art arda 100 çevrim (1 s) iyi örnek veren algılayıcı yeniden sağlam sayılacaktır. | Functional, Safety | E | SYS-11 | Test | Tek arızalı algılayıcı sabit bir değerde takılı kalabilir. Motor hızı o değerden geçerken 1 s uyuşma, arızalı algılayıcıyı sağlam gösterirdi; prototipte bu durum motoru durdurdu. |
 | HLR-SIG-006 | Bir sinyalin iki algılayıcısı da arızalıyken iki örnek de iyi aralıkta ve birbirinden en çok Tablo S-1'deki tolerans kadar farklıysa ve bu art arda 100 çevrim (1 s) sürerse iki algılayıcı da yeniden sağlam sayılacaktır. | Functional, Safety | H | SYS-22 | Test | |
-| HLR-SIG-007 | İki algılayıcının örneği de kullanılabilirse Tablo S-1'in son sütunundaki değer seçilecektir. | Functional, Safety | E | SYS-03, SYS-11 | Test | Seçim yönü, algılayıcılar ayrıştığında itkiyi artırmayan yöndür. |
+| HLR-SIG-007 | İki algılayıcının örneği de kullanılabilirse Tablo S-1'in son sütunundaki değer seçilecektir. | Functional, Safety | E | SYS-03, SYS-23 | Test | Seçim yönü, algılayıcılar ayrıştığında itkiyi artırmayan yöndür. |
 | HLR-SIG-008 | Yalnızca bir algılayıcının örneği kullanılabilirse o örnek seçilecektir. | Functional, Safety | H | SYS-11 | Test | |
 | HLR-SIG-009 | Hiçbir örnek kullanılamıyorsa son seçilen değer korunacaktır. | Functional, Safety | H | SYS-11 | Test | |
-| HLR-SIG-010 | İki algılayıcısı da arızalı olan sinyal kaybolmuş sayılacaktır. | Functional, Safety | H | SYS-12, SYS-13, SYS-14, SYS-15 | Test | |
+| HLR-SIG-010 | İki algılayıcısı da arızalı olan sinyal kaybolmuş sayılacaktır. PS3, iki algılayıcısının uyuşmazlığı bildirildiği sürece de (HLR-SIG-011) kaybolmuş sayılacaktır. | Functional, Safety | H | SYS-12, SYS-13, SYS-14, SYS-15, SYS-23 | Test | |
 | HLR-SIG-011 | Kullanılabilir iki örnek arasındaki fark art arda 5 çevrim (50 ms) Tablo S-1'deki toleransı aşarsa uyuşmazlık bildirilecek, art arda 100 çevrim (1 s) toleransın içinde kalırsa bildirim kalkacaktır. | Functional | H | SYS-19 | Test | |
 | HLR-SIG-012 | Açılıştan sonra bütün algılayıcılar, art arda 100 çevrim (1 s) iyi örnek verene kadar arızalı sayılacaktır. | Functional, Safety | H | SYS-20 | Test | |
 
@@ -129,17 +129,19 @@ Tablolarda noktalar arasında doğrusal enterpolasyon yapılır, tablonun dış�
 | HLR-FUE-002 | LIGHT modunda yakıt komutu 40 kg/h olacaktır. | Functional | H | SYS-06 | Test | |
 | HLR-FUE-003 | ACCEL modunda yakıt komutu N2'ye göre Tablo F-1'den alınacaktır. | Functional | H | SYS-06, SYS-07 | Test | |
 | HLR-FUE-004 | RUN modunda N1 isteği gaz kolu açısına göre Tablo F-2'den alınacaktır. | Functional | H | SYS-01 | Test | |
-| HLR-FUE-005 | RUN modunda, hiçbir sınır devrede değilken, N1 kararlı durumda isteğin ±%0,5 N1 yakınında olacaktır. | Performance | H | SYS-01 | Test | |
+| HLR-FUE-005 | RUN modunda, hiçbir sınır devrede değilken, N1 kararlı durumda isteğin ±%0,5 N1 yakınında olacaktır. Bu, ASM-15'teki algılayıcı gürültüsü altında da geçerlidir. | Performance | H | SYS-01 | Test | |
 | HLR-FUE-006 | Rölantideyken kol 0,5 s içinde 78 dereceye itildiğinde N1 en geç 5 s sonra %98'e ulaşacak, isteği en çok %1 N1 aşacaktır. Kol 0,5 s içinde rölantiye çekildiğinde N1 isteğin en çok %1 N1 altına inecektir. | Performance | H | SYS-02 | Test | |
 | HLR-FUE-007 | RUN modunda N2, kararlı durumda %101,2'yi, geçişlerde %102'yi aşmayacaktır. | Performance, Safety | H | SYS-03 | Test | |
 | HLR-FUE-008 | RUN modunda ITT, kararlı durumda 862 °C'yi, geçişlerde 885 °C'yi aşmayacaktır. | Performance, Safety | H | SYS-03 | Test | |
 | HLR-FUE-009 | RUN modunda yakıt komutu, N2'ye göre Tablo F-3'ten alınan oran ile PS3'ün çarpımını aşmayacaktır. | Functional, Safety | H | SYS-04 | Test | |
 | HLR-FUE-010 | RUN modunda yakıt komutu 0,10 kg/h / kPa ile PS3'ün çarpımından küçük olmayacaktır. | Functional, Safety | H | SYS-04 | Test | |
-| HLR-FUE-011 | RUN modunda yakıt komutu 50 – 600 kg/h aralığında kalacaktır. Bu gereksinim HLR-FUE-009, 010 ve 014'ten önceliklidir. | Functional, Safety | H | SYS-05 | Test | |
+| HLR-FUE-011 | RUN modunda yakıt komutu 50 – 600 kg/h aralığında kalacaktır. Bu gereksinim HLR-FUE-009, 010, 014 ve 016'dan önceliklidir. | Functional, Safety | H | SYS-05 | Test | |
 | HLR-FUE-012 | Bir sınır devredeyken diğer kontrol hedeflerinin hatası birikmeyecektir: N1 düşmüyorken N1 isteği ölçülen N1'in altına indiği çevrimde yakıt komutu azalacaktır. | Functional, Safety | E | SYS-02, SYS-03 | Test | Biriken hata, sınırdan çıkışta itkiyi istek dışı yüksek tutardı. |
 | HLR-FUE-013 | RUN modunda ITT kaybolmuşsa N1 isteği %85 ile sınırlanacak ve ITT sınırı kullanılmayacaktır. | Functional, Safety | H | SYS-13 | Test | |
-| HLR-FUE-014 | RUN modunda PS3 kaybolmuşsa yakıt komutu bir önceki çevrimin komutunu aşmayacaktır. | Functional, Safety | H | SYS-14 | Test | |
+| HLR-FUE-014 | RUN modunda PS3 kaybolmuşsa HLR-FUE-009 ve 010 uygulanmayacak, yakıt komutu N1 ve N2 düşmüyorken bir çevrimde en çok 1 kg/h artacaktır. | Functional, Safety | H | SYS-14 | Test | |
 | HLR-FUE-015 | RUN modunda TLA kaybolmuşsa N1 isteği %28 olacaktır. | Functional, Safety | H | SYS-15 | Test | |
+| HLR-FUE-016 | RUN modunda N1 %25'in ya da N2 %56'nın altındayken ve hızlar yükselmiyorken yakıt komutu; N1 isteği, N2 sınırı ve ITT sınırı ne isterse istesin, her çevrimde artırılacaktır. HLR-FUE-009, 011 ve 014 bu gereksinimden önceliklidir. | Functional, Safety | H | SYS-23 | Test | Aralığının içinde yüksek okuyan tek bir N1, N2 ya da ITT algılayıcısı, yakıtı alev sönene kadar azaltırdı. |
+| HLR-FUE-017 | RUN modunda tek bir algılayıcı aralığının içinde takılı kaldığında ya da kaydığında motor RUN modunda kalacak ve N1, isteği en çok %2 aşacaktır. | Performance, Safety | H | SYS-23 | Test | |
 
 ## 7. Kanal kontrolü (CHN)
 

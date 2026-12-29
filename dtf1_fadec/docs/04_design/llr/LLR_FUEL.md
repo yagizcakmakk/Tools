@@ -10,7 +10,7 @@
 
 ## 1. MODULE DESCRIPTION
 
-Yakıt debisi komutu: çalıştırma tablosu, N1 kontrolü, N2, ITT ve yakıt/PS3 oranı sınırları, yedek kanalda komutun izlenmesi.
+Yakıt debisi komutu: çalıştırma tablosu, N1 kontrolü, N2, ITT ve yakıt/PS3 oranı sınırları, rölanti tabanı, yedek kanalda komutun izlenmesi.
 
 | Source files | Header files |
 |---|---|
@@ -40,19 +40,6 @@ Yakıt debisi komutu: çalıştırma tablosu, N1 kontrolü, N2, ITT ve yakıt/PS
 
 This section describes module specific types to be used for software coding process from low level requirements.
 
-### loopGains\_t
-
-- **Type Name:** `loopGains_t (struct)`
-- **Type Description:** Gains of one control loop, per cycle of 10 ms
-- **File:** `fuel_control.c`
-
-**Data Members**
-
-| Data Member Name | Data Member Type | Data Member Valid Range | Data Member Description |
-|---|---|---|---|
-| `integral` | `float32_t` | \> 0.0 | Fuel flow change per cycle and unit of control error |
-| `proportional` | `float32_t` | \> 0.0 | Fuel flow change per unit of signal change |
-
 ### fuelState\_t
 
 - **Type Name:** `fuelState_t (struct)`
@@ -66,7 +53,6 @@ This section describes module specific types to be used for software coding proc
 | `fuelFlow` | `float32_t` | 0.0 .. 600.0 | Command of the last cycle, kg/h |
 | `n1` | `float32_t` | 0.0 .. 130.0 | N1 of the last cycle, % |
 | `n2` | `float32_t` | 0.0 .. 130.0 | N2 of the last cycle, % |
-| `itt` | `float32_t` | -60.0 .. 1200.0 | ITT of the last cycle, degC |
 
 ## 4. DATA DICTIONARY
 
@@ -83,38 +69,67 @@ This section describes global data dictionary and module function data dictionar
 | `N1_ITT_LOST_MAX` | `define` | `(85.0F)` | Constant | Largest N1 demand without a valid ITT, % |
 | `N2_LIMIT` | `define` | `(101.0F)` | Constant | Largest N2 in MODE\_RUN, % |
 | `ITT_LIMIT` | `define` | `(860.0F)` | Constant | Largest ITT in MODE\_RUN, degC |
+| `N1_FLOOR` | `define` | `(25.0F)` | Constant | N1 that demand and limits must not go below, % |
+| `N2_FLOOR` | `define` | `(56.0F)` | Constant | N2 that demand and limits must not go below, % |
 | `RATIO_MIN` | `define` | `(0.10F)` | Constant | Smallest ratio of fuel flow and PS3, kg/h per kPa |
+| `N1_GAIN` | `define` | `(0.25F)` | Constant | Fuel flow step per cycle for 1 % N1 error, kg/h |
+| `N2_GAIN` | `define` | `(1.0F)` | Constant | Fuel flow step per cycle for 1 % N2 error, kg/h |
+| `ITT_GAIN` | `define` | `(0.08F)` | Constant | Fuel flow step per cycle for 1 degC ITT error, kg/h |
+| `STEP_PS3_LOST` | `define` | `(1.0F)` | Constant | Largest fuel flow step per cycle without a valid PS3, kg/h |
+| `N1_DAMPING` | `define` | `(16.0F)` | Constant | Fuel flow reduction for 1 % rise of N1, kg/h |
+| `N2_DAMPING` | `define` | `(10.0F)` | Constant | Fuel flow reduction for 1 % rise of N2, kg/h |
 | `DEMAND_POINTS` | `define` | `(5U)` | Constant | Points of the N1 demand table |
 | `START_POINTS` | `define` | `(3U)` | Constant | Points of the start fuel table |
 | `RATIO_POINTS` | `define` | `(4U)` | Constant | Points of the largest fuel/air ratio table |
-| `n1Gains` | `static const loopGains_t` | `{ 0.25F, 18.0F }` | Defined in the type description | N1 control, kg/h per % |
-| `n2Gains` | `static const loopGains_t` | `{ 0.50F, 20.0F }` | Defined in the type description | N2 limit, kg/h per % |
-| `ittGains` | `static const loopGains_t` | `{ 0.03F, 0.8F }` | Defined in the type description | ITT limit, kg/h per degC |
 | `demandTable` | `static const tablePoint_t[DEMAND_POINTS]` | `{ { 0.0F, 28.0F }, { 20.0F, 50.0F }, { 40.0F, 72.0F }, { 60.0F, 88.0F }, { 78.0F, 100.0F } }` | See COMMON LLR | N1 demand (%) over thrust lever angle (deg) |
 | `startTable` | `static const tablePoint_t[START_POINTS]` | `{ { 20.0F, 45.0F }, { 40.0F, 65.0F }, { 58.0F, 95.0F } }` | See COMMON LLR | Fuel flow in MODE\_ACCEL (kg/h) over N2 (%) |
 | `ratioTable` | `static const tablePoint_t[RATIO_POINTS]` | `{ { 50.0F, 0.34F }, { 70.0F, 0.40F }, { 90.0F, 0.40F }, { 100.0F, 0.36F } }` | See COMMON LLR | Largest ratio of fuel flow and PS3 (kg/h per kPa) over N2 (%) |
 
 ### 4.2 MODULE FUNCTIONS DATA DICTIONARY
 
-#### calculateChange
+#### calculateDemand
 
-- **Function Name:** `calculateChange`
-- **Function Description:** Calculates the fuel flow change that one control loop asks for.
+- **Function Name:** `calculateDemand`
+- **Function Description:** Calculates the N1 demand.
 - **Linkage:** Internal
 
 **Function Parameters**
 
 | Parameter Name | Parameter Type | Direction | Parameter Valid Range | Parameter Description |
 |---|---|---|---|---|
-| `setpoint` | `float32_t` | in | Unit of the signal | set point or limit of the signal |
-| `value` | `float32_t` | in | Unit of the signal | signal in this cycle |
-| `lastValue` | `float32_t` | in | Unit of the signal | signal in the last cycle |
-| `gains` | `const loopGains_t *` | in | Not NULL | gains of the loop |
+| `signals` | `const sample_t[SIGNAL_COUNT]` | in | SIGNAL\_COUNT elements | selected signals |
 
-- **Local Data:** None
+**Local Data**
+
+| Local Data Name | Local Data Type | Local Data Valid Range | Local Data Description |
+|---|---|---|---|
+| `demand` | `float32_t` | 28.0 .. 100.0 | N1 demand, % |
 
 - **Return Value Type:** `float32_t`
-- **Return Value Description:** fuel flow change, kg/h
+- **Return Value Description:** N1 demand, %
+
+#### calculateStep
+
+- **Function Name:** `calculateStep`
+- **Function Description:** Calculates the fuel flow step that demand, limits and idle floor ask for. Only the errors are compared. The damping is added later, otherwise the sensor noise would lower the thrust.
+- **Linkage:** Internal
+
+**Function Parameters**
+
+| Parameter Name | Parameter Type | Direction | Parameter Valid Range | Parameter Description |
+|---|---|---|---|---|
+| `signals` | `const sample_t[SIGNAL_COUNT]` | in | SIGNAL\_COUNT elements | selected signals |
+
+**Local Data**
+
+| Local Data Name | Local Data Type | Local Data Valid Range | Local Data Description |
+|---|---|---|---|
+| `n1` | `const float32_t` | 0.0 .. 130.0 | N1, % |
+| `n2` | `const float32_t` | 0.0 .. 130.0 | N2, % |
+| `step` | `float32_t` | -29.0 .. 56.0 | Fuel flow step, kg/h |
+
+- **Return Value Type:** `float32_t`
+- **Return Value Description:** fuel flow step of this cycle, kg/h
 
 #### controlThrust
 
@@ -135,20 +150,16 @@ This section describes global data dictionary and module function data dictionar
 |---|---|---|---|
 | `n1` | `const float32_t` | 0.0 .. 130.0 | N1, % |
 | `n2` | `const float32_t` | 0.0 .. 130.0 | N2, % |
-| `itt` | `const float32_t` | -60.0 .. 1200.0 | ITT, degC |
-| `ps3` | `const float32_t` | 10.0 .. 2500.0 | PS3, kPa |
-| `demand` | `float32_t` | 28.0 .. 100.0 | N1 demand, % |
-| `change` | `float32_t` | Any finite number | Fuel flow change, kg/h |
-| `lower` | `float32_t` | 1.0 .. 250.0 | Smallest allowed fuel flow, kg/h |
-| `upper` | `float32_t` | 0.0 .. 850.0 | Largest allowed fuel flow, kg/h |
+| `ps3` | `const float32_t` | 0.0 .. 2500.0 | PS3, kPa |
+| `fuelFlow` | `float32_t` | -3410.0 .. 4040.0 | Fuel flow command, kg/h |
 
 - **Return Value Type:** `float32_t`
 - **Return Value Description:** fuel flow command, kg/h
 
-#### storeSignals
+#### storeSpeeds
 
-- **Function Name:** `storeSignals`
-- **Function Description:** Stores the signals for the next cycle.
+- **Function Name:** `storeSpeeds`
+- **Function Description:** Stores the speeds for the next cycle.
 - **Linkage:** Internal
 
 **Function Parameters**
@@ -222,7 +233,7 @@ This section describes global data dictionary and module function data dictionar
 
 - **Requirement ID:** `LLR-FUEL-001`
 - **Requirement Type:** Functional, Safety
-- **Requirement Description:** `fuelInit`, `fuelFlow`, `n1`, `n2` ve `itt` değerlerini 0 yapar.
+- **Requirement Description:** `fuelInit`, `fuelFlow`, `n1` ve `n2` değerlerini 0 yapar.
 - **Applies To:** AS (DTF1-AS-0100)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
@@ -305,32 +316,32 @@ This section describes global data dictionary and module function data dictionar
 ### LLR-FUEL-008
 
 - **Requirement ID:** `LLR-FUEL-008`
-- **Requirement Type:** Functional
-- **Requirement Description:** Bir kontrol döngüsünün istediği yakıt değişimi şudur: `change = integral * (setpoint - value) - proportional * (value - lastValue)`. `lastValue` bir önceki çevrimin değeridir. Kazançlar: N1 0,25 ve 18,0; N2 0,50 ve 20,0; ITT 0,03 ve 0,8.
+- **Requirement Type:** Functional, Safety
+- **Requirement Description:** MODE_RUN'da yakıt adımı şu değerlerin en küçüğüdür: `0,25 * (N1 isteği - N1)`, `1,0 * (101,0 - N2)` ve ITT geçerliyse `0,08 * (860,0 - ITT)`.
 - **Applies To:** AS (DTF1-AS-0100)
 - **Is Derived:** NO
-- **Rationale / Justification:** Artımsal PI yapısı. Orantılı kısım hataya değil ölçülen değere uygulanır, bu yüzden kol hareketi yakıtta sıçrama yapmaz. Kazançlar prototipte bulundu.
+- **Rationale / Justification:** Yalnızca hatalar karşılaştırılır. Sönüm terimi (LLR-FUEL-009) karşılaştırmaya girseydi, algılayıcı gürültüsü en küçük değerin seçilmesiyle birlikte itkiyi sürekli azaltırdı.
 - **Is Robustness:** NO
-- **Trace Data:** HLR-FUE-005, HLR-FUE-006, HLR-FUE-007, HLR-FUE-008
+- **Trace Data:** HLR-FUE-005, HLR-FUE-006, HLR-FUE-007, HLR-FUE-008, HLR-FUE-012, HLR-FUE-013
 - **Verification Method:** Test
 
 ### LLR-FUEL-009
 
 - **Requirement ID:** `LLR-FUEL-009`
-- **Requirement Type:** Functional, Safety
-- **Requirement Description:** Uygulanan değişim şu döngülerin en küçüğüdür: N1 (ayar değeri N1 isteği), N2 (101,0) ve ITT geçerliyse ITT (860,0).
+- **Requirement Type:** Functional
+- **Requirement Description:** MODE_RUN'da yeni yakıt komutu şudur: `önceki komut + adım - 16,0 * (N1 - n1) - 10,0 * (N2 - n2)`. `n1` ve `n2` bir önceki çevrimin değerleridir. Adım LLR-FUEL-008, 015 ve 011 ile bu sırayla bulunur.
 - **Applies To:** AS (DTF1-AS-0100)
 - **Is Derived:** NO
-- **Rationale / Justification:** Tek ortak integral vardır, o da yakıt komutunun kendisidir. Bu yüzden devrede olmayan döngüde hata birikmez.
+- **Rationale / Justification:** Artımsal PI yapısı. Tek ortak integral vardır, o da yakıt komutunun kendisidir; devrede olmayan bir hedefte hata birikmez. Sönüm hataya değil ölçülen hıza uygulanır, bu yüzden kol hareketi yakıtta sıçrama yapmaz. Kazançlar prototipte, motorun tepkisi %70 – %140 arasında ve valf gecikmesi iki katına çıkarılarak seçildi.
 - **Is Robustness:** NO
-- **Trace Data:** HLR-FUE-007, HLR-FUE-008, HLR-FUE-012, HLR-FUE-013
+- **Trace Data:** HLR-FUE-005, HLR-FUE-006, HLR-FUE-007, HLR-FUE-008, HLR-FUE-012
 - **Verification Method:** Test
 
 ### LLR-FUEL-010
 
 - **Requirement ID:** `LLR-FUEL-010`
 - **Requirement Type:** Functional, Safety
-- **Requirement Description:** PS3 geçerliyse yeni yakıt komutu, önceki komut ile değişimin toplamının [0,10 * PS3, oran * PS3] aralığına sınırlanmış halidir. Oran, N2'ye göre `ratioTable` tablosundan hesaplanır (DTF1-SRD Tablo F-3).
+- **Requirement Description:** PS3 geçerliyse LLR-FUEL-009'un sonucu `[0,10 * PS3, oran * PS3]` aralığına sınırlanır. Oran, N2'ye göre `ratioTable` tablosundan hesaplanır (DTF1-SRD Tablo F-3).
 - **Applies To:** AS (DTF1-AS-0100)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
@@ -342,10 +353,10 @@ This section describes global data dictionary and module function data dictionar
 
 - **Requirement ID:** `LLR-FUEL-011`
 - **Requirement Type:** Functional, Safety
-- **Requirement Description:** PS3 geçersizse yeni yakıt komutu, önceki komut ile değişimin toplamının [50,0, önceki komut] aralığına sınırlanmış halidir.
+- **Requirement Description:** PS3 geçersizse adım en çok 1,0 olur ve LLR-FUEL-010 uygulanmaz.
 - **Applies To:** AS (DTF1-AS-0100)
 - **Is Derived:** NO
-- **Rationale / Justification:** –
+- **Rationale / Justification:** Hızlanma, sönüm terimi yüzünden kendiliğinden yavaşlar: yakıt / PS3 oranı kapalı çevrimde sınırın %75'ini geçmez.
 - **Is Robustness:** YES
 - **Trace Data:** HLR-FUE-014
 - **Verification Method:** Test
@@ -354,7 +365,7 @@ This section describes global data dictionary and module function data dictionar
 
 - **Requirement ID:** `LLR-FUEL-012`
 - **Requirement Type:** Functional, Safety
-- **Requirement Description:** LLR-FUEL-010 ya da 011'in sonucu son olarak [50,0, 600,0] aralığına sınırlanır.
+- **Requirement Description:** MODE_RUN'da yakıt komutu son olarak `[50,0, 600,0]` aralığına sınırlanır.
 - **Applies To:** AS (DTF1-AS-0100)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
@@ -366,10 +377,10 @@ This section describes global data dictionary and module function data dictionar
 
 - **Requirement ID:** `LLR-FUEL-013`
 - **Requirement Type:** Functional
-- **Requirement Description:** `fuelUpdate` ve `fuelTrack`, çağrının sonunda o çevrimin N1, N2 ve ITT değerlerini `n1`, `n2` ve `itt` olarak saklar.
+- **Requirement Description:** `fuelUpdate` ve `fuelTrack`, çağrının sonunda o çevrimin N1 ve N2 değerlerini `n1` ve `n2` olarak saklar.
 - **Applies To:** AS (DTF1-AS-0100)
 - **Is Derived:** NO
-- **Rationale / Justification:** Yedek kanal da saklar, böylece kontrolü devraldığı ilk çevrimde orantılı kısım sıçrama yapmaz.
+- **Rationale / Justification:** Yedek kanal da saklar, böylece kontrolü devraldığı ilk çevrimde sönüm terimi sıçrama yapmaz.
 - **Is Robustness:** NO
 - **Trace Data:** HLR-FUE-005, HLR-CHN-010
 - **Verification Method:** Test
@@ -384,4 +395,16 @@ This section describes global data dictionary and module function data dictionar
 - **Rationale / Justification:** –
 - **Is Robustness:** YES
 - **Trace Data:** HLR-CHN-008
+- **Verification Method:** Test
+
+### LLR-FUEL-015
+
+- **Requirement ID:** `LLR-FUEL-015`
+- **Requirement Type:** Functional, Safety
+- **Requirement Description:** LLR-FUEL-008'in adımı `0,25 * (25,0 - N1)` değerinden küçükse bu değere, sonuç `1,0 * (56,0 - N2)` değerinden küçükse bu değere yükseltilir.
+- **Applies To:** AS (DTF1-AS-0100)
+- **Is Derived:** NO
+- **Rationale / Justification:** Yanlış yüksek okuyan tek bir N1, N2 ya da ITT algılayıcısı yakıtı alev sönene kadar azaltmaz. Rölantide N1 %28, N2 %60'tır, bu yüzden normal çalışmada devreye girmez.
+- **Is Robustness:** NO
+- **Trace Data:** HLR-FUE-016, HLR-FUE-017
 - **Verification Method:** Test

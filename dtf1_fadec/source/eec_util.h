@@ -53,6 +53,14 @@ float32_t clampValue(float32_t value, float32_t min, float32_t max);
 float32_t minValue(float32_t a, float32_t b);
 
 /**
+ * @brief Returns the larger of two values.
+ * @param[in] a first value @range Any finite number
+ * @param[in] b second value @range Any finite number
+ * @return larger value
+ */
+float32_t maxValue(float32_t a, float32_t b);
+
+/**
  * @brief Interpolates linearly in a table. Outside the table the value of the nearest end point is used.
  * @param[in] table points with rising x @range count points
  * @param[in] count number of points @range 1 .. 8

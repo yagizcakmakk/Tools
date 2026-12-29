@@ -54,12 +54,12 @@ AMC 20-3B'den alınan hedefler: LOTC oranı en çok 1/100 000 uçuş saati; elek
 | SYS-06 | Ana anahtar açıldığında motor, pilotun başka bir işlemi olmadan rölantiye kadar çalıştırılacak ya da 91 s içinde çalıştırmadan vazgeçilecektir. | H | | HF120 |
 | SYS-07 | Alev alma olmaması, sıcak çalıştırma ve asılı kalma (hung start) durumlarında çalıştırma otomatik olarak kesilecektir. | E | FC-5 | HF120 |
 | SYS-08 | Ana anahtar kapatıldığında yakıt, motorun her durumunda, en geç 50 ms içinde kesilecektir. | E | FC-4 | CS-E 510(g) |
-| SYS-09 | N1 %107'yi ya da N2 %106'yı aştığında yakıt, normal kontrolden bağımsız bir koruma tarafından en geç 50 ms içinde kesilecektir. Tek bir hız algılayıcısının yanlış yüksek değeri motoru durdurmayacak, sinyali kesilmiş bir algılayıcı korumayı engellemeyecektir. | E | FC-1 | AMC 20-3B |
+| SYS-09 | N1 %107'yi ya da N2 %106'yı aştığında yakıt, normal kontrolden bağımsız bir koruma tarafından en geç 50 ms içinde kesilecektir. Tek bir hız algılayıcısının yanlış yüksek değeri çalışan motoru durdurmayacak, sinyali kesilmiş bir algılayıcı korumayı engellemeyecektir. | E | FC-1 | AMC 20-3B |
 | SYS-10 | Aşırı devir koruması her motor çalıştırmasında sınanacak, sınama başarısızsa motor çalıştırılmayacaktır. | E | FC-1 | 14 CFR 33.28(f) |
-| SYS-11 | Bir algılayıcının, bir kanalın, bir yakıt valfi sürücüsünün ya da kanallar arası hattın tek arızası motoru durdurmayacak ve N1'i %1'den fazla değiştirmeyecektir. | E | FC-3 | 14 CFR 33.28(d), AMC 20-3B |
+| SYS-11 | Bir algılayıcının saptanabilen arızası (sinyal yok, aralık dışı değer, sıçrama) ya da bir kanalın, bir yakıt valfi sürücüsünün veya kanallar arası hattın tek arızası motoru durdurmayacak ve N1'i %1'den fazla değiştirmeyecektir. | E | FC-3 | 14 CFR 33.28(d), AMC 20-3B |
 | SYS-12 | N1 ya da N2'nin iki algılayıcısı da kaybolduğunda yakıt en geç 150 ms içinde kesilecektir. | E | FC-1, FC-4 | Chinook 1989 |
 | SYS-13 | ITT ölçümü kaybolduğunda N1 en çok %85'e sınırlanacaktır. | E | FC-5 | AMC 20-3B |
-| SYS-14 | PS3 ölçümü kaybolduğunda yakıt artırılmayacaktır. | E | FC-3 | AMC 20-3B |
+| SYS-14 | PS3 ölçümü kaybolduğunda itki kontrolü bütün aralıkta sürecek, hızlanma oran sınırının (SYS-04) altında kalacak kadar yavaşlatılacaktır. | E | FC-3 | AMC 20-3B |
 | SYS-15 | Gaz kolu ölçümü kaybolduğunda motor rölantiye inecektir. | E | FC-4 | AMC 20-3B |
 | SYS-16 | Eyleyicileri aynı anda yalnızca bir kanal sürecektir. Kontrolün devri en çok 50 ms sürecek, kanallar arası hat arızalıyken iki kanalın birden sürmesi 50 ms'yi aşmayacaktır. | E | FC-3, FC-4 | HF120 |
 | SYS-17 | Çalışan motor yalnızca şu nedenlerle otomatik durdurulacaktır: aşırı devir, alev sönmesi (N2 %50'nin altı), hiçbir kanalın motoru kontrol edememesi, motor modunun bozulması. | E | FC-2, FC-3 | PW1500G |
@@ -68,6 +68,7 @@ AMC 20-3B'den alınan hedefler: LOTC oranı en çok 1/100 000 uçuş saati; elek
 | SYS-20 | Uçuşta yeniden başlayan bir kanal motoru etkilemeyecek, girdileri doğrulandıktan sonra yeniden göreve hazır olacaktır. | E | FC-3 | CFM56-5C 2002 |
 | SYS-21 | Kontrol çevrimi 10 ms olacaktır. Uygulama yazılımı çevrimin en çok %0,5'ini (50 µs), 16 KB program belleğini, 1 KB veri belleğini ve 1 KB yığını kullanacaktır. | H | | Proje kararı |
 | SYS-22 | İki algılayıcısı birden geçici olarak bozulan ITT, PS3 ya da TLA ölçümü, algılayıcılar birbiriyle uyumlu hale geldiğinde kendiliğinden geri gelecektir. | E | FC-2, FC-3 | Prototip bulgusu |
+| SYS-23 | Aralığının içinde takılı kalan ya da yavaş kayan tek bir algılayıcı çalışan motoru durdurmayacak ve N1'i istenen değerin %2'den fazla üzerine çıkarmayacaktır. Hangi algılayıcının yanlış olduğu bilinemediği için itki bu durumda rölantiye kadar düşebilir. | E | FC-3, FC-4 | AMC 20-3B, arıza taraması |
 
 ## 4. Arayüz
 
@@ -121,6 +122,7 @@ Yazılımın doğruluğu bu maddelere dayanır. Gerçek projede her biri OS'in y
 | ASM-12 | Aşırı devir komutundan sonra yakıt en geç 15 ms içinde kesilir. Miller en az %115 hıza dayanır. | Donanım |
 | ASM-13 | Kanal kimliği (A ya da B) kablolamadan okunur, iki kanal aynı kimliği alamaz. | Donanım |
 | ASM-14 | FPU IEEE 754 kurallarıyla, en yakına yuvarlama kipinde çalışır, kesme (trap) üretmez. | OS |
+| ASM-15 | Sağlam bir algılayıcının örneğindeki gürültü en çok şu kadardır: N1 ve N2 okunan değerin ±%0,1'i, ITT ±2 °C, PS3 ±5 kPa, TLA ±0,05 derece. | Donanım, OS |
 
 ## 6. Yazılımdan sisteme geri bildirim
 

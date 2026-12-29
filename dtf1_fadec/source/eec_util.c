@@ -42,6 +42,18 @@ float32_t minValue(float32_t a, float32_t b)
     return result;
 }
 
+float32_t maxValue(float32_t a, float32_t b)
+{
+    /* LLR-COMMON-011 */
+    float32_t result = b; /* Larger value */
+
+    if (a > b)
+    {
+        result = a;
+    }
+    return result;
+}
+
 float32_t interpolate(const tablePoint_t table[], uint32_t count, float32_t x)
 {
     /* LLR-COMMON-005, LLR-COMMON-006 */
