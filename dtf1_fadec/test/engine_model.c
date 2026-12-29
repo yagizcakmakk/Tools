@@ -35,6 +35,14 @@ static float32_t lookup(const point_t *table, size_t count, float32_t x)
     {
         i++;
     }
+    if (x < table[0].x)
+    {
+        return table[0].y;
+    }
+    if (x > table[count - 1U].x)
+    {
+        return table[count - 1U].y;
+    }
     return table[i - 1U].y + ((table[i].y - table[i - 1U].y) * (x - table[i - 1U].x) / (table[i].x - table[i - 1U].x));
 }
 
@@ -72,36 +80,36 @@ static void updateEngine(engine_t *engine, const faults_t *faults, float32_t val
     {
         acceleration += 0.25F * (50.0F - engine->n2) * 0.55F;
     }
-    engine->n2 += acceleration * DT;
+    engine->n2 += (acceleration - faults->drag) * DT;
+    engine->n2 = (engine->n2 > 0.0F) ? engine->n2 : 0.0F;
     engine->n1 += ((faults->n1Factor * LOOKUP(n1OverN2, engine->n2)) - engine->n1) * (DT / 0.45F);
     engine->itt += (ittTarget - engine->itt) * (DT / (engine->isBurning ? 0.5F : 4.0F));
-    engine->n2Peak  = (engine->n2 > engine->n2Peak) ? engine->n2 : engine->n2Peak;
-    engine->ittPeak = (engine->itt > engine->ittPeak) ? engine->itt : engine->ittPeak;
 }
 
 static void readSensors(simulation_t *sim)
 {
     const float32_t values[SIGNAL_COUNT] = {sim->engine.n1, sim->engine.n2, sim->engine.itt,
-                                            LOOKUP(ps3OverN2, sim->engine.n2), sim->tla};
+                                            sim->faults.ps3Factor * LOOKUP(ps3OverN2, sim->engine.n2), sim->tla};
 
     for (uint32_t c = 0U; c < 2U; c++)
     {
-        const uint32_t other  = 1U - c;
-        eecInputs_t   *inputs = &sim->inputs[c];
+        const uint32_t other      = 1U - c;
+        const bool     isDataValid = !sim->faults.isLinkBroken[c] && !sim->faults.isChannelDead[other];
+        eecInputs_t   *inputs     = &sim->inputs[c];
 
         for (uint32_t s = 0U; s < SIGNAL_COUNT; s++)
         {
             inputs->sensors[s][SENSOR_OWN].value     = sim->faults.isSensorBad[s][c] ? sim->faults.badValue[s][c] : values[s];
             inputs->sensors[s][SENSOR_OWN].isValid   = true;
             inputs->sensors[s][SENSOR_CROSS].value   = sim->faults.isSensorBad[s][other] ? sim->faults.badValue[s][other] : values[s];
-            inputs->sensors[s][SENSOR_CROSS].isValid = !sim->faults.isLinkBroken && !sim->faults.isChannelDead[other];
+            inputs->sensors[s][SENSOR_CROSS].isValid = isDataValid;
         }
         inputs->isMasterOn        = sim->isMasterOn;
         inputs->isPlatformOk      = !sim->faults.isPlatformFaulty[c];
         inputs->isFuelValveOk     = !(sim->faults.isValveDriverFaulty[c] && sim->outputs[c].ownData.isInControl);
         inputs->isOverspeedCoilOn = sim->outputs[c].isOverspeedCoilOn;
         inputs->isCrossInControl  = sim->outputs[other].ownData.isInControl;
-        inputs->isCrossDataValid  = !sim->faults.isLinkBroken && !sim->faults.isChannelDead[other];
+        inputs->isCrossDataValid  = isDataValid;
         inputs->crossData         = sim->outputs[other].ownData;
     }
 }
@@ -111,6 +119,8 @@ void simulationInit(simulation_t *sim)
     memset(sim, 0, sizeof(*sim));
     sim->engine.itt        = 15.0F;
     sim->faults.n1Factor   = 1.0F;
+    sim->faults.ps3Factor  = 1.0F;
+    sim->lastActive        = 2U;
     simulationResetChannel(sim, CHANNEL_A);
     simulationResetChannel(sim, CHANNEL_B);
 }
@@ -169,6 +179,53 @@ static void driveActuators(simulation_t *sim)
     updateEngine(engine, &sim->faults, command, engine->isValveOpen, isCoilOn, isIgnition, isStarter);
 }
 
+void simulationClearStatistics(simulation_t *sim)
+{
+    sim->statistics       = (statistics_t){0};
+    sim->statistics.n1Min = sim->engine.n1;
+    sim->both             = 0U;
+    sim->none             = 0U;
+    sim->lastActive       = simulationActiveChannel(sim);
+}
+
+#define KEEP_LARGER(variable, value) (variable) = ((value) > (variable)) ? (value) : (variable)
+
+static void updateStatistics(simulation_t *sim)
+{
+    /* Table F-3 of the SRD */
+    static const point_t ratioOverN2[] = {{50.0F, 0.34F}, {70.0F, 0.40F}, {90.0F, 0.40F}, {100.0F, 0.36F}};
+    statistics_t        *statistics    = &sim->statistics;
+    const uint32_t       active        = simulationActiveChannel(sim);
+
+    statistics->n1Min = (sim->engine.n1 < statistics->n1Min) ? sim->engine.n1 : statistics->n1Min;
+    KEEP_LARGER(statistics->n1Max, sim->engine.n1);
+    KEEP_LARGER(statistics->n2Max, sim->engine.n2);
+    KEEP_LARGER(statistics->ittMax, sim->engine.itt);
+    sim->both = (active == 3U) ? (sim->both + 1U) : 0U;
+    sim->none = (active == 2U) ? (sim->none + 1U) : 0U;
+    KEEP_LARGER(statistics->bothRun, sim->both);
+    KEEP_LARGER(statistics->noneRun, sim->none);
+    if (active < 2U)
+    {
+        const eecInputs_t *inputs = &sim->inputs[active];
+        const float32_t    fuel   = sim->outputs[active].fuelFlow;
+
+        KEEP_LARGER(statistics->fuelMax, fuel);
+        if ((sim->outputs[active].ownData.mode == MODE_RUN) && (fuel > 50.0F))
+        {
+            const float32_t limit = LOOKUP(ratioOverN2, inputs->sensors[SIGNAL_N2][SENSOR_OWN].value)
+                                    * inputs->sensors[SIGNAL_PS3][SENSOR_OWN].value;
+
+            KEEP_LARGER(statistics->ratioMax, fuel / limit);
+        }
+        if ((active != sim->lastActive) && (sim->lastActive < 2U))
+        {
+            statistics->changes++;
+        }
+        sim->lastActive = active;
+    }
+}
+
 void simulationRun(simulation_t *sim, uint32_t cycles)
 {
     for (uint32_t i = 0U; i < cycles; i++)
@@ -186,17 +243,33 @@ void simulationRun(simulation_t *sim, uint32_t cycles)
             }
         }
         driveActuators(sim);
+        updateStatistics(sim);
         sim->cycle++;
+    }
+}
+
+void simulationMoveLever(simulation_t *sim, float32_t tla, uint32_t cycles)
+{
+    const float32_t start = sim->tla;
+
+    for (uint32_t i = 1U; i <= cycles; i++)
+    {
+        sim->tla = start + ((tla - start) * (float32_t)i / (float32_t)cycles);
+        simulationRun(sim, 1U);
     }
 }
 
 bool simulationStartEngine(simulation_t *sim, float32_t tla)
 {
+    uint32_t active;
+
     simulationInit(sim);
     simulationRun(sim, 200U);
     sim->isMasterOn = true;
-    simulationRun(sim, 5000U);
-    sim->tla = tla;
+    simulationRun(sim, 4000U);
+    simulationMoveLever(sim, tla, 50U);
     simulationRun(sim, 2000U);
-    return (sim->outputs[CHANNEL_A].ownData.mode == MODE_RUN) && (simulationActiveChannel(sim) == CHANNEL_A);
+    simulationClearStatistics(sim);
+    active = simulationActiveChannel(sim);
+    return (active < 2U) && (sim->outputs[active].ownData.mode == MODE_RUN);
 }

@@ -46,12 +46,12 @@ static bool isPlausible(const sample_t *sample, const signalLimits_t *limits)
  */
 static bool updateSensor(sensorState_t *sensor, float32_t value, bool isSamplePlausible, float32_t stepMax, bool isRequalifying)
 {
-    /* LLR-SIGNAL-003, LLR-SIGNAL-004 */
-    const bool isAccepted = isSamplePlausible
-                            && (isRequalifying
-                                || ((!sensor->fault.isConfirmed)
-                                    && isInRange(value, sensor->lastSample - stepMax, sensor->lastSample + stepMax))); /* The sample counts as a good cycle @range false, true */
+    const float32_t last       = sensor->lastSample; /* Last accepted sample @range Unit of the signal */
+    const bool      isStepOk   = isInRange(value, last - stepMax, last + stepMax); /* The change is possible @range false, true */
+    const bool      isAccepted = isSamplePlausible /* This is a good cycle @range false, true */
+                                 && (isRequalifying || ((!sensor->fault.isConfirmed) && isStepOk));
 
+    /* LLR-SIGNAL-003, LLR-SIGNAL-004 */
     if (isAccepted)
     {
         sensor->lastSample = value;

@@ -21,8 +21,6 @@ typedef struct
     bool      isValveOpen;  /* Shut-off valve */
     uint32_t  undrivenCycles; /* Cycles since a channel drove the shut-off valve */
     bool      isBurning;
-    float32_t n2Peak;    /* Largest N2 so far */
-    float32_t ittPeak;   /* Largest ITT so far */
 } engine_t;
 
 /* Faults that a test can switch on */
@@ -31,14 +29,30 @@ typedef struct
     bool      isPlatformFaulty[2];                         /* Channel hardware faulty */
     bool      isChannelDead[2];                            /* Channel without power: all outputs off, no data */
     bool      isValveDriverFaulty[2];                      /* Channel cannot move the fuel valve */
-    bool      isLinkBroken;                                /* CCDL in both directions */
+    bool      isLinkBroken[2];                             /* The channel receives nothing over the CCDL */
     bool      isSensorBad[SIGNAL_COUNT][2];                /* Sensor of the channel reports the value below */
     float32_t badValue[SIGNAL_COUNT][2];
     bool      isValveStuckOpen;                            /* Metering valve runs to its largest flow */
     bool      isLightOffImpossible;                        /* Ignition without effect */
     float32_t ittOffset;                                   /* Added to the ITT of the engine */
+    float32_t drag;                                        /* Additional deceleration of N2, %/s */
+    float32_t ps3Factor;                                   /* 1 = normal, a smaller value stands for a surge */
     float32_t n1Factor;                                    /* 1 = normal, a smaller value gives less N1 for the same N2 */
 } faults_t;
+
+/* What happened since simulationClearStatistics() */
+typedef struct
+{
+    float32_t n1Min;
+    float32_t n1Max;
+    float32_t n2Max;
+    float32_t ittMax;
+    float32_t fuelMax;     /* Largest fuel flow command, kg/h */
+    float32_t ratioMax;    /* Largest quotient of fuel flow command and its limit in MODE_RUN, table F-3 */
+    uint32_t  bothRun;     /* Longest run of cycles with both channels in control */
+    uint32_t  noneRun;     /* Longest run of cycles without a channel in control */
+    uint32_t  changes;     /* Changes of the channel in control */
+} statistics_t;
 
 typedef struct
 {
@@ -50,6 +64,10 @@ typedef struct
     float32_t    tla;
     bool         isMasterOn;
     uint32_t     cycle;       /* Cycles since power-up */
+    statistics_t statistics;
+    uint32_t     both;        /* Current run of cycles with both channels in control */
+    uint32_t     none;        /* Current run of cycles without a channel in control */
+    uint32_t     lastActive;  /* Last channel that was in control alone */
 } simulation_t;
 
 /* Power-up of both channels with the engine at rest */
@@ -58,8 +76,12 @@ void simulationInit(simulation_t *sim);
 void simulationResetChannel(simulation_t *sim, uint32_t channel);
 /* Runs both channels and the engine for a number of cycles of 10 ms */
 void simulationRun(simulation_t *sim, uint32_t cycles);
-/* Starts the engine and waits until it is stable at the given thrust lever angle. Returns false if it does not get there */
+/* Moves the thrust lever evenly to a new angle, takes the given number of cycles */
+void simulationMoveLever(simulation_t *sim, float32_t tla, uint32_t cycles);
+/* Power-up, start and 20 s at the given thrust lever angle. Returns false if the engine does not run then */
 bool simulationStartEngine(simulation_t *sim, float32_t tla);
+/* Starts new statistics */
+void simulationClearStatistics(simulation_t *sim);
 /* Channel in control, 2 if none, 3 if both */
 uint32_t simulationActiveChannel(const simulation_t *sim);
 

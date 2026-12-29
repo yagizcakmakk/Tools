@@ -61,7 +61,7 @@ static const tablePoint_t ratioTable[RATIO_POINTS] = {{50.0F, 0.34F}, {70.0F, 0.
  */
 static float32_t calculateChange(float32_t setpoint, float32_t value, float32_t lastValue, const loopGains_t *gains)
 {
-    /* LLR-FUEL-006 */
+    /* LLR-FUEL-008 */
     return (gains->integral * (setpoint - value)) - (gains->proportional * (value - lastValue));
 }
 
@@ -82,19 +82,19 @@ static float32_t controlThrust(const fuelState_t *state, const sample_t signals[
     float32_t       lower  = FUEL_MIN;                  /* Smallest allowed fuel flow, kg/h @range 1.0 .. 250.0 */
     float32_t       upper  = state->fuelFlow;           /* Largest allowed fuel flow, kg/h @range 0.0 .. 850.0 */
 
-    /* LLR-FUEL-004 */
+    /* LLR-FUEL-005, LLR-FUEL-006 */
     if (signals[SIGNAL_TLA].isValid)
     {
         demand = interpolate(demandTable, DEMAND_POINTS, signals[SIGNAL_TLA].value);
     }
 
-    /* LLR-FUEL-005 */
+    /* LLR-FUEL-007 */
     if (!signals[SIGNAL_ITT].isValid)
     {
         demand = minValue(demand, N1_ITT_LOST_MAX);
     }
 
-    /* LLR-FUEL-007 */
+    /* LLR-FUEL-009 */
     change = calculateChange(demand, n1, state->n1, &n1Gains);
     change = minValue(change, calculateChange(N2_LIMIT, n2, state->n2, &n2Gains));
     if (signals[SIGNAL_ITT].isValid)
@@ -102,14 +102,14 @@ static float32_t controlThrust(const fuelState_t *state, const sample_t signals[
         change = minValue(change, calculateChange(ITT_LIMIT, itt, state->itt, &ittGains));
     }
 
-    /* LLR-FUEL-008, LLR-FUEL-009 */
+    /* LLR-FUEL-010, LLR-FUEL-011 */
     if (signals[SIGNAL_PS3].isValid)
     {
         lower = RATIO_MIN * ps3;
         upper = interpolate(ratioTable, RATIO_POINTS, n2) * ps3;
     }
 
-    /* LLR-FUEL-010 */
+    /* LLR-FUEL-010, LLR-FUEL-011, LLR-FUEL-012 */
     return clampValue(clampValue(state->fuelFlow + change, lower, upper), FUEL_MIN, FUEL_MAX);
 }
 
@@ -120,7 +120,7 @@ static float32_t controlThrust(const fuelState_t *state, const sample_t signals[
  */
 static void storeSignals(fuelState_t *state, const sample_t signals[SIGNAL_COUNT])
 {
-    /* LLR-FUEL-011 */
+    /* LLR-FUEL-013 */
     state->n1  = signals[SIGNAL_N1].value;
     state->n2  = signals[SIGNAL_N2].value;
     state->itt = signals[SIGNAL_ITT].value;
@@ -140,22 +140,22 @@ void fuelUpdate(fuelState_t *state, const sample_t signals[SIGNAL_COUNT], engine
     switch (mode)
     {
         case MODE_LIGHT:
-            /* LLR-FUEL-002 */
+            /* LLR-FUEL-003 */
             state->fuelFlow = FUEL_LIGHT;
             break;
 
         case MODE_ACCEL:
-            /* LLR-FUEL-003 */
+            /* LLR-FUEL-004 */
             state->fuelFlow = interpolate(startTable, START_POINTS, signals[SIGNAL_N2].value);
             break;
 
         case MODE_RUN:
-            /* LLR-FUEL-004 .. LLR-FUEL-010 */
+            /* LLR-FUEL-005 .. LLR-FUEL-012 */
             state->fuelFlow = controlThrust(state, signals);
             break;
 
         default:
-            /* LLR-FUEL-001: no fuel in MODE_OFF, MODE_TEST, MODE_CRANK, MODE_ABORT and undefined modes */
+            /* LLR-FUEL-002: no fuel in MODE_OFF, MODE_TEST, MODE_CRANK, MODE_ABORT and undefined modes */
             state->fuelFlow = 0.0F;
             break;
     }
@@ -164,7 +164,7 @@ void fuelUpdate(fuelState_t *state, const sample_t signals[SIGNAL_COUNT], engine
 
 void fuelTrack(fuelState_t *state, const sample_t signals[SIGNAL_COUNT], float32_t fuelFlow)
 {
-    /* LLR-FUEL-012 */
+    /* LLR-FUEL-014 */
     state->fuelFlow = clampValue(fuelFlow, 0.0F, FUEL_MAX);
     storeSignals(state, signals);
 }

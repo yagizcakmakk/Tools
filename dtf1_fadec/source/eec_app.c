@@ -26,8 +26,9 @@ static uint32_t faultBit(uint32_t bit, bool isFaulty)
  */
 static uint32_t collectFaults(eecApp_t *app, const eecInputs_t *inputs, const sample_t signals[SIGNAL_COUNT])
 {
-    const bool isTestMissing = (app->mode.mode > MODE_TEST) && (!app->overspeed.isTestPassed); /* Protection not tested @range false, true */
-    uint32_t   faults;                                                                         /* Fault word @range 0 .. 0x00FFFFFF */
+    const bool isTestMissing = (app->mode.mode > MODE_TEST) /* The protection was not tested @range false, true */
+                               && (!app->overspeed.isTestPassed);
+    uint32_t   faults; /* Fault word @range 0 .. 0x00FFFFFF */
 
     /* LLR-APP-003 */
     if (app->mode.mode == MODE_OFF)
@@ -97,8 +98,8 @@ void eecAppStep(eecApp_t *app, const eecInputs_t *inputs, eecOutputs_t *outputs)
     else
     {
         /* LLR-APP-005 */
-        const modeInputs_t modeInputs = {inputs->isMasterOn, isInControl, health == HEALTH_FAILED, isTripped,
-                                         app->overspeed.isTestPassed}; /* Conditions of the mode @range See modeInputs_t */
+        const modeInputs_t modeInputs = {inputs->isMasterOn, /* Conditions of the mode transitions @range See modeInputs_t */
+                                         isInControl, health == HEALTH_FAILED, isTripped, app->overspeed.isTestPassed};
 
         modeUpdate(&app->mode, signals, &modeInputs);
     }

@@ -105,6 +105,7 @@ void modeUpdate(modeState_t *state, const sample_t signals[SIGNAL_COUNT], const 
     const sample_t *itt = &signals[SIGNAL_ITT];     /* Selected ITT @range See sample_t */
     const float32_t n2  = signals[SIGNAL_N2].value; /* Selected N2, % @range 0.0 .. 130.0 */
 
+    /* LLR-MODE-018: the order of the conditions is their priority */
     if (!inputs->isMasterOn)
     {
         /* LLR-MODE-002 */
