@@ -164,6 +164,12 @@ static void TC_APP_005(void)
         step(1U);
         CHECK(outputs.faults == 0U);
     }
+    /* Together with a valve fault in the same cycle: both bits */
+    begin(true, false, MODE_RUN);
+    app.overspeed.isTestPassed = false;
+    inputs.isFuelValveOk       = false;
+    step(1U);
+    CHECK(outputs.faults == 0x00900000U);
 }
 
 static void TC_APP_006(void)

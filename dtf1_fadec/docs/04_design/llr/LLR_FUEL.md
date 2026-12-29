@@ -151,6 +151,7 @@ This section describes global data dictionary and module function data dictionar
 | `n1` | `const float32_t` | 0.0 .. 130.0 | N1, % |
 | `n2` | `const float32_t` | 0.0 .. 130.0 | N2, % |
 | `ps3` | `const float32_t` | 0.0 .. 2500.0 | PS3, kPa |
+| `step` | `const float32_t` | -29.0 .. 56.0 | Fuel flow step, kg/h |
 | `fuelFlow` | `float32_t` | -3410.0 .. 4040.0 | Fuel flow command, kg/h |
 
 - **Return Value Type:** `float32_t`

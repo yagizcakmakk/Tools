@@ -103,12 +103,6 @@ static float32_t calculateStep(const sample_t signals[SIGNAL_COUNT])
     /* LLR-FUEL-015: a single sensor that reads too high must not stop the engine */
     step = maxValue(step, N1_GAIN * (N1_FLOOR - n1));
     step = maxValue(step, N2_GAIN * (N2_FLOOR - n2));
-
-    /* LLR-FUEL-011 */
-    if (!signals[SIGNAL_PS3].isValid)
-    {
-        step = minValue(step, STEP_PS3_LOST);
-    }
     return step;
 }
 
@@ -120,18 +114,24 @@ static float32_t calculateStep(const sample_t signals[SIGNAL_COUNT])
  */
 static float32_t controlThrust(const fuelState_t *state, const sample_t signals[SIGNAL_COUNT])
 {
-    const float32_t n1  = signals[SIGNAL_N1].value;  /* N1, % @range 0.0 .. 130.0 */
-    const float32_t n2  = signals[SIGNAL_N2].value;  /* N2, % @range 0.0 .. 130.0 */
-    const float32_t ps3 = signals[SIGNAL_PS3].value; /* PS3, kPa @range 0.0 .. 2500.0 */
-    float32_t       fuelFlow;                        /* Fuel flow command, kg/h @range -3410.0 .. 4040.0 */
+    const float32_t n1   = signals[SIGNAL_N1].value;  /* N1, % @range 0.0 .. 130.0 */
+    const float32_t n2   = signals[SIGNAL_N2].value;  /* N2, % @range 0.0 .. 130.0 */
+    const float32_t ps3  = signals[SIGNAL_PS3].value; /* PS3, kPa @range 0.0 .. 2500.0 */
+    const float32_t step = calculateStep(signals);    /* Fuel flow step, kg/h @range -29.0 .. 56.0 */
+    float32_t       fuelFlow;                         /* Fuel flow command, kg/h @range -3410.0 .. 4040.0 */
 
     /* LLR-FUEL-009 */
-    fuelFlow = state->fuelFlow + calculateStep(signals) - (N1_DAMPING * (n1 - state->n1)) - (N2_DAMPING * (n2 - state->n2));
+    fuelFlow = state->fuelFlow - (N1_DAMPING * (n1 - state->n1)) - (N2_DAMPING * (n2 - state->n2));
 
-    /* LLR-FUEL-010 */
     if (signals[SIGNAL_PS3].isValid)
     {
-        fuelFlow = clampValue(fuelFlow, RATIO_MIN * ps3, interpolate(ratioTable, RATIO_POINTS, n2) * ps3);
+        /* LLR-FUEL-010 */
+        fuelFlow = clampValue(fuelFlow + step, RATIO_MIN * ps3, interpolate(ratioTable, RATIO_POINTS, n2) * ps3);
+    }
+    else
+    {
+        /* LLR-FUEL-011 */
+        fuelFlow = fuelFlow + minValue(step, STEP_PS3_LOST);
     }
 
     /* LLR-FUEL-012 */
