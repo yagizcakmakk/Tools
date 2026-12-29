@@ -1,0 +1,170 @@
+/**
+ * @file  fuel_control.c
+ * @brief Fuel flow command: start schedule, N1 control and the limits of N2, ITT and fuel/air ratio.
+ */
+#include "fuel_control.h"
+
+#include "eec_util.h"
+
+/** Fuel flow until light-off, kg/h */
+#define FUEL_LIGHT (40.0F)
+/** Smallest fuel flow in MODE_RUN, kg/h */
+#define FUEL_MIN (50.0F)
+/** Largest fuel flow, kg/h */
+#define FUEL_MAX (600.0F)
+/** N1 demand without a valid thrust lever angle, % */
+#define N1_IDLE (28.0F)
+/** Largest N1 demand without a valid ITT, % */
+#define N1_ITT_LOST_MAX (85.0F)
+/** Largest N2 in MODE_RUN, % */
+#define N2_LIMIT (101.0F)
+/** Largest ITT in MODE_RUN, degC */
+#define ITT_LIMIT (860.0F)
+/** Smallest ratio of fuel flow and PS3, kg/h per kPa */
+#define RATIO_MIN (0.10F)
+
+/** Points of the N1 demand table */
+#define DEMAND_POINTS (5U)
+/** Points of the start fuel table */
+#define START_POINTS (3U)
+/** Points of the largest fuel/air ratio table */
+#define RATIO_POINTS (4U)
+
+/** Gains of one control loop, per cycle of 10 ms */
+typedef struct
+{
+    float32_t integral;     /**< Fuel flow change per cycle and unit of control error @range > 0.0 */
+    float32_t proportional; /**< Fuel flow change per unit of signal change @range > 0.0 */
+} loopGains_t;
+
+static const loopGains_t n1Gains  = {0.25F, 18.0F};   /**< N1 control, kg/h per % */
+static const loopGains_t n2Gains  = {0.50F, 20.0F};  /**< N2 limit, kg/h per % */
+static const loopGains_t ittGains = {0.03F, 0.8F};  /**< ITT limit, kg/h per degC */
+
+/** N1 demand (%) over thrust lever angle (deg) */
+static const tablePoint_t demandTable[DEMAND_POINTS] = {
+    {0.0F, 28.0F}, {20.0F, 50.0F}, {40.0F, 72.0F}, {60.0F, 88.0F}, {78.0F, 100.0F}};
+
+/** Fuel flow in MODE_ACCEL (kg/h) over N2 (%) */
+static const tablePoint_t startTable[START_POINTS] = {{20.0F, 45.0F}, {40.0F, 65.0F}, {58.0F, 95.0F}};
+
+/** Largest ratio of fuel flow and PS3 (kg/h per kPa) over N2 (%) */
+static const tablePoint_t ratioTable[RATIO_POINTS] = {{50.0F, 0.34F}, {70.0F, 0.40F}, {90.0F, 0.40F}, {100.0F, 0.36F}};
+
+/**
+ * @brief Calculates the fuel flow change that one control loop asks for.
+ * @param[in] setpoint set point or limit of the signal @range Unit of the signal
+ * @param[in] value signal in this cycle @range Unit of the signal
+ * @param[in] lastValue signal in the last cycle @range Unit of the signal
+ * @param[in] gains gains of the loop @range Not NULL
+ * @return fuel flow change, kg/h
+ */
+static float32_t calculateChange(float32_t setpoint, float32_t value, float32_t lastValue, const loopGains_t *gains)
+{
+    /* LLR-FUEL-006 */
+    return (gains->integral * (setpoint - value)) - (gains->proportional * (value - lastValue));
+}
+
+/**
+ * @brief Calculates the fuel flow command in MODE_RUN.
+ * @param[in] state memory of the fuel control with the values of the last cycle @range Not NULL
+ * @param[in] signals selected signals @range SIGNAL_COUNT elements
+ * @return fuel flow command, kg/h
+ */
+static float32_t controlThrust(const fuelState_t *state, const sample_t signals[SIGNAL_COUNT])
+{
+    const float32_t n1     = signals[SIGNAL_N1].value;  /* N1, % @range 0.0 .. 130.0 */
+    const float32_t n2     = signals[SIGNAL_N2].value;  /* N2, % @range 0.0 .. 130.0 */
+    const float32_t itt    = signals[SIGNAL_ITT].value; /* ITT, degC @range -60.0 .. 1200.0 */
+    const float32_t ps3    = signals[SIGNAL_PS3].value; /* PS3, kPa @range 10.0 .. 2500.0 */
+    float32_t       demand = N1_IDLE;                   /* N1 demand, % @range 28.0 .. 100.0 */
+    float32_t       change;                             /* Fuel flow change, kg/h @range Any finite number */
+    float32_t       lower  = FUEL_MIN;                  /* Smallest allowed fuel flow, kg/h @range 1.0 .. 250.0 */
+    float32_t       upper  = state->fuelFlow;           /* Largest allowed fuel flow, kg/h @range 0.0 .. 850.0 */
+
+    /* LLR-FUEL-004 */
+    if (signals[SIGNAL_TLA].isValid)
+    {
+        demand = interpolate(demandTable, DEMAND_POINTS, signals[SIGNAL_TLA].value);
+    }
+
+    /* LLR-FUEL-005 */
+    if (!signals[SIGNAL_ITT].isValid)
+    {
+        demand = minValue(demand, N1_ITT_LOST_MAX);
+    }
+
+    /* LLR-FUEL-007 */
+    change = calculateChange(demand, n1, state->n1, &n1Gains);
+    change = minValue(change, calculateChange(N2_LIMIT, n2, state->n2, &n2Gains));
+    if (signals[SIGNAL_ITT].isValid)
+    {
+        change = minValue(change, calculateChange(ITT_LIMIT, itt, state->itt, &ittGains));
+    }
+
+    /* LLR-FUEL-008, LLR-FUEL-009 */
+    if (signals[SIGNAL_PS3].isValid)
+    {
+        lower = RATIO_MIN * ps3;
+        upper = interpolate(ratioTable, RATIO_POINTS, n2) * ps3;
+    }
+
+    /* LLR-FUEL-010 */
+    return clampValue(clampValue(state->fuelFlow + change, lower, upper), FUEL_MIN, FUEL_MAX);
+}
+
+/**
+ * @brief Stores the signals for the next cycle.
+ * @param[in,out] state memory of the fuel control @range Not NULL
+ * @param[in] signals selected signals @range SIGNAL_COUNT elements
+ */
+static void storeSignals(fuelState_t *state, const sample_t signals[SIGNAL_COUNT])
+{
+    /* LLR-FUEL-011 */
+    state->n1  = signals[SIGNAL_N1].value;
+    state->n2  = signals[SIGNAL_N2].value;
+    state->itt = signals[SIGNAL_ITT].value;
+}
+
+void fuelInit(fuelState_t *state)
+{
+    /* LLR-FUEL-001 */
+    state->fuelFlow = 0.0F;
+    state->n1       = 0.0F;
+    state->n2       = 0.0F;
+    state->itt      = 0.0F;
+}
+
+void fuelUpdate(fuelState_t *state, const sample_t signals[SIGNAL_COUNT], engineMode_t mode)
+{
+    switch (mode)
+    {
+        case MODE_LIGHT:
+            /* LLR-FUEL-002 */
+            state->fuelFlow = FUEL_LIGHT;
+            break;
+
+        case MODE_ACCEL:
+            /* LLR-FUEL-003 */
+            state->fuelFlow = interpolate(startTable, START_POINTS, signals[SIGNAL_N2].value);
+            break;
+
+        case MODE_RUN:
+            /* LLR-FUEL-004 .. LLR-FUEL-010 */
+            state->fuelFlow = controlThrust(state, signals);
+            break;
+
+        default:
+            /* LLR-FUEL-001: no fuel in MODE_OFF, MODE_TEST, MODE_CRANK, MODE_ABORT and undefined modes */
+            state->fuelFlow = 0.0F;
+            break;
+    }
+    storeSignals(state, signals);
+}
+
+void fuelTrack(fuelState_t *state, const sample_t signals[SIGNAL_COUNT], float32_t fuelFlow)
+{
+    /* LLR-FUEL-012 */
+    state->fuelFlow = clampValue(fuelFlow, 0.0F, FUEL_MAX);
+    storeSignals(state, signals);
+}
