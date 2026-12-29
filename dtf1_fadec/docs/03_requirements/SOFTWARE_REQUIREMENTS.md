@@ -53,7 +53,7 @@ Her sinyalin iki algılayıcısı vardır: kanalın kendi algılayıcısı ve CC
 | HLR-SIG-010 | İki algılayıcısı da arızalı olan sinyal kaybolmuş sayılacaktır. PS3, iki algılayıcısının uyuşmazlığı bildirildiği sürece de (HLR-SIG-011) kaybolmuş sayılacaktır. | Functional, Safety | H | SYS-12, SYS-13, SYS-14, SYS-15, SYS-23 | Test | |
 | HLR-SIG-011 | Kullanılabilir iki örnek arasındaki fark art arda 5 çevrim (50 ms) Tablo S-1'deki toleransı aşarsa uyuşmazlık bildirilecek, art arda 100 çevrim (1 s) toleransın içinde kalırsa bildirim kalkacaktır. | Functional | H | SYS-19 | Test | |
 | HLR-SIG-012 | Açılıştan sonra bütün algılayıcılar, art arda 100 çevrim (1 s) iyi örnek verene kadar arızalı sayılacaktır. | Functional, Safety | H | SYS-20 | Test | |
-| HLR-SIG-013 | HLR-SIG-005, 006, 011 ve 012'deki 100 çevrimlik süre dolmadan araya giren her hatalı çevrim, kalan süreyi 20 çevrim (0,2 s) uzatacak, kalan süre 100 çevrimi aşmayacaktır. HLR-SIG-011'de hatalı çevrim, farkın toleransı aştığı çevrimdir. | Functional | E | SYS-20, SYS-22 | Test | Arıza ve iyileşme aynı sayaçla izlenir. Tek bozuk çevrimin süreyi baştan başlatması için ayrı bir karar gerekirdi, kazancı yoktur. |
+| HLR-SIG-013 | HLR-SIG-005, 006, 011 ve 012'deki 100 çevrimlik (1 s) süre dolmadan araya giren her hatalı çevrim, kalan süreyi 20 çevrim (0,2 s) uzatacak, kalan süre 100 çevrimi (1 s) aşmayacaktır. HLR-SIG-011'de hatalı çevrim, farkın toleransı aştığı çevrimdir. | Functional | E | SYS-20, SYS-22 | Test | Arıza ve iyileşme aynı sayaçla izlenir. Tek bozuk çevrimin süreyi baştan başlatması için ayrı bir karar gerekirdi, kazancı yoktur. |
 
 "İyi örnek", hatalı sayılmayan örnektir. "Kullanılabilir örnek", sağlam bir algılayıcının iyi örneğidir.
 
@@ -126,6 +126,8 @@ Aynı çevrimde birden çok koşul gerçekleşirse öncelik sırası: HLR-MOD-00
 
 Tablolarda noktalar arasında doğrusal enterpolasyon yapılır, tablonun dışında en yakın uç değer kullanılır.
 
+Bu bölüm kontroldeki kanal içindir. Yedek kanalın yakıt komutu HLR-CHN-014 ile belirlenir.
+
 | No | Gereksinim | Tür | T | İz | D | Gerekçe |
 |---|---|---|---|---|---|---|
 | HLR-FUE-001 | OFF, TEST, CRANK ve ABORT modlarında yakıt komutu 0 kg/h olacaktır. | Functional, Safety | H | SYS-08, SYS-18 | Test | |
@@ -133,7 +135,7 @@ Tablolarda noktalar arasında doğrusal enterpolasyon yapılır, tablonun dış�
 | HLR-FUE-003 | ACCEL modunda yakıt komutu N2'ye göre Tablo F-1'den alınacaktır. | Functional | H | SYS-06, SYS-07 | Test | |
 | HLR-FUE-004 | RUN modunda N1 isteği gaz kolu açısına göre Tablo F-2'den alınacaktır. | Functional | H | SYS-01 | Test | |
 | HLR-FUE-005 | RUN modunda, hiçbir sınır devrede değilken, N1 kararlı durumda isteğin ±%0,5 N1 yakınında olacaktır. Bu, ASM-15'teki algılayıcı gürültüsü altında da geçerlidir. | Performance | H | SYS-01 | Test | |
-| HLR-FUE-006 | Rölantideyken kol 0,5 s içinde 78 dereceye itildiğinde N1 en geç 5 s sonra %98'e ulaşacak, isteği en çok %1 N1 aşacaktır. Kol 0,5 s içinde rölantiye çekildiğinde N1 isteğin en çok %1 N1 altına inecektir. | Performance | H | SYS-02 | Test | |
+| HLR-FUE-006 | Rölantideyken kol 0,5 s içinde 78 dereceye itildiğinde N1 en geç 5 s sonra %98'e ulaşacak, isteği en çok %1 N1 aşacaktır. | Performance | H | SYS-02 | Test | |
 | HLR-FUE-007 | RUN modunda N2, kararlı durumda %101'i, geçişlerde %102'yi aşmayacaktır. | Performance, Safety | H | SYS-03 | Test | |
 | HLR-FUE-008 | RUN modunda ITT, kararlı durumda 860 °C'yi, geçişlerde 885 °C'yi aşmayacaktır. | Performance, Safety | H | SYS-03 | Test | |
 | HLR-FUE-009 | RUN modunda yakıt komutu, N2'ye göre Tablo F-3'ten alınan oran ile PS3'ün çarpımını aşmayacaktır. | Functional, Safety | H | SYS-04 | Test | |
@@ -145,6 +147,7 @@ Tablolarda noktalar arasında doğrusal enterpolasyon yapılır, tablonun dış�
 | HLR-FUE-015 | RUN modunda TLA kaybolmuşsa N1 isteği %28 olacaktır. | Functional, Safety | H | SYS-15 | Test | |
 | HLR-FUE-016 | RUN modunda N1 %25'in ya da N2 %56'nın altındayken ve hızlar yükselmiyorken yakıt komutu; N1 isteği, N2 sınırı ve ITT sınırı ne isterse istesin, her çevrimde artırılacaktır. HLR-FUE-009, 011 ve 014 bu gereksinimden önceliklidir. | Functional, Safety | H | SYS-23 | Test | Aralığının içinde yüksek okuyan tek bir N1, N2 ya da ITT algılayıcısı, yakıtı alev sönene kadar azaltırdı. |
 | HLR-FUE-017 | RUN modunda tek bir algılayıcı aralığının içinde takılı kaldığında ya da kaydığında motor RUN modunda kalacak ve N1, isteği en çok %2 aşacaktır. | Performance, Safety | H | SYS-23 | Test | |
+| HLR-FUE-018 | Kol 78 dereceden 0,5 s içinde rölantiye çekildiğinde N1, isteğin en çok %1 N1 altına inecektir. | Performance | E | SYS-01, SYS-17 | Test | SYS-01 yalnızca kararlı durumu kapsar. Yavaşlamada çok düşen N1, motoru alev sönmesine yaklaştırır. |
 
 ## 7. Kanal kontrolü (CHN)
 
@@ -169,13 +172,15 @@ HLR-CHN-002 diğerlerinden önceliklidir.
 | HLR-CHN-003 | CCDL sağlamken iki kanalın bir önceki çevrimdeki sağlığı farklıysa sağlığı iyi olan kanal kontrolde olacaktır. | Functional, Safety | H | SYS-11, SYS-16 | Test | |
 | HLR-CHN-004 | CCDL sağlamken iki kanalın sağlığı aynıysa kontroldeki kanal kontrolde kalacaktır. | Functional, Safety | E | SYS-16 | Test | Aynı arızayı gören iki kanal arasında kontrolün sürekli gidip gelmesini önler (CFM56-5C olayı). |
 | HLR-CHN-005 | CCDL sağlamken sağlıkları aynı olan kanalların ikisi de ya da hiçbiri kontrolde değilse A kanalı kontrole geçecek, B kanalı bırakacaktır. | Functional, Safety | H | SYS-16 | Test | |
-| HLR-CHN-006 | Karşı kanalın kontrolde olup olmadığı CCDL sağlamken CCDL verisinden, değilken kablolu bitten okunacaktır. CCDL sağlam değilken A kanalı kontroldeyse kalacak, değilse karşı kanal kontrolde olmadığında kontrole geçecektir. B kanalı yalnızca karşı kanal kontrolde değilken kontrolde olacaktır. | Functional, Safety | H | SYS-11, SYS-16 | Test | |
+| HLR-CHN-006 | Karşı kanalın kontrolde olup olmadığı CCDL sağlamken CCDL verisinden, değilken kablolu bitten okunacaktır. | Functional, Safety | H | SYS-11, SYS-16 | Test | |
 | HLR-CHN-007 | CCDL sağlamken iki kanal aynı çevrimde kontrolde olmayacaktır. CCDL'in arızası ne olursa olsun ikisinin birden kontrolde olması 3 çevrimi (30 ms) aşmayacaktır. Kanallardan biri sürekli FAILED dışındaysa hiçbirinin kontrolde olmaması 2 çevrimi (20 ms) aşmayacaktır. | Performance, Safety | H | SYS-16 | Test | |
-| HLR-CHN-008 | Yedek kanal, sağlığı FAILED değilse, CCDL verisi geçerliyse ve karşı kanal kontroldeyse karşı kanalın modunu, durdurma nedenini ve yakıt komutunu kendi değerleri olarak alacaktır. | Functional, Safety | H | SYS-11, SYS-16 | Test | |
-| HLR-CHN-009 | Yedek kanal, HLR-CHN-008'in koşulları sağlanmıyorsa modunu kendi girdileriyle sürdürecektir. CCDL verisi geçersizse ya da karşı kanal kontrolde değilse yakıt komutunun son değerini koruyacaktır. | Functional, Safety | E | SYS-11, SYS-18 | Test | Yeniden başlayan bir kanalın OFF modu ve 0 kg/h yakıtı, kontrole geçmek üzere olan diğer kanala aktarılmamalıdır. |
+| HLR-CHN-008 | Yedek kanal, sağlığı FAILED değilse, CCDL verisi geçerliyse ve karşı kanal kontroldeyse karşı kanalın modunu ve durdurma nedenini kendi değerleri olarak alacaktır. | Functional, Safety | H | SYS-11, SYS-16 | Test | |
+| HLR-CHN-009 | Yedek kanal, HLR-CHN-008'in koşulları sağlanmıyorsa modunu kendi girdileriyle sürdürecektir. | Functional, Safety | E | SYS-11, SYS-18 | Test | Kontrolde olmayan karşı kanalın modu motorun durumunu göstermez; yeniden başlayan kanal OFF bildirir. |
 | HLR-CHN-010 | Kontrol diğer kanala geçtiğinde N1 en çok %1 değişecektir. | Performance, Safety | H | SYS-11 | Test | |
 | HLR-CHN-011 | Yakıt valfi arızası, görüldüğü çevrimden OFF moduna kadar saklanacaktır. | Functional, Safety | E | SYS-11 | Test | Valf arızası yalnızca kontroldeki kanalda görülür. Saklanmazsa kanal yedeğe geçince sağlam görünür ve kontrol sürekli gidip gelir. |
 | HLR-CHN-012 | Bir çalıştırma aşamasında kontrolü devralan kanalda o aşamanın süresi baştan başlayacaktır. | Functional | E | SYS-07 | Test | Geçen sürenin aktarılması ek veri ve ek doğrulama gerektirir. Aşama en çok bir kat uzar, ITT koruması devrededir. |
+| HLR-CHN-013 | CCDL sağlam değilken A kanalı kontroldeyse kontrolde kalacak, değilse karşı kanal kontrolde olmadığında kontrole geçecektir. B kanalı yalnızca karşı kanal kontrolde değilken kontrolde olacaktır. | Functional, Safety | H | SYS-11, SYS-16 | Test | |
+| HLR-CHN-014 | Yedek kanalın yakıt komutu, CCDL verisi geçerliyse ve karşı kanal kontroldeyse karşı kanalın yakıt komutu, değilse kendi son değeri olacaktır. Alınan değer 0 – 600 kg/h aralığına sınırlanacak, sayı olmayan (NaN) değer 0 kg/h sayılacaktır. | Functional, Safety | E | SYS-11, SYS-16 | Test | Yeniden başlayan bir kanalın 0 kg/h yakıtı, kontrole geçmek üzere olan diğer kanala aktarılmamalıdır. Anlamsız bir değer, kontrol devrinde valfe gitmemelidir. |
 
 ## 8. Durum ve çıktılar (STA)
 

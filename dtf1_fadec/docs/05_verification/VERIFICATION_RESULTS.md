@@ -27,7 +27,7 @@ Bütün sonuçlar aynı sürümden, `python3 tools/verify.py --faults` ile üret
 | Derleyici uyarıları, üç derleyici | 0 uyarı | `reports/compile.txt` |
 | MISRA C:2012, iki araç | 29 bulgu, hepsi kod standardındaki 5 sapma kaydına bağlı; gerekli ve zorunlu kurallardan sapma yok | `reports/static.txt` |
 | Clang Static Analyzer, `gcc -fanalyzer` | 0 bulgu | `reports/static.txt` |
-| Karmaşıklık, uzunluk | En büyük karmaşıklık 14 (sınır 15), en derin iç içe geçme 3 (4), en uzun fonksiyon 62 satır (100) | `reports/metrics.txt` |
+| Karmaşıklık, uzunluk, çağrı yönü | En büyük karmaşıklık 14 (sınır 15), en derin iç içe geçme 3 (4), en uzun fonksiyon 62 satır (100). Modüller arasında çağrı döngüsü ve özyineleme yok | `reports/metrics.txt` |
 | LLR testleri | 101 test durumu, 1 057 denetim, 0 hata | `reports/tests_llr.txt` |
 | HLR testleri | 82 test durumu, 3 987 denetim, 0 hata | `reports/tests_hlr.txt` |
 | Aynı testler, teslim edilen kitaplıkla, QEMU | 183 test durumu, 0 hata, çıktı bilgisayardakiyle birebir aynı | `reports/qemu.txt` |
@@ -110,7 +110,7 @@ Kapalı çevrim testlerinde ölçülen değerler. Motor modeli hayalidir; bu de�
 | HLR-FUE-005, iki kat algılayıcı gürültüsüyle | %0,124 | %0,5 |
 | HLR-FUE-006, N1 %28'den %98'e | 4,20 s | 5 s |
 | HLR-FUE-006, isteğin aşılması | yok (en çok %99,97) | %1 |
-| HLR-FUE-006, yavaşlamada en düşük N1 | %27,99 | %27 |
+| HLR-FUE-018, yavaşlamada en düşük N1 | %27,99 | %27 |
 | HLR-FUE-007, N2 kararlı ve geçişte | %100,76 ve %100,78 | %101 ve %102 |
 | HLR-FUE-008, ITT kararlı ve geçişte | 857,5 °C ve 857,6 °C | 860 °C ve 885 °C |
 | HLR-FUE-009, yakıtın oran sınırına bölümü | 0,996 | 1 |
@@ -128,7 +128,7 @@ Beklenen ile alınan sonuç arasında açıklanmamış fark yoktur. Geliştirme 
 
 ### 5.1 Gereksinim kapsaması
 
-82 LLR'nin hepsi LLR testiyle, 72 HLR'nin 70'i HLR testiyle doğrulandı. HLR-GEN-003 ve HLR-GEN-004 analizle doğrulanır (bölüm 3.1, 3.2). Sağlamlık davranışı tanımlayan 16 LLR'nin hepsinin sağlamlık testi vardır.
+82 LLR'nin hepsi LLR testiyle, 75 HLR'nin 73'ü HLR testiyle doğrulandı. HLR-GEN-003 ve HLR-GEN-004 analizle doğrulanır (bölüm 3.1, 3.2). Sağlamlık davranışı tanımlayan 16 LLR'nin hepsinin sağlamlık testi vardır.
 
 ### 5.2 Yapısal kapsama
 

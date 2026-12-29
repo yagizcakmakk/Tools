@@ -43,6 +43,12 @@ def natural(name):
     return [int(p) if p.isdigit() else p for p in re.split(r'(\d+)', name)]
 
 
+def code_names(text):
+    """Names of the code in a requirement: `name`, `pointer->member`, MACRO_NAME. The symbols of formulas are not names."""
+    quoted = [q for q in re.findall(r'`([^`]+)`', text) if re.fullmatch(r'[A-Za-z_][\w.>\[\]-]*', q)]
+    return {n for q in quoted for n in re.findall(r'[A-Za-z_]\w*', q)} | set(re.findall(r'\b[A-Z][A-Z0-9]*_[A-Z0-9_]+\b', text))
+
+
 def read_llrs():
     llrs = {}
     for path in sorted((DOCS / '04_design' / 'llr').glob('LLR_*.md')):
@@ -51,7 +57,8 @@ def read_llrs():
             name = fields['Requirement ID'].strip('`')
             llrs[name] = {'heading': block.split('\n', 1)[0].strip(), 'module': path.stem[4:], 'trace': split_ids(fields['Trace Data']),
                           'derived': fields['Is Derived'] == 'YES', 'reason': fields['Rationale / Justification'],
-                          'robust': fields['Is Robustness'] == 'YES', 'method': fields['Verification Method'], 'type': fields['Requirement Type']}
+                          'robust': fields['Is Robustness'] == 'YES', 'method': fields['Verification Method'], 'type': fields['Requirement Type'],
+                          'names': code_names(fields['Requirement Description'])}
     return llrs
 
 
@@ -146,6 +153,10 @@ def main():
           [n for n, r in llrs.items() if r['heading'] != n or n.split('-')[1] != r['module']]
           + ['LLR-%s-%03d' % (m, i + 1) for m in MODULES for i in range(sum(r['module'] == m for r in llrs.values()))
              if 'LLR-%s-%03d' % (m, i + 1) not in llrs])
+    sources = ' '.join(re.sub(r'/\*.*?\*/', ' ', s.read_text(encoding='utf-8'), flags=re.S) for s in (ROOT / 'source').glob('*.[ch]'))
+    known_names = set(re.findall(r'[A-Za-z_]\w*', sources))
+    check('LLR metnindeki her kod adı kaynak kodda var (DES-STD-44)', sum(len(r['names']) for r in llrs.values()),
+          ['%s: %s' % (n, name) for n, r in llrs.items() for name in r['names'] - known_names])
     # Code
     check('Her LLR kendi modülünün kodunda etiketli', len(llrs),
           [n for n, r in llrs.items() if MODULES[r['module']] not in [f for f, _ in tags(n)]])

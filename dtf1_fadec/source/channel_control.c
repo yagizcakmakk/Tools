@@ -35,32 +35,32 @@ bool channelDecide(const channelData_t *ownData, channelHealth_t health, bool is
     const bool isLinkOk = inputs->isCrossDataValid && inputs->crossData.isReceiving; /* CCDL works in both directions @range false, true */
     const bool isOtherActive = isLinkOk ? inputs->crossData.isInControl /* The other channel drives the actuators @range false, true */
                                         : inputs->isCrossInControl;
-    bool       result;                                              /* Decision of this cycle @range false, true */
+    bool       isActive;                                            /* Decision of this cycle @range false, true */
 
     if (health == HEALTH_FAILED)
     {
         /* LLR-CHANNEL-003 */
-        result = false;
+        isActive = false;
     }
     else if (isLinkOk && (ownData->health != inputs->crossData.health))
     {
         /* LLR-CHANNEL-004 */
-        result = (ownData->health < inputs->crossData.health);
+        isActive = (ownData->health < inputs->crossData.health);
     }
     else if (isChannelA)
     {
         /* LLR-CHANNEL-005 */
-        result = ownData->isInControl || (!isOtherActive);
+        isActive = ownData->isInControl || (!isOtherActive);
     }
     else if (isLinkOk)
     {
         /* LLR-CHANNEL-006 */
-        result = ownData->isInControl && (!isOtherActive);
+        isActive = ownData->isInControl && (!isOtherActive);
     }
     else
     {
         /* LLR-CHANNEL-007 */
-        result = !isOtherActive;
+        isActive = !isOtherActive;
     }
-    return result;
+    return isActive;
 }

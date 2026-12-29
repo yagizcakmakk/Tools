@@ -386,10 +386,10 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** `clampValue`, `value` NaN ise `min` döndürür.
 - **Applies To:** AS (DTF1-AS-0100)
-- **Is Derived:** YES
-- **Rationale / Justification:** HLR, karşı kanaldan gelen yakıt komutunun sayı olmaması durumunu tanımlamaz. NaN yakıt hesabında bir kez yer alırsa sonraki bütün çevrimlere yayılır. En küçük değer en az yakıt demektir.
+- **Is Derived:** NO
+- **Rationale / Justification:** NaN yakıt hesabında bir kez yer alırsa sonraki bütün çevrimlere yayılır. En küçük değer en az yakıt demektir.
 - **Is Robustness:** YES
-- **Trace Data:** HLR-CHN-008
+- **Trace Data:** HLR-CHN-014
 - **Verification Method:** Test
 
 ### LLR-COMMON-004

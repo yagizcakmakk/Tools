@@ -97,7 +97,7 @@ This section describes global data dictionary and module function data dictionar
 |---|---|---|---|
 | `isLinkOk` | `const bool` | false, true | CCDL works in both directions |
 | `isOtherActive` | `const bool` | false, true | The other channel drives the actuators |
-| `result` | `bool` | false, true | Decision of this cycle |
+| `isActive` | `bool` | false, true | Decision of this cycle |
 
 - **Return Value Type:** `bool`
 - **Return Value Description:** true if this channel drives the actuators
@@ -163,7 +163,7 @@ This section describes global data dictionary and module function data dictionar
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
-- **Trace Data:** HLR-CHN-004, HLR-CHN-005, HLR-CHN-006
+- **Trace Data:** HLR-CHN-004, HLR-CHN-005, HLR-CHN-013
 - **Verification Method:** Test
 
 ### LLR-CHANNEL-006
@@ -187,5 +187,5 @@ This section describes global data dictionary and module function data dictionar
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
-- **Trace Data:** HLR-CHN-006, HLR-CHN-007
+- **Trace Data:** HLR-CHN-007, HLR-CHN-013
 - **Verification Method:** Test

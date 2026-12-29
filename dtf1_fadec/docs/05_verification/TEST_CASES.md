@@ -62,7 +62,7 @@ Başlangıç: bütün algılayıcılar sağlam, değerler N1 64, N2 80, ITT 640,
 | TC-SIGNAL-010 | LLR-SIGNAL-004 | R | İki N1 algılayıcısı da arızalı; fark 3,01 (iki yönde); yalnızca biri geçerli; 99 iyi çevrimden sonra bir çevrim kesinti | Hiçbirinde sinyal geri gelmez |
 | TC-SIGNAL-011 | LLR-SIGNAL-006 | N | Her sinyalde iki örnek arasında 2 birim fark, iki yönde; eşit örnekler | N1, N2, ITT'de büyük, PS3, TLA'da küçük olan |
 | TC-SIGNAL-012 | LLR-SIGNAL-007 | N | N1 ve TLA'da yalnızca bir algılayıcı geçerli; geçerli olan, seçim kuralına göre seçilmeyecek olan | Geçerli olanın değeri |
-| TC-SIGNAL-013 | LLR-SIGNAL-008, LLR-SIGNAL-009 | N | İki N2 algılayıcısı da geçersiz, 10 çevrim | Değer 82'de kalır; 4. çevrime kadar geçerli, 5.'den sonra geçersiz |
+| TC-SIGNAL-013 | LLR-SIGNAL-008, LLR-SIGNAL-009 | R | İki N2 algılayıcısı da geçersiz, 10 çevrim | Değer 82'de kalır; 4. çevrime kadar geçerli, 5.'den sonra geçersiz |
 | TC-SIGNAL-014 | LLR-SIGNAL-010, LLR-SIGNAL-009 | N | Her sinyalde fark tam tolerans (200 çevrim), 0,01 fazlası (4 ve 5 çevrim), yeniden tolerans (99 ve 100 çevrim) | Toleransta uyuşmazlık yok; 5. çevrimde kesin; 100 iyi çevrimden sonra kalkar. Bu sürede yalnızca PS3 geçersiz |
 | TC-SIGNAL-015 | LLR-SIGNAL-010 | R | Bir ITT algılayıcısı 700'e sıçrar (izin verilen adımdan büyük), 20 çevrim | O algılayıcı arızalı, uyuşmazlık yok |
 | TC-SIGNAL-016 | LLR-SIGNAL-011 | N | Sırayla her sinyalin iki algılayıcısı geçersiz, 5 çevrim | Yalnızca o sinyal geçersiz |
@@ -234,12 +234,12 @@ Her testte bobin akımı, aksi yazılmadıkça komutu bir çevrim sonra izler. Y
 | TC-HLR-039 | HLR-FUE-015 | N | RUN; TLA kayıp; N1 29 ve 27 | Yakıt azalır; artar: istek %28 |
 | TC-HLR-040 | HLR-CHN-001 | N | Seyir; her sinyalde karşı, kendi, iki algılayıcı arızalı; yakıt valfi; platform; CCDL | Tablo C-1: GOOD, DEGRADED; N1 ve N2 kaybında ve platform arızasında FAILED |
 | TC-HLR-041 | HLR-CHN-011 | N | Seyir; yakıt valfi arızası 1 çevrim, sonra 1000 çevrim yok; OFF | Arıza OFF'a kadar kalır |
-| TC-HLR-042 | HLR-CHN-008, HLR-CHN-009, HLR-STA-002 | R | Yedek kanal: karşı mod ACCEL, yakıt 77, NaN, 1000; sonra CCDL kesilir | Mod ve yakıt (77, 0, 600) izlenir; komutlar kapalı; CCDL yokken kendi modu RUN ve son yakıt |
+| TC-HLR-042 | HLR-CHN-008, HLR-CHN-009, HLR-CHN-014, HLR-STA-002 | R | Yedek kanal: karşı mod ACCEL, yakıt 77, NaN, 1000; sonra CCDL kesilir | Mod ve yakıt (77, 0, 600) izlenir; komutlar kapalı; CCDL yokken kendi modu RUN ve son yakıt |
 | TC-HLR-043 | HLR-STA-004 | N | Seyir; CCDL sağlam, sonra kesik | Gönderilen sağlık, mod, yakıt, kontrol ve alım bilgisi doğru; alım bilgisi false olur |
 | TC-HLR-044 | HLR-STA-001 | N | Arızasız; platform arızası; uçuşta yeniden başlama; bütün arızalar birlikte | 0; bit 22; bit 20; 0x00F07FFF (kullanılmayan bitler 0) |
 | TC-HLR-045 | HLR-CHN-002, HLR-CHN-005, HLR-CHN-007 | N | İki kanal birlikte; sağlıkları ve CCDL alımları 60 000 çevrim rastgele değişir | CCDL sağlamken ikisi birden kontrolde değil; aksi halde en çok 3 çevrim; hiçbiri en çok 2 çevrim; FAILED kanal kontrolde değil; 96 durumun hepsi görülür |
 | TC-HLR-046 | HLR-CHN-003, HLR-CHN-004 | N | Sağlıklar aynı; kanal yeniden başlar; karşı sağlık kötüleşir; sonra bu kanalın sağlığı kötüleşir | Kontroldeki kalır; yeniden başlayan devralmaz; sağlığı iyi olan kontrolde |
-| TC-HLR-047 | HLR-CHN-004, HLR-CHN-005, HLR-CHN-006 | N | CCDL yok, kablolu bit var ve yok, iki kanal; CCDL varken kablolu bit takılı | A: kontroldeyken bırakmaz; B: bırakır; CCDL varken kablolu bit etkisiz |
+| TC-HLR-047 | HLR-CHN-004, HLR-CHN-005, HLR-CHN-006, HLR-CHN-013 | N | CCDL yok, kablolu bit var ve yok, iki kanal; CCDL varken kablolu bit takılı | A: kontroldeyken bırakmaz; B: bırakır; CCDL varken kablolu bit etkisiz |
 | TC-HLR-048 | HLR-CHN-012 | N | LIGHT modunun 9. saniyesinde kontrol bu kanala geçer | Yakıt 40 ile sürer; süre yeniden 1000 çevrim, sonra ABORT (alev yok) |
 | TC-HLR-049 | HLR-FUE-016 | N | RUN; N1 24 ve 26, N2 55 ve 57; sırayla N1, N2 ve ITT hatası yakıtı azaltmak ister | Tabanın altında yakıt artar (+1; +0,25; +0,25), üstünde azalır; mod RUN |
 | TC-HLR-050 | HLR-MOD-006, HLR-CHN-008 | N | Sıcak motor: yakıt 300 °C'de açılır; bu kanal LIGHT'ta devralır; ITT 349 ve 350 | 349'da LIGHT, 350'de ACCEL |
@@ -255,14 +255,14 @@ Her testte bobin akımı, aksi yazılmadıkça komutu bir çevrim sonra izler. Y
 |---|---|---|---|---|
 | TC-LOOP-001 | HLR-MOD-001, HLR-MOD-004, HLR-MOD-005, HLR-MOD-006, HLR-MOD-007, HLR-FUE-002, HLR-FUE-003 | N | Soğuk motor, ana anahtar açılır | RUN, 91 s'den kısa; ITT < 600; yedek kanal izler; N1 %28 ± 0,5; arıza yok |
 | TC-LOOP-002 | HLR-FUE-004, HLR-FUE-005 | N | Kolun 9 konumu, her birinde 15 s sonra 5 s ölçüm | En büyük N1 hatası ≤ %0,5 |
-| TC-LOOP-003 | HLR-FUE-006, HLR-FUE-007, HLR-FUE-008 | N | Kol 0,5 s'de 0'dan 78'e ve geri | %98'e ≤ 5 s; N1 ≤ %101; N2 ≤ %102; ITT ≤ 885; geri dönüşte N1 ≥ %27 |
+| TC-LOOP-003 | HLR-FUE-006, HLR-FUE-007, HLR-FUE-008, HLR-FUE-018 | N | Kol 0,5 s'de 0'dan 78'e ve geri | %98'e ≤ 5 s; N1 ≤ %101; N2 ≤ %102; ITT ≤ 885; geri dönüşte N1 ≥ %27 |
 | TC-LOOP-004 | HLR-FUE-007 | N | Motor aynı N2'de %5 az N1 verir; kalkış isteği | N2 geçişte ≤ %102, kararlı %100,3 – 101 |
 | TC-LOOP-005 | HLR-FUE-008 | N | Motor 60 °C sıcak; kalkış isteği | ITT geçişte ≤ 885, kararlı 853 – 860 °C |
 | TC-LOOP-006 | HLR-FUE-009, HLR-FUE-010 | N | Gürültüsüz; kol 0,3 s'de 78 ve 5 arasında 10 kez | Yakıt / PS3 oranı sınırların içinde; en az 50 çevrim üst sınırda |
 | TC-LOOP-007 | HLR-SIG-002, HLR-SIG-003, HLR-SIG-004, HLR-SIG-008, HLR-CHN-010 | N | 10 algılayıcının her biri: aralığın alt ucu, üst ucu, gerçek değere yakın sabit, NaN (40 koşu) | Bozulmadı |
 | TC-LOOP-008 | HLR-CHN-003, HLR-CHN-004, HLR-CHN-008, HLR-CHN-010, HLR-CHN-011, HLR-GEN-002 | N | Her kanal için: güç yok, platform arızası, valf sürücüsü arızası, yeniden başlama | Bozulmadı; kontrol sağlam kanalda; yeniden başlayan kanal RUN'ı devralır |
-| TC-LOOP-009 | HLR-CHN-006, HLR-CHN-007, HLR-CHN-010 | N | CCDL iki yönde, yalnızca bir yönde kesik; sonra A kanalı arızalı | Kesintide kanal değişmez; sonra B kontrolde; bozulmadı |
-| TC-LOOP-010 | HLR-CHN-006, HLR-CHN-007 | N | A kanalı alamıyor ve TLA algılayıcısı arızalı | Motor çalışır; ikisi birden ≤ 3, hiçbiri ≤ 2 çevrim |
+| TC-LOOP-009 | HLR-CHN-006, HLR-CHN-007, HLR-CHN-010, HLR-CHN-013 | N | CCDL iki yönde, yalnızca bir yönde kesik; sonra A kanalı arızalı | Kesintide kanal değişmez; sonra B kontrolde; bozulmadı |
+| TC-LOOP-010 | HLR-CHN-006, HLR-CHN-007, HLR-CHN-013 | N | A kanalı alamıyor ve TLA algılayıcısı arızalı | Motor çalışır; ikisi birden ≤ 3, hiçbiri ≤ 2 çevrim |
 | TC-LOOP-011 | HLR-CHN-004, HLR-CHN-011 | N | Yakıt valfi iki kanalda da arıza bildirir, 60 s | Tam 1 kanal değişimi, motor çalışır |
 | TC-LOOP-012 | HLR-SIG-004, HLR-SIG-010, HLR-CHN-002, HLR-MOD-011, HLR-MOD-012 | N | N1'in ya da N2'nin iki algılayıcısı kayıp (NaN, 0), kararlı ve hızlanırken; sonra geri gelir, 60 s | Yakıt ≤ 150 ms'de kesik, önce artmaz; ABORT (kontrol yok), motor kapalı kalır |
 | TC-LOOP-013 | HLR-FUE-013 | N | Kalkışta ITT kayıp | N1 %85 ± 0,5 |
@@ -276,8 +276,8 @@ Her testte bobin akımı, aksi yazılmadıkça komutu bir çevrim sonra izler. Y
 | TC-LOOP-021 | HLR-SIG-005 | N | N1 algılayıcısı %50'de takılı; motor 20 s %50'de, sonra rölantide; iki kanal için de | Takılı algılayıcı geri alınmaz; N1 %28 ± 0,5 |
 | TC-LOOP-022 | HLR-CHN-004, HLR-CHN-005, HLR-CHN-008 | N | Kanallardan biri yalnız çalıştırır; diğeri sonra güç alır | Kontrol değişmez; sonradan gelen RUN'ı izler |
 | TC-LOOP-023 | HLR-CHN-008, HLR-CHN-010, HLR-CHN-012 | N | A kanalı TEST, CRANK, LIGHT, ACCEL'de arızalanır | B çalıştırmayı tamamlar; ITT < 600 |
-| TC-LOOP-024 | HLR-CHN-006, HLR-CHN-007, HLR-CHN-009 | N | CCDL çalıştırmadan önce ya da çalıştırma sırasında kesilir | A kontrolde, motor çalışır; ikisi birden ≤ 3 çevrim; B ABORT'a gitmez |
-| TC-LOOP-025 | HLR-CHN-006, HLR-CHN-009 | R | İki arıza: CCDL kesik, büyük kol hareketi, sonra A kanalı ölü | B kontrolde, motor çalışır, N1 < %107 |
+| TC-LOOP-024 | HLR-CHN-006, HLR-CHN-007, HLR-CHN-009, HLR-CHN-013 | N | CCDL çalıştırmadan önce ya da çalıştırma sırasında kesilir | A kontrolde, motor çalışır; ikisi birden ≤ 3 çevrim; B ABORT'a gitmez |
+| TC-LOOP-025 | HLR-CHN-013, HLR-CHN-014 | R | İki arıza: CCDL kesik, büyük kol hareketi, sonra A kanalı ölü | B kontrolde, motor çalışır, N1 < %107 |
 | TC-LOOP-026 | HLR-SIG-002, HLR-SIG-004, HLR-SIG-008, HLR-CHN-007, HLR-CHN-010 | N | 60 rastgele, saptanabilir tek arıza; rastgele kol konumu ve hareketi | Motor çalışır; ikisi birden ≤ 3, hiçbiri ≤ 2 çevrim; 20 s sonra N1 hatası ≤ %1; N1 ≤ %101; N2 ≤ %102 |
 | TC-LOOP-027 | HLR-FUE-017, HLR-SIG-007 | N | 60 koşu: bir algılayıcı son değerinde kalır ya da aşağı ya da yukarı kayar; rastgele kol | Motor RUN'da; N1, isteği ≤ %2 aşar; N1 ≥ %20 |
 | TC-LOOP-028 | HLR-SIG-010, HLR-FUE-014, HLR-FUE-017 | N | Bir PS3 algılayıcısı rölanti değerinde takılı; kalkış isteği; iki kanal için de | %98'e ≤ 30 s; oran sınırın ≤ 1,02 katı |

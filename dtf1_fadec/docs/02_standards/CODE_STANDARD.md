@@ -33,7 +33,7 @@ Bu standart `source/` altındaki C koduna uygulanır. `test/` ve `tools/` altın
 | Makro, enum üyesi | BÜYÜK_HARF, enum üyesi türün önekiyle | `MODE_RUN` |
 | Dosya | küçük harf ve alt çizgi | `fuel_control.c` |
 
-Adlar İngilizce ve açıktır. Yalnızca bu kısaltmalar kullanılır: N1, N2, ITT, PS3, TLA, CCDL, EEC.
+Adlar İngilizce ve açıktır. Yalnızca bu kısaltmalar kullanılır: N1, N2, ITT, PS3, TLA, CCDL, EEC, Accel, App, Util, Init, Min, Max, Ok. Tek harfli ad yalnızca döngü sayacında (`i`, `j`) ve genel matematik işlevlerinde (`a`, `b`, `x`, `y`) kullanılır.
 
 ## 4. Yazım
 

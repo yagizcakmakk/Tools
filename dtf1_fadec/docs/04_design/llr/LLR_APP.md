@@ -255,7 +255,7 @@ This module does not define any global data.
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
-- **Trace Data:** HLR-CHN-008, HLR-CHN-009
+- **Trace Data:** HLR-CHN-014
 - **Verification Method:** Test
 
 ### LLR-APP-009

@@ -323,7 +323,7 @@ This section describes global data dictionary and module function data dictionar
 - **Is Derived:** NO
 - **Rationale / Justification:** 100,8 ve 858,0, motorun kararlı sınırlarının (101 ve 860) gürültü ve kontrol hatası kadar altındadır. Yalnızca hatalar karşılaştırılır. Sönüm terimi (LLR-FUEL-009) karşılaştırmaya girseydi, algılayıcı gürültüsü en küçük değerin seçilmesiyle birlikte itkiyi sürekli azaltırdı.
 - **Is Robustness:** NO
-- **Trace Data:** HLR-FUE-005, HLR-FUE-006, HLR-FUE-007, HLR-FUE-008, HLR-FUE-012, HLR-FUE-013
+- **Trace Data:** HLR-FUE-005, HLR-FUE-006, HLR-FUE-007, HLR-FUE-008, HLR-FUE-012, HLR-FUE-013, HLR-FUE-018
 - **Verification Method:** Test
 
 ### LLR-FUEL-009
@@ -335,7 +335,7 @@ This section describes global data dictionary and module function data dictionar
 - **Is Derived:** NO
 - **Rationale / Justification:** Artımsal PI yapısı. Tek ortak integral vardır, o da yakıt komutunun kendisidir; devrede olmayan bir hedefte hata birikmez. Sönüm hataya değil ölçülen hıza uygulanır, bu yüzden kol hareketi yakıtta sıçrama yapmaz. Kazançlar prototipte, motorun tepkisi %70 – %140 arasında ve valf gecikmesi iki katına çıkarılarak seçildi.
 - **Is Robustness:** NO
-- **Trace Data:** HLR-FUE-005, HLR-FUE-006, HLR-FUE-007, HLR-FUE-008, HLR-FUE-012
+- **Trace Data:** HLR-FUE-005, HLR-FUE-006, HLR-FUE-007, HLR-FUE-008, HLR-FUE-012, HLR-FUE-018
 - **Verification Method:** Test
 
 ### LLR-FUEL-010
@@ -395,7 +395,7 @@ This section describes global data dictionary and module function data dictionar
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** YES
-- **Trace Data:** HLR-CHN-008
+- **Trace Data:** HLR-CHN-014
 - **Verification Method:** Test
 
 ### LLR-FUEL-015

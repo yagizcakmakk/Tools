@@ -38,3 +38,13 @@ signal_select.c      signalUpdate                  2        1      7
 Limits: complexity 15, nesting 4, 100 lines (CODE-STD-32), 160 characters in a line (CODE-STD-10)
 Longest line: 156 characters
 Lines of code without comments and empty lines, headers included: 861
+
+Calls between the modules (DES-STD-111):
+  channel_control  -> none
+  eec_app          -> channel_control, engine_mode, fuel_control, overspeed, signal_select
+  eec_util         -> none
+  engine_mode      -> none
+  fuel_control     -> eec_util
+  overspeed        -> none
+  signal_select    -> eec_util
+No recursion, no circle between the modules

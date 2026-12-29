@@ -1,5 +1,5 @@
 # file, line before, line, changed line, reason why the behaviour stays the same
-channel_control.c,{,result = (ownData->health < inputs->crossData.health);,result = (ownData->health <= inputs->crossData.health);,"The values are different at this place, the decision before has checked it"
+channel_control.c,{,isActive = (ownData->health < inputs->crossData.health);,isActive = (ownData->health <= inputs->crossData.health);,"The values are different at this place, the decision before has checked it"
 eec_util.c,float32_t result = min;,if (value > max),if (value >= max),"Both values are equal at the border, so the result is the same"
 eec_util.c,},else if (value > min),else if (value >= min),"Both values are equal at the border, so the result is the same"
 eec_util.c,float32_t result = b;,if (a < b),if (a <= b),"Both values are equal at the border, so the result is the same"

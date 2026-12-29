@@ -277,13 +277,13 @@ Gereksinimlerin bir bölümü, prototipte ya da arıza taramasında görülen bi
 | 2 | Hızlanma 5 s'yi aştı, N2 kazancı yetersizdi | Kapalı çevrim denemesi | HLR-FUE-006 | prototip |
 | 3 | Aralığında takılı algılayıcı, motor o hızdan geçerken yeniden sağlam sayıldı | Arıza enjeksiyonu | HLR-SIG-005 | prototip |
 | 4 | İki hız algılayıcısı kaybolduktan sonra motor kendiliğinden yeniden çalıştı | Arıza enjeksiyonu | HLR-MOD-011, 012 | prototip |
-| 5 | Yedek kanal, kontrolde olmayan bir kanalı izledi ve modunu OFF yaptı | Gözden geçirme | HLR-CHN-008, 009 | prototip |
+| 5 | Yedek kanal, kontrolde olmayan bir kanalı izledi ve modunu OFF yaptı | Gözden geçirme | HLR-CHN-008, 009, 014 | prototip |
 | 6 | Sıkışan valfte kontrol her çevrimde el değiştirdi | Arıza enjeksiyonu | HLR-CHN-004, 011 | prototip |
 | 7 | 0 okuyan algılayıcı aşırı devir korumasını engelledi | Gözden geçirme | HLR-OSP-002 | prototip |
 | 8 | %50'de takılı N1 algılayıcısı yeniden kabul edildi | Kapalı çevrim denemesi | HLR-SIG-005 | prototip |
 | 9 | 100 ms'lik ortak bozulmadan sonra sinyaller hiç geri gelmedi | Arıza enjeksiyonu | HLR-SIG-006 | prototip |
 | 10 | Sınanmamış koruma, sağlam kanalı DEGRADED yaptı | Gözden geçirme | HLR-CHN-001 (Tablo C-1), 20. bit yalnızca bildirim | prototip |
-| 11 | Tek yönlü CCDL kopması ve A'da algılayıcı arızasıyla iki kanal birden kontrolde kaldı | Bütün durumların taranması | HLR-CHN-006, 007 (`isReceiving`) | prototip |
+| 11 | Tek yönlü CCDL kopması ve A'da algılayıcı arızasıyla iki kanal birden kontrolde kaldı | Bütün durumların taranması | HLR-CHN-006, 007, 013 (`isReceiving`) | prototip |
 | 12 | Aralığında donan ya da kayan tek algılayıcı motoru söndürdü | 3000 rastgele arıza | HLR-FUE-016, 017 | PR-002 |
 | 13 | Donan PS3 algılayıcısı hızlanmayı engelledi, PS3 kaybında itki artırılamadı | Arıza taraması | HLR-SIG-010, HLR-FUE-014 | PR-003 |
 | 14 | Algılayıcı gürültüsü kalkışta N1'i %2,3 düşürdü | Modele gürültü eklenmesi | HLR-FUE-005 (ASM-15 ile) | PR-004 |
@@ -304,11 +304,12 @@ Sistem güvenlik süreci bu gereksinimlerin arıza durumlarına etkisini değerl
 | HLR-SIG-007 | İki sağlam algılayıcıda seçim yönü | Yanlış seçim itkiyi düşürür, artırmaz (FC-4 yerine FC-3) |
 | HLR-SIG-013 | İyileşme sırasında bozuk çevrim süreyi 20 çevrim uzatır | Ara sıra bozulan algılayıcı, son hatalı çevrimden en erken 21 iyi çevrim sonra geri alınabilir. Geri alma yalnızca motor dururken ya da iki algılayıcı uyuşurken olur |
 | HLR-FUE-012 | Sınırdayken hata birikmez | İtkinin istek dışı artmasını önler |
+| HLR-FUE-018 | Yavaşlamada N1 isteğin en çok %1 altına iner | Alev sönme sınırına uzaklığı korur |
 | HLR-CHN-004 | Aynı sağlıkta kontrol el değiştirmez | Sürekli geçişi önler |
-| HLR-CHN-009 | Kendi moduyla devam, son yakıtın korunması | Çift arızada kısa süreli itki değişimi (8.2, 9) |
+| HLR-CHN-009 | Yedek kanal, izleyecek kanal yokken kendi moduyla sürer | Kontrol devrinde motor durmaz |
 | HLR-CHN-011 | Valf arızası OFF'a kadar saklanır | Kanal o uçuşta DEGRADED kalır |
 | HLR-CHN-012 | Devralan kanalda aşama süresi baştan başlar | Çalıştırma en çok bir aşama kadar uzar, ITT sınırı geçerlidir |
-| LLR-COMMON-003 | `clampValue`, NaN için alt sınırı verir | Bozuk yakıt değeri 0 kg/h olur, yalnızca yedek kanalda kullanılır |
+| HLR-CHN-014 | Yedek kanal, izleyecek kanal yokken son yakıt değerini korur; anlamsız değeri sınırlar | Çift arızada kısa süreli itki değişimi (8.2, 9) |
 
 ### 8.2 Bilinen sınırlar
 

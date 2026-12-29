@@ -315,7 +315,7 @@ This section describes global data dictionary and module function data dictionar
 - **Applies To:** AS (DTF1-AS-0100)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
-- **Is Robustness:** NO
+- **Is Robustness:** YES
 - **Trace Data:** HLR-SIG-009
 - **Verification Method:** Test
 

@@ -8,6 +8,7 @@ Exit code 0: every step passed.
 """
 import concurrent.futures
 import csv
+import graphlib
 import hashlib
 import os
 import pathlib
@@ -157,7 +158,7 @@ def functions(path):
 
 
 def step_metrics():
-    """Complexity, nesting, length (CODE-STD-32, CODE-STD-10)."""
+    """Complexity, nesting, length (CODE-STD-32, CODE-STD-10), direction of the calls (DES-STD-111, CODE-STD-04)."""
     lines, is_ok = ['%-20s %-20s %10s %8s %6s' % ('File', 'Function', 'Complexity', 'Nesting', 'Lines')], True
     for source in SOURCES:
         for name, _, body in functions(ROOT / source):
@@ -179,6 +180,17 @@ def step_metrics():
               'Longest line: %d characters' % longest[0] + ('' if longest[0] <= 160 else ' (%s)' % longest[1])]
     code = sum(1 for s in (ROOT / 'source').glob('*.[ch]') for li in re.sub(r'/\*.*?\*/', '', s.read_text(), flags=re.S).splitlines() if li.strip())
     lines.append('Lines of code without comments and empty lines, headers included: %d' % code)
+    bodies = {name: (pathlib.Path(s).stem, body) for s in SOURCES for name, _, body in functions(ROOT / s)}
+    calls = {name: {c for c in re.findall(r'\b(\w+)\(', body) if c in bodies} for name, (_, body) in bodies.items()}
+    modules = {m: sorted({bodies[c][0] for n in calls if bodies[n][0] == m for c in calls[n]} - {m}) for m in sorted({b[0] for b in bodies.values()})}
+    lines += ['', 'Calls between the modules (DES-STD-111):'] + ['  %-16s -> %s' % (m, ', '.join(c) or 'none') for m, c in modules.items()]
+    try:
+        for graph in (calls, modules):
+            graphlib.TopologicalSorter(graph).prepare()
+        lines.append('No recursion, no circle between the modules')
+    except graphlib.CycleError as error:
+        is_ok = False
+        lines.append('Circle: ' + ' -> '.join(error.args[1]))
     if not is_ok:
         raise Failed('\n'.join(lines))
     return '\n'.join(lines) + '\n'

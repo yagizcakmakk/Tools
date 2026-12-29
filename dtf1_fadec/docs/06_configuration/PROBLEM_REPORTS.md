@@ -41,13 +41,14 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 | PR-025 | Varsayımlar girdi ve çıktı gecikmesini söylemiyor | Life-cycle data | DTF1-SVR'nin süre bütçesi | Kapalı |
 | PR-026 | Test modeli karşı kanalın algılayıcılarını gecikmesiz veriyor | Life-cycle data | DTF1-SVR'nin süre bütçesi | Kapalı |
 | PR-027 | Gereksinimler iyileşme süresini, yedek kanalın sınamasını ve bir önceliği tam söylemiyor | Life-cycle data | KL-2 ve KL-3, ikinci tur | Kapalı |
+| PR-028 | Dört HLR birden çok davranış içeriyor, küçük standart aykırılıkları | Life-cycle data | Süreç denetimi (KG-3) | Kapalı |
 
 | Sınıf | Toplam | Açık |
 |---|---|---|
 | Significant | 3 | 0 |
 | Functional | 3 | 0 |
 | Process | 8 | 5 |
-| Life-cycle data | 13 | 0 |
+| Life-cycle data | 14 | 0 |
 
 ## 2. Raporlar
 
@@ -234,7 +235,7 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 ### PR-024 Planlarda ve standartlarda eksikler
 
 - **Etkilenen veri:** DTF1-PSAC, DTF1-SVP, DTF1-SCMP, DTF1-SQAP, DTF1-STD-REQ, DTF1-SRD, `eec_types.h`, `tools/trace.py`, `tools/verify.py` (39c9a6a).
-- **Belirti ve çözüm:**
+- **Belirti ve çözüm (4707027):**
   - PSAC'ın veri listesinde DTF1-CM ve DTF1-RES yoktu. Eklendi.
   - SVP, kullanılan bir analizciyi (`gcc -fanalyzer`) ve bölümleme ile önceden geliştirilmiş yazılım konusunu anmıyordu (DO-178C 11.3). Eklendi.
   - SCMP tedarikçi denetimini ve üretilen kayıtları, SQAP geçiş kriterini içermiyordu (DO-178C 11.4, 11.5). Eklendi.
@@ -247,14 +248,14 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 
 - **Etkilenen veri:** DTF1-SYS, ASM-01 (39c9a6a).
 - **Belirti:** SYS-09'un 50 ms sınırı, komut ancak çevrim sonunda sürücüye yazılırsa aşılır. Varsayımlar örneğin yaşını ve komutun sürücüye ulaşma süresini vermiyordu; ana anahtarın süzgeç gecikmesi de yazılı değildi.
-- **Çözüm:** ASM-01'e üç süre eklendi: girdiler en çok 2 ms, ana anahtar en çok 10 ms eski; çıktılar en geç 1 ms içinde sürücüde.
+- **Çözüm (4707027):** ASM-01'e üç süre eklendi: girdiler en çok 2 ms, ana anahtar en çok 10 ms eski; çıktılar en geç 1 ms içinde sürücüde.
 - **Doğrulama:** Süre bütçesi DTF1-SVR bölüm 3.3'te: SYS-08, 09, 12 ve 16 sağlanıyor. OS'in bu süreleri sağladığı entegrasyonda gösterilir (PR-019).
 
 ### PR-026 Test modeli karşı kanalın algılayıcılarını gecikmesiz veriyor
 
 - **Etkilenen veri:** `test/engine_model.c` (39c9a6a).
 - **Belirti:** ASM-04'e göre karşı kanalın örnekleri bir çevrim eskidir. Model onları aynı çevrimde veriyordu; hızlı geçişlerde iki algılayıcı arasındaki fark gerçekten küçük görünüyordu.
-- **Çözüm:** Model karşı örnekleri bir çevrim gecikmeyle verir.
+- **Çözüm (4707027):** Model karşı örnekleri bir çevrim gecikmeyle verir.
 - **Doğrulama:** Beklenen sonuçlar değişmeden bütün testler ve 10 000 koşuluk kampanya geçti. En büyük fark: iki N1 algılayıcısı kaybolunca yakıtın kesilmesi 90 ms yerine 100 ms (sınır 150 ms).
 
 ### PR-027 Gereksinimler iyileşme süresini, yedek kanalın sınamasını ve bir önceliği tam söylemiyor
@@ -266,5 +267,17 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
   - Aynı çevrimdeki koşulların öncelik sırasında HLR-MOD-014 yoktu.
   - SDD 8.2'de dört sınır eksikti: CCDL kesikken aşırı devir oylaması ve yedek kanalın durumu, sıcak motorda hemen yeniden çalıştırma, LIGHT modunda yeniden başlayan kanal.
 - **Neden:** İlk turda gereksinimler koddan bağımsız okundu; her cümle LLR'nin sayacıyla tek tek karşılaştırılmadı.
-- **Çözüm:** HLR-SIG-013 eklendi (türetilmiş). SYS-10, HLR-MOD-004, HLR-STA-001'in izi ve öncelik sırası düzeltildi. Sınırlar SDD 8.2'ye yazıldı. Kod değişmedi: davranış doğruydu, eksik olan gereksinimdi.
+- **Çözüm (4707027):** HLR-SIG-013 eklendi (türetilmiş). SYS-10, HLR-MOD-004, HLR-STA-001'in izi ve öncelik sırası düzeltildi. Sınırlar SDD 8.2'ye yazıldı. Kod değişmedi: davranış doğruydu, eksik olan gereksinimdi.
 - **Doğrulama:** TC-HLR-052 ve TC-HLR-053 değişmeyen kodla geçti. Çift arıza durumları motor modeliyle denendi.
+
+### PR-028 Dört HLR birden çok davranış içeriyor, küçük standart aykırılıkları
+
+- **Etkilenen veri:** DTF1-SRD, LLR dokümanlarındaki izler, DTF1-SVCP, DTF1-STD-CODE, `channel_control.c`, DTF1-PR (4707027).
+- **Belirti:** Kalite denetimi rastgele seçilen 6 HLR, 6 LLR ve 2 kod dosyasını standartlarla karşılaştırdı (DTF1-SQAR, KG-3):
+  - HLR-CHN-009 iki ayrı davranış anlatıyordu (REQ-STD-17): kanalın modu ve yakıt komutu. Aynı soru bütün HLR'lere sorulunca HLR-CHN-006, HLR-CHN-008 ve HLR-FUE-006 da bulundu.
+  - TC-HLR-042, karşı kanaldan gelen bozuk yakıt değerinin sınırlanmasını sınıyordu, ama bunu hiçbir HLR istemiyordu.
+  - `channelDecide` içindeki `bool` değişkenin adı `is` ile başlamıyordu, kod standardının kısaltma listesi eksikti.
+  - LLR-SIGNAL-008 geçersiz girdiyi ele alıyor ama sağlamlık gereksinimi olarak işaretli değildi.
+  - PR-024 – 027'de çözümün işleme özeti yoktu.
+- **Çözüm:** HLR'ler bölündü: HLR-CHN-013 (CCDL yokken karar), HLR-CHN-014 (yedek kanalın yakıtı, sınırlarıyla), HLR-FUE-018 (yavaşlama). İzler ve listeler düzeltildi. LLR-COMMON-003 artık türetilmiş değil, HLR-CHN-014'e izlenir.
+- **Doğrulama:** İz denetiminde boşluk yok, bütün testler geçti. Nesne kodu değişmedi (SHA-256 aynı).

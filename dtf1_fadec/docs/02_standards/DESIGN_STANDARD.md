@@ -68,4 +68,4 @@ Her modülün bir LLR dokümanı vardır ve beş bölümden oluşur: 1 MODULE DE
 
 ## 6. Denetim
 
-Biçim kurallarını `tools/trace.py` ve `llrgen` denetler. DES-STD-111, 116 ve 120 kaynak koddan ölçülür (DTF1-SVR). Diğerleri KL-3 ile gözden geçirilir.
+Biçim kurallarını ve LLR metnindeki kod adlarını (DES-STD-44) `tools/trace.py` ve `llrgen` denetler. DES-STD-111, 116 ve 120 kaynak koddan ölçülür (DTF1-SVR). Diğerleri KL-3 ile gözden geçirilir.
