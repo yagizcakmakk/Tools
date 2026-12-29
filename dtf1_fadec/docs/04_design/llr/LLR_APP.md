@@ -166,7 +166,7 @@ This module does not define any global data.
 
 - **Requirement ID:** `LLR-APP-001`
 - **Requirement Type:** Functional, Safety
-- **Requirement Description:** `eecAppInit` dört modülün durumunu hazırlar (`signalInit`, `overspeedInit`, `modeInit`, `fuelInit`), `ownData` değerlerini HEALTH_FAILED, MODE_OFF, 0, false, false yapar, `isChannelA` değerini saklar ve `isFuelValveFaulty` değerini false yapar.
+- **Requirement Description:** `eecAppInit` dört modülün durumunu hazırlar (`signalInit`, `overspeedInit`, `modeInit`, `fuelInit`), `ownData` değerlerini HEALTH_FAILED, MODE_OFF, 0, false, false, ABORT_NONE yapar, `isChannelA` değerini saklar ve `isFuelValveFaulty` değerini false yapar.
 - **Applies To:** AS (DTF1-AS-0100)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
@@ -226,7 +226,7 @@ This module does not define any global data.
 
 - **Requirement ID:** `LLR-APP-006`
 - **Requirement Type:** Functional, Safety
-- **Requirement Description:** Kanal kontrolde değil, `isCrossDataValid` ve `crossData.isInControl` true ve sağlık HEALTH_FAILED değilse mod `modeTrack` ile `crossData.mode` değerine getirilir.
+- **Requirement Description:** Kanal kontrolde değil, `isCrossDataValid` ve `crossData.isInControl` true ve sağlık HEALTH_FAILED değilse mod ve durdurma nedeni `modeTrack` ile `crossData` değerlerine getirilir.
 - **Applies To:** AS (DTF1-AS-0100)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
@@ -286,7 +286,7 @@ This module does not define any global data.
 
 - **Requirement ID:** `LLR-APP-011`
 - **Requirement Type:** Interface
-- **Requirement Description:** `ownData` bu çevrimin sağlığını, modunu, yakıt komutunu, kontrol kararını ve `isReceiving` olarak `isCrossDataValid` değerini taşır. `abortReason`, mod durumundaki nedendir.
+- **Requirement Description:** `ownData` bu çevrimin sağlığını, modunu, durdurma nedenini, yakıt komutunu, kontrol kararını ve `isReceiving` olarak `isCrossDataValid` değerini taşır.
 - **Applies To:** AS (DTF1-AS-0100)
 - **Is Derived:** NO
 - **Rationale / Justification:** –

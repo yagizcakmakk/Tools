@@ -14,6 +14,7 @@
  */
 static uint32_t faultBit(uint32_t bit, bool isFaulty)
 {
+    /* LLR-APP-004 */
     return isFaulty ? ((uint32_t)1U << bit) : 0U;
 }
 
@@ -67,6 +68,7 @@ void eecAppInit(eecApp_t *app, bool isChannelA)
     app->ownData.fuelFlow    = 0.0F;
     app->ownData.isInControl = false;
     app->ownData.isReceiving = false;
+    app->ownData.abortReason = ABORT_NONE;
     app->isChannelA          = isChannelA;
     app->isFuelValveFaulty   = false;
 }
@@ -93,7 +95,7 @@ void eecAppStep(eecApp_t *app, const eecInputs_t *inputs, eecOutputs_t *outputs)
     if (isFollowing && (health != HEALTH_FAILED))
     {
         /* LLR-APP-006 */
-        modeTrack(&app->mode, inputs->crossData.mode, signals[SIGNAL_ITT].value);
+        modeTrack(&app->mode, &inputs->crossData, signals[SIGNAL_ITT].value);
     }
     else
     {
@@ -104,22 +106,18 @@ void eecAppStep(eecApp_t *app, const eecInputs_t *inputs, eecOutputs_t *outputs)
         modeUpdate(&app->mode, signals, &modeInputs);
     }
 
+    /* LLR-APP-009: without control all commands stay off */
     if (isInControl)
     {
         /* LLR-APP-007 */
         fuelUpdate(&app->fuel, signals, app->mode.mode);
+        commands = modeGetCommands(&app->mode, signals[SIGNAL_N2].value);
+        fuelFlow = app->fuel.fuelFlow;
     }
     else
     {
         /* LLR-APP-008 */
         fuelTrack(&app->fuel, signals, isFollowing ? inputs->crossData.fuelFlow : app->fuel.fuelFlow);
-    }
-
-    /* LLR-APP-009 */
-    if (isInControl)
-    {
-        commands = modeGetCommands(&app->mode, signals[SIGNAL_N2].value);
-        fuelFlow = app->fuel.fuelFlow;
     }
     outputs->isFuelValveOpen = commands.isFuelValveOpen;
     outputs->isIgnitionOn    = commands.isIgnitionOn;
@@ -135,6 +133,6 @@ void eecAppStep(eecApp_t *app, const eecInputs_t *inputs, eecOutputs_t *outputs)
     app->ownData.fuelFlow    = app->fuel.fuelFlow;
     app->ownData.isInControl = isInControl;
     app->ownData.isReceiving = inputs->isCrossDataValid;
+    app->ownData.abortReason = app->mode.abortReason;
     outputs->ownData         = app->ownData;
-    outputs->abortReason     = app->mode.abortReason;
 }

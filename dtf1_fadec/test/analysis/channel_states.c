@@ -58,12 +58,12 @@ static unsigned next(unsigned number, unsigned input)
     {
         const unsigned other = 1U - c;
         const bool     isReceiving = ((input >> c) & 1U) != 0U;
-        channelData_t  ownData = {last.health[c], MODE_RUN, 0.0F, last.isInControl[c], last.isReceiving[c]};
+        channelData_t  ownData = {last.health[c], MODE_RUN, 0.0F, last.isInControl[c], last.isReceiving[c], ABORT_NONE};
         eecInputs_t    inputs;
 
         memset(&inputs, 0, sizeof(inputs));
         inputs.isCrossDataValid = isReceiving;
-        inputs.crossData        = (channelData_t){last.health[other], MODE_RUN, 0.0F, last.isInControl[other], last.isReceiving[other]};
+        inputs.crossData        = (channelData_t){last.health[other], MODE_RUN, 0.0F, last.isInControl[other], last.isReceiving[other], ABORT_NONE};
         inputs.isCrossInControl = last.isInControl[other];
         new.health[c]           = (channelHealth_t)((c == 0U) ? ((input / 4U) % 3U) : (input / 12U));
         new.isReceiving[c]      = isReceiving;

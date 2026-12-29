@@ -45,6 +45,7 @@ static const startPhase_t accelPhase = {MODE_RUN, ACCEL_CYCLES_MAX, ABORT_HUNG};
  */
 static void enterMode(modeState_t *state, engineMode_t mode)
 {
+    /* LLR-MODE-011: the time of a mode starts with its entry */
     state->mode   = mode;
     state->cycles = 0U;
 }
@@ -56,6 +57,7 @@ static void enterMode(modeState_t *state, engineMode_t mode)
  */
 static void abortEngine(modeState_t *state, abortReason_t reason)
 {
+    /* LLR-MODE-004, LLR-MODE-005, LLR-MODE-010 .. LLR-MODE-013 */
     state->abortReason = reason;
     enterMode(state, MODE_ABORT);
 }
@@ -186,14 +188,17 @@ void modeUpdate(modeState_t *state, const sample_t signals[SIGNAL_COUNT], const 
     }
 }
 
-void modeTrack(modeState_t *state, engineMode_t mode, float32_t itt)
+void modeTrack(modeState_t *state, const channelData_t *crossData, float32_t itt)
 {
-    /* LLR-MODE-015, LLR-MODE-016 */
-    if (mode != MODE_LIGHT)
+    /* LLR-MODE-015 */
+    enterMode(state, crossData->mode);
+    state->abortReason = crossData->abortReason;
+
+    /* LLR-MODE-016 */
+    if (state->mode != MODE_LIGHT)
     {
         state->ittAtLight = itt;
     }
-    enterMode(state, mode);
 }
 
 modeCommands_t modeGetCommands(const modeState_t *state, float32_t n2)

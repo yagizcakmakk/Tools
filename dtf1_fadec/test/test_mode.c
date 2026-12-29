@@ -311,24 +311,35 @@ static void TC_MODE_018(void)
     CHECK(state.mode == MODE_LIGHT);
 }
 
+/* The other channel is in control and sends this mode and this reason */
+static void track(engineMode_t mode, abortReason_t reason, float32_t itt)
+{
+    const channelData_t crossData = {HEALTH_GOOD, mode, 0.0F, true, true, reason};
+
+    modeTrack(&state, &crossData, itt);
+}
+
 static void TC_MODE_019(void)
 {
     /* A channel that follows into MODE_LIGHT keeps the ITT of the last cycle before it */
     begin(MODE_TEST);
     state.cycles = 30U;
-    modeTrack(&state, MODE_CRANK, 210.0F);
-    CHECK((state.mode == MODE_CRANK) && (state.cycles == 0U));
+    state.abortReason = ABORT_HUNG;
+    track(MODE_CRANK, ABORT_NONE, 210.0F);
+    CHECK((state.mode == MODE_CRANK) && (state.cycles == 0U) && (state.abortReason == ABORT_NONE));
     CHECK_NEAR(state.ittAtLight, 210.0F, 0.0F);
-    modeTrack(&state, MODE_LIGHT, 230.0F);
+    track(MODE_LIGHT, ABORT_NONE, 230.0F);
     CHECK(state.mode == MODE_LIGHT);
     CHECK_NEAR(state.ittAtLight, 210.0F, 0.0F);
-    modeTrack(&state, MODE_RUN, 480.0F);
+    track(MODE_RUN, ABORT_NONE, 480.0F);
     CHECK(state.mode == MODE_RUN);
     CHECK_NEAR(state.ittAtLight, 480.0F, 0.0F);
+    track(MODE_ABORT, ABORT_FLAMEOUT, 480.0F);
+    CHECK(isAborted(ABORT_FLAMEOUT));
     /* The time limit starts again */
     begin(MODE_LIGHT);
     run(900U);
-    modeTrack(&state, MODE_LIGHT, 100.0F);
+    track(MODE_LIGHT, ABORT_NONE, 100.0F);
     run(999U);
     CHECK(state.mode == MODE_LIGHT);
     run(1U);

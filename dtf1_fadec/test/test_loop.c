@@ -49,7 +49,7 @@ static void checkUndisturbed(float32_t demand, uint32_t changesMax)
     CHECK(isRunning());
     CHECK((sim.statistics.n1Min >= (demand - 1.0F)) && (sim.statistics.n1Max <= (demand + 1.0F)));
     CHECK(sim.statistics.changes <= changesMax);
-    CHECK((sim.statistics.noneRun <= 5U) && (sim.statistics.bothRun <= 3U));
+    CHECK((sim.statistics.noneRun <= 2U) && (sim.statistics.bothRun <= 3U));
 }
 
 static void TC_LOOP_001(void)
@@ -136,7 +136,7 @@ static void TC_LOOP_004(void)
     testReport("largest N2 with N2 limit", sim.statistics.n2Max, "%");
     simulationClearStatistics(&sim);
     simulationRun(&sim, SECONDS(10.0F));
-    CHECK((sim.statistics.n2Max <= 101.2F) && (sim.engine.n2 >= 100.5F));
+    CHECK((sim.statistics.n2Max <= 101.0F) && (sim.engine.n2 >= 100.3F));
     CHECK((sim.engine.n1 < 99.0F) && isRunning());
     testReport("steady N2 at the limit", sim.engine.n2, "%");
 }
@@ -152,7 +152,7 @@ static void TC_LOOP_005(void)
     testReport("largest ITT with ITT limit", sim.statistics.ittMax, "degC");
     simulationClearStatistics(&sim);
     simulationRun(&sim, SECONDS(10.0F));
-    CHECK((sim.statistics.ittMax <= 862.0F) && (sim.engine.itt >= 855.0F));
+    CHECK((sim.statistics.ittMax <= 860.0F) && (sim.engine.itt >= 853.0F));
     CHECK((sim.engine.n1 < 99.0F) && isRunning());
     testReport("steady ITT at the limit", sim.engine.itt, "degC");
 }
@@ -310,7 +310,7 @@ static void TC_LOOP_012(void)
         sim.faults.isSensorBad[signal][CHANNEL_B] = false;
         simulationRun(&sim, SECONDS(60.0F));
         CHECK((modeOf(CHANNEL_A) == MODE_ABORT) && (modeOf(CHANNEL_B) == MODE_ABORT));
-        CHECK((sim.outputs[0].abortReason == ABORT_NO_CONTROL) && !sim.engine.isBurning);
+        CHECK((sim.outputs[0].ownData.abortReason == ABORT_NO_CONTROL) && !sim.engine.isBurning);
     }
 }
 
@@ -431,14 +431,16 @@ static void TC_LOOP_018(void)
                 sim.faults.drag = 2.0F;
             }
         }
-        CHECK((modeOf(CHANNEL_A) == MODE_ABORT) && (sim.outputs[CHANNEL_A].abortReason == reasons[i]));
+        CHECK((modeOf(CHANNEL_A) == MODE_ABORT) && (sim.outputs[CHANNEL_A].ownData.abortReason == reasons[i]));
         CHECK(!sim.engine.isBurning && !sim.outputs[CHANNEL_A].isStarterOn);
         if (i == 3U)
         {
             testReport("largest ITT during the hot start", sim.statistics.ittMax, "degC");
         }
         simulationRun(&sim, SECONDS(60.0F));
-        CHECK(modeOf(CHANNEL_A) == MODE_ABORT);
+        /* Both channels report the same reason */
+        CHECK((modeOf(CHANNEL_A) == MODE_ABORT) && (modeOf(CHANNEL_B) == MODE_ABORT));
+        CHECK(sim.outputs[CHANNEL_B].ownData.abortReason == reasons[i]);
         sim.faults.isLightOffImpossible = false;
         sim.faults.drag                 = 0.0F;
         sim.faults.ittOffset            = 0.0F;
@@ -447,6 +449,7 @@ static void TC_LOOP_018(void)
         sim.isMasterOn = true;
         simulationRun(&sim, 9100U);
         CHECK(isRunning());
+        CHECK((sim.outputs[CHANNEL_A].ownData.abortReason == ABORT_NONE) && (sim.outputs[CHANNEL_B].ownData.abortReason == ABORT_NONE));
     }
 }
 
@@ -664,7 +667,7 @@ static void TC_LOOP_026(void)
         simulationMoveLever(&sim, tla, cycles);
         simulationRun(&sim, SECONDS(20.0F));
         CHECK(isRunning());
-        CHECK((sim.statistics.bothRun <= 3U) && (sim.statistics.noneRun <= 5U) && (sim.statistics.changes <= 1U));
+        CHECK((sim.statistics.bothRun <= 3U) && (sim.statistics.noneRun <= 2U) && (sim.statistics.changes <= 1U));
         CHECK((sim.statistics.n1Max <= 101.0F) && (sim.statistics.n2Max <= 102.0F));
         deviation = fmaxf(deviation, fabsf(sim.engine.n1 - demandOf(tla)));
     }

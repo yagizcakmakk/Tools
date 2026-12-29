@@ -1,31 +1,31 @@
 LLR tests, clang and llvm-cov
 File                              Lines    Branch outcomes   MC/DC conditions
 channel_control.c              42 of 42           28 of 28             8 of 8
-eec_app.c                      91 of 91           30 of 30             7 of 7
+eec_app.c                      89 of 89           28 of 28             7 of 7
 eec_util.c                     74 of 74           22 of 22             2 of 2
-engine_mode.c                120 of 120           54 of 54             8 of 8
+engine_mode.c                121 of 121           54 of 54             8 of 8
 fuel_control.c                 73 of 73           16 of 16             0 of 0
 overspeed.c                    68 of 68           40 of 40             9 of 9
 signal_select.c                73 of 73           54 of 54           20 of 20
-TOTAL                        541 of 541         244 of 244           54 of 54
+TOTAL                        540 of 540         242 of 242           54 of 54
 
 HLR tests, clang and llvm-cov
 File                              Lines    Branch outcomes   MC/DC conditions
 channel_control.c              42 of 42           28 of 28             8 of 8
-eec_app.c                      91 of 91           30 of 30             7 of 7
+eec_app.c                      89 of 89           28 of 28             7 of 7
 eec_util.c                     74 of 74           22 of 22             2 of 2
-engine_mode.c                120 of 120           54 of 54             8 of 8
+engine_mode.c                121 of 121           54 of 54             8 of 8
 fuel_control.c                 73 of 73           16 of 16             0 of 0
 overspeed.c                    68 of 68           40 of 40             9 of 9
 signal_select.c                73 of 73           54 of 54           20 of 20
-TOTAL                        541 of 541         244 of 244           54 of 54
+TOTAL                        540 of 540         242 of 242           54 of 54
 
 LLR tests, gcc 14 and gcov
 File                              Lines    Branch outcomes   MC/DC conditions
 channel_control.c        100.00 % of 21     100.00 % of 28     100.00 % of 28
-eec_app.c                100.00 % of 63     100.00 % of 30     100.00 % of 30
+eec_app.c                100.00 % of 63     100.00 % of 28     100.00 % of 28
 eec_util.c               100.00 % of 39     100.00 % of 22     100.00 % of 22
-engine_mode.c            100.00 % of 87     100.00 % of 43     100.00 % of 32
+engine_mode.c            100.00 % of 88     100.00 % of 43     100.00 % of 32
 fuel_control.c           100.00 % of 56     100.00 % of 12      100.00 % of 8
 overspeed.c              100.00 % of 36     100.00 % of 40     100.00 % of 40
 signal_select.c          100.00 % of 51     100.00 % of 54     100.00 % of 54
@@ -33,9 +33,9 @@ signal_select.c          100.00 % of 51     100.00 % of 54     100.00 % of 54
 HLR tests, gcc 14 and gcov
 File                              Lines    Branch outcomes   MC/DC conditions
 channel_control.c        100.00 % of 21     100.00 % of 28     100.00 % of 28
-eec_app.c                100.00 % of 63     100.00 % of 30     100.00 % of 30
+eec_app.c                100.00 % of 63     100.00 % of 28     100.00 % of 28
 eec_util.c               100.00 % of 39     100.00 % of 22     100.00 % of 22
-engine_mode.c            100.00 % of 87     100.00 % of 43     100.00 % of 32
+engine_mode.c            100.00 % of 88     100.00 % of 43     100.00 % of 32
 fuel_control.c           100.00 % of 56     100.00 % of 12      100.00 % of 8
 overspeed.c              100.00 % of 36     100.00 % of 40     100.00 % of 40
 signal_select.c          100.00 % of 51     100.00 % of 54     100.00 % of 54

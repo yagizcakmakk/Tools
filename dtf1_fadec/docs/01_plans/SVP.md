@@ -41,7 +41,9 @@ Her iş ürünü bu dokümanın Ek A'sındaki denetim listesiyle gözden geçiri
 | Kayan nokta aralıkları | Her hesap için girdi ve çıktı aralığı, sıfıra bölme ve taşma | Elle, DTF1-SDD bölüm 6 | Her işlem gösterilmiş |
 | Yığın | Fonksiyon başına yığın ve çağrı ağacı | `-fstack-usage` | HLR-GEN-004 |
 | Bellek | Nesne kodu bölümlerinin boyu | `arm-none-eabi-size` | HLR-GEN-004 |
-| Çalışma süresi | Çevrim başına en çok komut sayısı ve komut başına süre varsayımı | QEMU `-icount` | HLR-GEN-003 (tahmin) |
+| Çalışma süresi | Nesne kodundaki en uzun yolun komut sayısı ve komut başına süre varsayımı; karşılaştırma için QEMU'da sayılan komutlar | `tools/object_code.py`, QEMU `-icount` | HLR-GEN-003 (tahmin) |
+| İki kanalın kararı | İki kanalın bütün durumları ve arıza geçişleri | `test/analysis/channel_states.c` | HLR-CHN-007 |
+| Arıza kampanyası | 10 000 kapalı çevrim koşusu, her birinde rastgele bir arıza; ayrıca tepkisi ve valfi farklı motorlar | `test/analysis/fault_campaign.c` | Motor çalışır kalır (SYS-11, 23), HLR-CHN-007, HLR-FUE-007 ve HLR-FUE-017 her koşuda sağlanır; çalıştırma ya rölantide ya ABORT modunda biter |
 | Nesne kodu | Bölüm 6.6 | objdump, `tools/object_code.py` | Kaynağa bağlanamayan dallanma yok |
 | İz | İki yönlü | `tools/trace.py` | Eksik yok |
 

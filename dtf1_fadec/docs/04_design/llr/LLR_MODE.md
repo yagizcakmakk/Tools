@@ -245,7 +245,7 @@ This section describes global data dictionary and module function data dictionar
 | Parameter Name | Parameter Type | Direction | Parameter Valid Range | Parameter Description |
 |---|---|---|---|---|
 | `state` | `modeState_t *` | in/out | Not NULL | memory of the engine mode |
-| `mode` | `engineMode_t` | in | MODE\_OFF .. MODE\_ABORT | mode to take over |
+| `crossData` | `const channelData_t *` | in | Not NULL | data of the channel in control, mode and abort reason are taken over |
 | `itt` | `float32_t` | in | -60.0 .. 1200.0 | selected ITT, degC |
 
 - **Local Data:** None
@@ -450,19 +450,19 @@ This section describes global data dictionary and module function data dictionar
 
 - **Requirement ID:** `LLR-MODE-015`
 - **Requirement Type:** Functional, Safety
-- **Requirement Description:** `modeTrack`, modu `mode` parametresine eşitler ve `cycles` değerini 0 yapar.
+- **Requirement Description:** `modeTrack`, modu `crossData->mode`, `abortReason` değerini `crossData->abortReason` ve `cycles` değerini 0 yapar.
 - **Applies To:** AS (DTF1-AS-0100)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
-- **Trace Data:** HLR-CHN-008, HLR-CHN-012
+- **Trace Data:** HLR-CHN-008, HLR-CHN-012, HLR-MOD-015
 - **Verification Method:** Test
 
 ### LLR-MODE-016
 
 - **Requirement ID:** `LLR-MODE-016`
 - **Requirement Type:** Functional, Safety
-- **Requirement Description:** `modeTrack`, `mode` MODE_LIGHT değilse `ittAtLight` değerini `itt` yapar; MODE_LIGHT ise değiştirmez.
+- **Requirement Description:** `modeTrack`, alınan mod MODE_LIGHT değilse `ittAtLight` değerini `itt` yapar; MODE_LIGHT ise değiştirmez.
 - **Applies To:** AS (DTF1-AS-0100)
 - **Is Derived:** NO
 - **Rationale / Justification:** Kontrolü LIGHT modunda devralan kanal, yakıtın açıldığı andaki sıcaklığı bilmelidir.

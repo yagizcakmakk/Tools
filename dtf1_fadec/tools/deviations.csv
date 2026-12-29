@@ -17,4 +17,3 @@ misracheck,Dir 4.8,eec_util.h,tablePoint_t,DEV-3
 misracheck,Dir 4.8,eec_util.h,faultCounter_t,DEV-3
 misracheck,Rule 8.13,signal_select.c,sensors,DEV-4
 cppcheck,misra-c2012-10.4,signal_select.c,isHighSelected,DEV-5
-cppcheck,knownConditionTrueFalse,eec_app.c,isFollowing,DEV-6

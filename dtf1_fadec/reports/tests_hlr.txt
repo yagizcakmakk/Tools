@@ -48,23 +48,24 @@ PASS     10 TC-HLR-047
 PASS      6 TC-HLR-048
 PASS     24 TC-HLR-049
 PASS      4 TC-HLR-050
+PASS      6 TC-HLR-051
   value: start time from master switch ON to RUN = 19.790 s
   value: largest ITT during the start = 481.538 degC
 PASS      5 TC-LOOP-001
   value: largest steady state error of N1 = 0.060 % N1
 PASS     11 TC-LOOP-002
-  value: N1 from 28 % to 98 % = 4.160 s
+  value: N1 from 28 % to 98 % = 4.190 s
   value: largest N1 after the acceleration = 99.964 %
   value: largest N2 during the acceleration = 99.461 %
   value: largest ITT during the acceleration = 828.255 degC
   value: N1 from 100 % to 30 % = 4.090 s
   value: smallest N1 after the deceleration = 27.992 %
 PASS      7 TC-LOOP-003
-  value: largest N2 with N2 limit = 100.979 %
-  value: steady N2 at the limit = 100.966 %
+  value: largest N2 with N2 limit = 100.779 %
+  value: steady N2 at the limit = 100.766 %
 PASS      4 TC-LOOP-004
-  value: largest ITT with ITT limit = 859.750 degC
-  value: steady ITT at the limit = 859.394 degC
+  value: largest ITT with ITT limit = 857.750 degC
+  value: steady ITT at the limit = 857.394 degC
 PASS      4 TC-LOOP-005
   value: largest ratio of fuel flow and its limit = 1.000 
 PASS   2504 TC-LOOP-006
@@ -92,7 +93,7 @@ PASS      6 TC-LOOP-016
   value: largest N2 with a runaway fuel valve = 105.486 %
 PASS      9 TC-LOOP-017
   value: largest ITT during the hot start = 598.875 degC
-PASS     16 TC-LOOP-018
+PASS     24 TC-LOOP-018
 PASS     12 TC-LOOP-019
 PASS      4 TC-LOOP-020
 PASS      8 TC-LOOP-021
@@ -107,9 +108,9 @@ PASS      6 TC-LOOP-025
   value: largest deviation of N1 after random detectable faults = 0.055 % N1
 PASS    241 TC-LOOP-026
   value: largest N1 above the demand with a sensor that is wrong inside of its range = 1.608 % N1
-  value: smallest N1 with a sensor that is wrong inside of its range = 23.948 %
+  value: smallest N1 with a sensor that is wrong inside of its range = 23.949 %
 PASS    122 TC-LOOP-027
 PASS      8 TC-LOOP-028
   value: largest error of N1 with twice the largest sensor noise = 0.120 % N1
 PASS     10 TC-LOOP-029
-79 test cases, 0 failed
+80 test cases, 0 failed

@@ -8,11 +8,11 @@
 /* Decision for one combination. The source that must not be used always says the opposite */
 static bool decide(bool isChannelA, bool isLinkOk, channelHealth_t own, channelHealth_t other, bool isOwnActive, bool isOtherActive)
 {
-    channelData_t ownData = {own, MODE_RUN, 300.0F, isOwnActive, true};
+    channelData_t ownData = {own, MODE_RUN, 300.0F, isOwnActive, true, ABORT_NONE};
     eecInputs_t   inputs;
 
     memset(&inputs, 0, sizeof(inputs));
-    inputs.crossData        = (channelData_t){other, MODE_RUN, 300.0F, isLinkOk ? isOtherActive : !isOtherActive, true};
+    inputs.crossData        = (channelData_t){other, MODE_RUN, 300.0F, isLinkOk ? isOtherActive : !isOtherActive, true, ABORT_NONE};
     inputs.isCrossDataValid = isLinkOk;
     inputs.isCrossInControl = isLinkOk ? !isOtherActive : isOtherActive;
     return channelDecide(&ownData, own, isChannelA, &inputs);
@@ -57,12 +57,12 @@ static void TC_CHANNEL_003(void)
 static void TC_CHANNEL_004(void)
 {
     /* The health in this cycle counts, not only the one of the last cycle */
-    channelData_t ownData = {HEALTH_GOOD, MODE_RUN, 300.0F, true, true};
+    channelData_t ownData = {HEALTH_GOOD, MODE_RUN, 300.0F, true, true, ABORT_NONE};
     eecInputs_t   inputs;
 
     memset(&inputs, 0, sizeof(inputs));
     inputs.isCrossDataValid = true;
-    inputs.crossData        = (channelData_t){HEALTH_DEGRADED, MODE_RUN, 300.0F, false, true};
+    inputs.crossData        = (channelData_t){HEALTH_DEGRADED, MODE_RUN, 300.0F, false, true, ABORT_NONE};
     CHECK(channelDecide(&ownData, HEALTH_GOOD, true, &inputs));
     CHECK(!channelDecide(&ownData, HEALTH_FAILED, true, &inputs));
 }
@@ -116,13 +116,13 @@ static void TC_CHANNEL_007(void)
 static void TC_CHANNEL_008(void)
 {
     /* One-way failure: this channel receives valid data, but the other one does not. A better own health must not count */
-    channelData_t ownData = {HEALTH_GOOD, MODE_RUN, 300.0F, false, true};
+    channelData_t ownData = {HEALTH_GOOD, MODE_RUN, 300.0F, false, true, ABORT_NONE};
     eecInputs_t   inputs;
 
     memset(&inputs, 0, sizeof(inputs));
     inputs.isCrossDataValid = true;
     inputs.isCrossInControl = true;
-    inputs.crossData        = (channelData_t){HEALTH_DEGRADED, MODE_RUN, 300.0F, false, false};
+    inputs.crossData        = (channelData_t){HEALTH_DEGRADED, MODE_RUN, 300.0F, false, false, ABORT_NONE};
     CHECK(!channelDecide(&ownData, HEALTH_GOOD, false, &inputs));
     CHECK(!channelDecide(&ownData, HEALTH_GOOD, true, &inputs));
     inputs.isCrossInControl = false;

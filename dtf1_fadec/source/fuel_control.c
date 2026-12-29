@@ -16,10 +16,10 @@
 #define N1_IDLE (28.0F)
 /** Largest N1 demand without a valid ITT, % */
 #define N1_ITT_LOST_MAX (85.0F)
-/** Largest N2 in MODE_RUN, % */
-#define N2_LIMIT (101.0F)
-/** Largest ITT in MODE_RUN, degC */
-#define ITT_LIMIT (860.0F)
+/** N2 that the control holds at the limit, %. The engine limit is 101 % */
+#define N2_LIMIT (100.8F)
+/** ITT that the control holds at the limit, degC. The engine limit is 860 degC */
+#define ITT_LIMIT (858.0F)
 /** N1 that demand and limits must not go below, % */
 #define N1_FLOOR (25.0F)
 /** N2 that demand and limits must not go below, % */
@@ -91,7 +91,7 @@ static float32_t calculateStep(const sample_t signals[SIGNAL_COUNT])
 {
     const float32_t n1   = signals[SIGNAL_N1].value;                  /* N1, % @range 0.0 .. 130.0 */
     const float32_t n2   = signals[SIGNAL_N2].value;                  /* N2, % @range 0.0 .. 130.0 */
-    float32_t       step = N1_GAIN * (calculateDemand(signals) - n1); /* Fuel flow step, kg/h @range -29.0 .. 56.0 */
+    float32_t       step = N1_GAIN * (calculateDemand(signals) - n1); /* Fuel flow step, kg/h @range -29.2 .. 56.0 */
 
     /* LLR-FUEL-008 */
     step = minValue(step, N2_GAIN * (N2_LIMIT - n2));
@@ -117,7 +117,7 @@ static float32_t controlThrust(const fuelState_t *state, const sample_t signals[
     const float32_t n1   = signals[SIGNAL_N1].value;  /* N1, % @range 0.0 .. 130.0 */
     const float32_t n2   = signals[SIGNAL_N2].value;  /* N2, % @range 0.0 .. 130.0 */
     const float32_t ps3  = signals[SIGNAL_PS3].value; /* PS3, kPa @range 0.0 .. 2500.0 */
-    const float32_t step = calculateStep(signals);    /* Fuel flow step, kg/h @range -29.0 .. 56.0 */
+    const float32_t step = calculateStep(signals);    /* Fuel flow step, kg/h @range -29.2 .. 56.0 */
     float32_t       fuelFlow;                         /* Fuel flow command, kg/h @range -3410.0 .. 4040.0 */
 
     /* LLR-FUEL-009 */

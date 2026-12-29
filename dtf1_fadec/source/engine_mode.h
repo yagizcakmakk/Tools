@@ -51,10 +51,10 @@ void modeUpdate(modeState_t *state, const sample_t signals[SIGNAL_COUNT], const 
 /**
  * @brief Follows the channel in control.
  * @param[in,out] state memory of the engine mode @range Not NULL
- * @param[in] mode mode to take over @range MODE_OFF .. MODE_ABORT
+ * @param[in] crossData data of the channel in control, mode and abort reason are taken over @range Not NULL
  * @param[in] itt selected ITT, degC @range -60.0 .. 1200.0
  */
-void modeTrack(modeState_t *state, engineMode_t mode, float32_t itt);
+void modeTrack(modeState_t *state, const channelData_t *crossData, float32_t itt);
 
 /**
  * @brief Returns the on/off commands of the current mode.

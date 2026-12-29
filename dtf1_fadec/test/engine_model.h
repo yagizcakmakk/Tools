@@ -40,6 +40,8 @@ typedef struct
     float32_t ps3Factor;                                   /* 1 = normal, a smaller value stands for a surge */
     float32_t n1Factor;                                    /* 1 = normal, a smaller value gives less N1 for the same N2 */
     float32_t noise;                                       /* Sensor noise: 1 = largest value of ASM-15, 0 = none */
+    float32_t response;                                    /* 1 = normal, multiplies the acceleration of the burning engine */
+    float32_t valveLag;                                    /* Time constant of the metering valve, 0.04 s = normal */
 } faults_t;
 
 /* What happened since simulationClearStatistics() */

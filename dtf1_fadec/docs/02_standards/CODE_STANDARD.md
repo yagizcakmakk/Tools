@@ -70,8 +70,14 @@ Adlar İngilizce ve açıktır. Yalnızca bu kısaltmalar kullanılır: N1, N2, 
 
 ## 7. MISRA sapmaları
 
-Sapmanın kaydı bu tablodadır. Koda ayrıca `MISRA-DEV` notu yazılmaz, çünkü sapmalar tek tek satırlara değil tasarım kararlarına aittir.
+Sapmanın kaydı bu tablodadır. Koda ayrıca `MISRA-DEV` notu yazılmaz, çünkü sapmalar tek tek satırlara değil tasarım kararlarına aittir. `tools/deviations.csv`, araçların bulgularını bu tablodaki numaralara bağlar. Tabloda karşılığı olmayan bulgu ve bulgusu kalmamış sapma, `tools/verify.py` adımını başarısız yapar.
 
-| Kural | Tür | Sapma | Gerekçe |
-|---|---|---|---|
-| (bölüm 7 statik analizden sonra doldurulur) | | | |
+| No | Kural (tür) | Nerede | Sapma ya da araç hatası | Gerekçe |
+|---|---|---|---|---|
+| DEV-1 | Rule 8.7 (öneri), cppcheck `unusedFunction` | `eecAppInit`, `eecAppStep` | Dış bağlantılı fonksiyon bu kitaplığın içinde kullanılmıyor | İkisi teslim edilen kitaplığın arayüzüdür, OS çağırır |
+| DEV-2 | Rule 8.9 (öneri) | `static const` tablolar: `engine_mode.c`, `fuel_control.c`, `overspeed.c`, `signal_select.c` | Tek fonksiyonun kullandığı tablo dosya düzeyinde duruyor | Tablolar gereksinimlerdeki tabloların karşılığıdır. Dosyanın başında durunca veri sözlüğüne girer ve tek yerde gözden geçirilir. Bellek yeri ve ömrü aynıdır |
+| DEV-3 | Dir 4.8 (öneri) | `tablePoint_t`, `faultCounter_t` | Yalnızca işaretçisi kullanılan yapının içi görünüyor | Araç dosya başına bakar. İki yapı başka yapıların ve dizilerin içinde değer olarak kullanılır, bu yüzden içi bilinmek zorundadır |
+| DEV-4 | Rule 8.13 (öneri) | `sensors`, `signalUpdate` | Araç hatası: "`const` olabilir" | Parametre zaten `const`'tır. misracheck dizi parametresindeki `const`'u görmüyor |
+| DEV-5 | Rule 10.4 (gerekli) | `signal_select.c`, `isHighSelected` | Araç hatası: farklı temel türler | cppcheck sistem başlıkları olmadan çalışır ve `bool` türünü tanımaz. İki işlenen de `bool`'dur; misracheck bulgu vermez |
+
+Gerekli ve zorunlu kurallardan sapma yoktur.

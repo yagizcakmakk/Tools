@@ -67,8 +67,8 @@ This section describes global data dictionary and module function data dictionar
 | `FUEL_MAX` | `define` | `(600.0F)` | Constant | Largest fuel flow, kg/h |
 | `N1_IDLE` | `define` | `(28.0F)` | Constant | N1 demand without a valid thrust lever angle, % |
 | `N1_ITT_LOST_MAX` | `define` | `(85.0F)` | Constant | Largest N1 demand without a valid ITT, % |
-| `N2_LIMIT` | `define` | `(101.0F)` | Constant | Largest N2 in MODE\_RUN, % |
-| `ITT_LIMIT` | `define` | `(860.0F)` | Constant | Largest ITT in MODE\_RUN, degC |
+| `N2_LIMIT` | `define` | `(100.8F)` | Constant | N2 that the control holds at the limit, %. The engine limit is 101 % |
+| `ITT_LIMIT` | `define` | `(858.0F)` | Constant | ITT that the control holds at the limit, degC. The engine limit is 860 degC |
 | `N1_FLOOR` | `define` | `(25.0F)` | Constant | N1 that demand and limits must not go below, % |
 | `N2_FLOOR` | `define` | `(56.0F)` | Constant | N2 that demand and limits must not go below, % |
 | `RATIO_MIN` | `define` | `(0.10F)` | Constant | Smallest ratio of fuel flow and PS3, kg/h per kPa |
@@ -126,7 +126,7 @@ This section describes global data dictionary and module function data dictionar
 |---|---|---|---|
 | `n1` | `const float32_t` | 0.0 .. 130.0 | N1, % |
 | `n2` | `const float32_t` | 0.0 .. 130.0 | N2, % |
-| `step` | `float32_t` | -29.0 .. 56.0 | Fuel flow step, kg/h |
+| `step` | `float32_t` | -29.2 .. 56.0 | Fuel flow step, kg/h |
 
 - **Return Value Type:** `float32_t`
 - **Return Value Description:** fuel flow step of this cycle, kg/h
@@ -151,7 +151,7 @@ This section describes global data dictionary and module function data dictionar
 | `n1` | `const float32_t` | 0.0 .. 130.0 | N1, % |
 | `n2` | `const float32_t` | 0.0 .. 130.0 | N2, % |
 | `ps3` | `const float32_t` | 0.0 .. 2500.0 | PS3, kPa |
-| `step` | `const float32_t` | -29.0 .. 56.0 | Fuel flow step, kg/h |
+| `step` | `const float32_t` | -29.2 .. 56.0 | Fuel flow step, kg/h |
 | `fuelFlow` | `float32_t` | -3410.0 .. 4040.0 | Fuel flow command, kg/h |
 
 - **Return Value Type:** `float32_t`
@@ -318,10 +318,10 @@ This section describes global data dictionary and module function data dictionar
 
 - **Requirement ID:** `LLR-FUEL-008`
 - **Requirement Type:** Functional, Safety
-- **Requirement Description:** MODE_RUN'da yakıt adımı şu değerlerin en küçüğüdür: `0,25 * (N1 isteği - N1)`, `1,0 * (101,0 - N2)` ve ITT geçerliyse `0,08 * (860,0 - ITT)`.
+- **Requirement Description:** MODE_RUN'da yakıt adımı şu değerlerin en küçüğüdür: `0,25 * (N1 isteği - N1)`, `1,0 * (100,8 - N2)` ve ITT geçerliyse `0,08 * (858,0 - ITT)`.
 - **Applies To:** AS (DTF1-AS-0100)
 - **Is Derived:** NO
-- **Rationale / Justification:** Yalnızca hatalar karşılaştırılır. Sönüm terimi (LLR-FUEL-009) karşılaştırmaya girseydi, algılayıcı gürültüsü en küçük değerin seçilmesiyle birlikte itkiyi sürekli azaltırdı.
+- **Rationale / Justification:** 100,8 ve 858,0, motorun kararlı sınırlarının (101 ve 860) gürültü ve kontrol hatası kadar altındadır. Yalnızca hatalar karşılaştırılır. Sönüm terimi (LLR-FUEL-009) karşılaştırmaya girseydi, algılayıcı gürültüsü en küçük değerin seçilmesiyle birlikte itkiyi sürekli azaltırdı.
 - **Is Robustness:** NO
 - **Trace Data:** HLR-FUE-005, HLR-FUE-006, HLR-FUE-007, HLR-FUE-008, HLR-FUE-012, HLR-FUE-013
 - **Verification Method:** Test

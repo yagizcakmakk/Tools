@@ -1,0 +1,395 @@
+/**
+ * @file  fault_campaign.c
+ * @brief Many closed loop runs with random faults and with engines that differ from the nominal one.
+ *
+ * The HLR tests TC-LOOP-003, 007, 008, 023, 026 and 027 hold a small part of these runs. This program shows that their results
+ * do not depend on the few chosen points. It supports HLR-FUE-006, HLR-FUE-017 and HLR-CHN-010.
+ *
+ * Usage: fault_campaign engine | flight | range | start
+ * Exit code 0: all limits were kept.
+ */
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+
+#include "engine_model.h"
+
+#define FLIGHT_RUNS 4000U
+#define RANGE_RUNS 150U
+#define START_RUNS 3000U
+
+static simulation_t sim;
+static uint32_t     randomState;
+static uint32_t     failureCount;
+static uint32_t     faultRuns[9][2]; /* Runs with every kind of fault in every channel */
+
+/* Pseudo random number 0 .. count - 1 (splitmix32). A simple linear generator is not enough here: seeded for every run, some
+ * combinations of channel and kind of fault never came */
+static uint32_t draw(uint32_t count)
+{
+    uint32_t value;
+
+    randomState += 0x9E3779B9U;
+    value = randomState;
+    value = (value ^ (value >> 16U)) * 0x21F0AAADU;
+    value = (value ^ (value >> 15U)) * 0x735A2D97U;
+    return (value ^ (value >> 15U)) % count;
+}
+
+/* Every run has its own numbers, so a single run can be repeated */
+static void seed(uint32_t run, uint32_t variant)
+{
+    randomState = (variant << 16U) + run;
+    randomState = draw(0xFFFFFFFFU);
+}
+
+static bool isRunning(void)
+{
+    const uint32_t active = simulationActiveChannel(&sim);
+
+    return (active < 2U) && (sim.outputs[active].ownData.mode == MODE_RUN) && sim.engine.isBurning;
+}
+
+/* N1 demand, table F-2 of the SRD */
+static float32_t demandOf(float32_t tla)
+{
+    static const float32_t points[][2] = {{0.0F, 28.0F}, {20.0F, 50.0F}, {40.0F, 72.0F}, {60.0F, 88.0F}, {78.0F, 100.0F}};
+    uint32_t               i           = 1U;
+
+    while ((i < 4U) && (tla > points[i][0]))
+    {
+        i++;
+    }
+    return points[i - 1U][1]
+           + ((points[i][1] - points[i - 1U][1]) * (tla - points[i - 1U][0]) / (points[i][0] - points[i - 1U][0]));
+}
+
+static void fail(uint32_t run, const char *text)
+{
+    failureCount++;
+    printf("  run %u failed: %s\n", (unsigned)run, text);
+}
+
+static void setSensorFault(uint32_t signal, uint32_t channel, float32_t value)
+{
+    sim.faults.isSensorBad[signal][channel] = true;
+    sim.faults.badValue[signal][channel]    = value;
+}
+
+/* Faults 0 .. 4: sensor of this signal, 5 .. 8: channel, platform, CCDL reception, valve driver */
+static void setChannelFault(uint32_t kind, uint32_t channel)
+{
+    sim.faults.isChannelDead[channel]       = (kind == 5U);
+    sim.faults.isPlatformFaulty[channel]    = (kind == 6U);
+    sim.faults.isLinkBroken[channel]        = (kind == 7U);
+    sim.faults.isValveDriverFaulty[channel] = (kind == 8U);
+}
+
+/* The smallest number of runs that one kind of fault in one channel got */
+static uint32_t leastRuns(void)
+{
+    uint32_t least = UINT32_MAX;
+
+    for (uint32_t k = 0U; k < 9U; k++)
+    {
+        for (uint32_t c = 0U; c < 2U; c++)
+        {
+            least = (faultRuns[k][c] < least) ? faultRuns[k][c] : least;
+        }
+    }
+    return least;
+}
+
+/* Random value between 0 and the largest value of the signal */
+static float32_t drawValue(uint32_t signal)
+{
+    static const float32_t span[SIGNAL_COUNT] = {130.0F, 130.0F, 1200.0F, 2500.0F, 82.0F};
+
+    return span[signal] * (float32_t)draw(101U) / 100.0F;
+}
+
+/* Lever movement in 0.5 s. Returns the largest N1 above and below the demands on the way until 20 s later */
+static void moveLever(float32_t tla, float32_t *above, float32_t *below)
+{
+    const float32_t first = fmaxf(demandOf(sim.tla), demandOf(tla));
+    const float32_t last  = fminf(demandOf(sim.tla), demandOf(tla));
+
+    simulationClearStatistics(&sim);
+    simulationMoveLever(&sim, tla, 50U);
+    simulationRun(&sim, 2000U);
+    *above = fmaxf(*above, sim.statistics.n1Max - first);
+    *below = fmaxf(*below, last - sim.statistics.n1Min);
+}
+
+/* Engines that accelerate slower or faster than the nominal one, with a slower fuel valve. The limit of the fuel flow (surge
+ * protection) decides about the time of the acceleration, so the 5 s of HLR-FUE-006 hold for the nominal response */
+static void runEngines(void)
+{
+    static const float32_t responses[] = {0.7F, 1.0F, 1.4F};
+    static const float32_t lags[]      = {0.04F, 0.08F};
+    static const float32_t levers[]    = {40.0F, 50.0F, 40.0F, 78.0F, 0.0F, 20.0F, 0.0F}; /* Large and small steps */
+
+    for (uint32_t i = 0U; i < 6U; i++)
+    {
+        const float32_t response = responses[i % 3U];
+        const float32_t lag      = lags[i / 3U];
+        uint32_t        cycles   = 50U;
+        float32_t       above    = 0.0F;
+        float32_t       below    = 0.0F;
+        float32_t       ripple   = 0.0F;
+
+        (void)simulationStartEngine(&sim, 0.0F);
+        sim.faults.response = response;
+        sim.faults.valveLag = lag;
+        simulationRun(&sim, 1000U);
+        simulationMoveLever(&sim, 78.0F, 50U);
+        while ((sim.engine.n1 < 98.0F) && (cycles < 2000U))
+        {
+            simulationRun(&sim, 1U);
+            cycles++;
+        }
+        moveLever(0.0F, &above, &below);
+        for (uint32_t k = 0U; k < (sizeof(levers) / sizeof(levers[0])); k++)
+        {
+            moveLever(levers[k], &above, &below);
+            simulationClearStatistics(&sim);
+            simulationRun(&sim, 500U);
+            ripple = fmaxf(ripple, sim.statistics.n1Max - sim.statistics.n1Min);
+        }
+        printf("Response %.1f, valve lag %.0f ms: N1 28 -> 98 %% in %.2f s, overshoot %.2f %%, undershoot %.2f %%, steady ripple %.2f %%\n",
+               (double)response, (double)(lag * 1000.0F), (double)cycles / 100.0, (double)above, (double)below, (double)ripple);
+        if ((above > 1.0F) || (below > 1.0F) || (ripple > 0.5F) || !isRunning())
+        {
+            fail(i, "control quality");
+        }
+        if ((response >= 1.0F) && (cycles > 500U))
+        {
+            fail(i, "acceleration time");
+        }
+    }
+}
+
+/* One fault that can be detected, during flight: any lever position, any lever movement before and after the fault */
+static void runFlight(void)
+{
+    float32_t deviation = 0.0F;
+    uint32_t  bothRun   = 0U;
+    uint32_t  noneRun   = 0U;
+
+    for (uint32_t run = 1U; run <= FLIGHT_RUNS; run++)
+    {
+        uint32_t  channel;
+        uint32_t  kind;
+        uint32_t  cycles;
+        float32_t tla;
+
+        seed(run, 0U);
+        channel = draw(2U);
+        kind    = draw(9U);
+        tla     = (float32_t)draw(79U);
+        faultRuns[kind][channel]++;
+        (void)simulationStartEngine(&sim, tla);
+        tla    = (float32_t)draw(79U);
+        cycles = 20U + draw(200U);
+        simulationMoveLever(&sim, tla, cycles);
+        simulationRun(&sim, draw(400U));
+        setChannelFault(kind, channel);
+        if (kind < SIGNAL_COUNT)
+        {
+            /* No signal or a jump to another value */
+            const float32_t value = drawValue(kind);
+
+            setSensorFault(kind, channel, (draw(4U) == 0U) ? NAN : value);
+        }
+        tla    = (float32_t)draw(79U);
+        cycles = 20U + draw(200U);
+        simulationMoveLever(&sim, tla, cycles);
+        simulationRun(&sim, 2000U);
+        bothRun = (sim.statistics.bothRun > bothRun) ? sim.statistics.bothRun : bothRun;
+        noneRun = (sim.statistics.noneRun > noneRun) ? sim.statistics.noneRun : noneRun;
+        if (!isRunning())
+        {
+            fail(run, "engine stopped");
+        }
+        else if ((sim.statistics.bothRun > 3U) || (sim.statistics.noneRun > 2U) || (sim.statistics.changes > 1U))
+        {
+            fail(run, "change of the channel");
+        }
+        else if ((sim.statistics.n1Max > 101.0F) || (sim.statistics.n2Max > 102.0F))
+        {
+            fail(run, "speed limit");
+        }
+        else
+        {
+            deviation = fmaxf(deviation, (kind < SIGNAL_COUNT) ? 0.0F : fabsf(sim.engine.n1 - demandOf(tla)));
+        }
+    }
+    printf("%u runs with one random fault each, every fault in every channel at least %u times: %u failures\n", (unsigned)FLIGHT_RUNS,
+           (unsigned)leastRuns(), (unsigned)failureCount);
+    printf("Longest time with both channels in control %u ms, without a channel in control %u ms\n", (unsigned)(bothRun * 10U),
+           (unsigned)(noneRun * 10U));
+    printf("Largest final error of N1 after a fault of a channel, the CCDL or a valve driver: %.2f %%\n", (double)deviation);
+}
+
+/* One sensor stays inside of its range, but is wrong. The other one is healthy, so nobody knows which one is right */
+static void runRange(void)
+{
+    static const char *const names[] = {"N1", "N2", "ITT", "PS3", "TLA"};
+    static const char *const kinds[] = {"stays at its value", "drifts up", "drifts down", "jumps"};
+    static const float32_t   drift[] = {0.02F, 0.02F, 0.2F, 2.0F, 0.02F};
+    static const float32_t   min[]   = {0.0F, 0.0F, -60.0F, 10.0F, -2.0F};
+    static const float32_t   max[]   = {130.0F, 130.0F, 1200.0F, 2500.0F, 82.0F};
+
+    printf("%u runs each. The engine keeps running and N1 stays at most 2 %% above the demand\n", (unsigned)RANGE_RUNS);
+    for (uint32_t variant = 0U; variant < (4U * SIGNAL_COUNT); variant++)
+    {
+        const uint32_t  signal = variant / 4U;
+        const uint32_t  kind   = variant % 4U;
+        const float32_t rate   = (kind == 1U) ? drift[signal] : ((kind == 2U) ? -drift[signal] : 0.0F);
+        float32_t       above  = 0.0F;
+        float32_t       n1Min  = 100.0F;
+
+        for (uint32_t run = 1U; run <= RANGE_RUNS; run++)
+        {
+            uint32_t  channel;
+            uint32_t  cycles;
+            float32_t tla;
+            float32_t start;
+            float32_t value;
+
+            seed(run, variant);
+            channel = draw(2U);
+            tla     = (float32_t)draw(79U);
+            (void)simulationStartEngine(&sim, tla);
+            sim.faults.ittOffset = ((run % 3U) == 0U) ? 40.0F : 0.0F; /* Worn engine */
+            tla                  = (float32_t)draw(79U);
+            cycles               = 20U + draw(200U);
+            simulationMoveLever(&sim, tla, cycles);
+            simulationRun(&sim, draw(600U));
+            tla    = (float32_t)draw(79U);
+            cycles = 20U + draw(200U);
+            start  = sim.tla;
+            value  = (kind == 3U) ? drawValue(signal) : sim.inputs[channel].sensors[signal][SENSOR_OWN].value;
+            for (uint32_t n = 1U; n <= 6000U; n++)
+            {
+                value = fminf(fmaxf(value + rate, min[signal]), max[signal]);
+                setSensorFault(signal, channel, value);
+                sim.tla = (n < cycles) ? (start + ((tla - start) * (float32_t)n / (float32_t)cycles)) : tla;
+                simulationRun(&sim, 1U);
+                if (n == 2000U)
+                {
+                    simulationClearStatistics(&sim);
+                }
+            }
+            above = fmaxf(above, sim.statistics.n1Max - demandOf(tla));
+            n1Min = fminf(n1Min, sim.statistics.n1Min);
+            if (!isRunning())
+            {
+                fail(run, "engine stopped");
+            }
+            else if ((sim.statistics.n1Max - demandOf(tla)) > 2.0F)
+            {
+                fail(run, "N1 too high");
+            }
+            else
+            {
+                /* This run kept the limits */
+            }
+        }
+        printf("  %-3s %-19s N1 at most %.2f %% above the demand, smallest N1 %.1f %%\n", names[signal], kinds[kind], (double)above,
+               (double)n1Min);
+    }
+}
+
+/* One fault at a random time of the start. Either the engine reaches idle or the software gives up safely */
+static void runStart(void)
+{
+    uint32_t  abortCount = 0U;
+    float32_t ittMax     = 0.0F;
+
+    for (uint32_t run = 1U; run <= START_RUNS; run++)
+    {
+        uint32_t channel;
+        uint32_t kind;
+        uint32_t how;
+
+        seed(run, 1000U);
+        channel = draw(2U);
+        kind    = draw(9U);
+        faultRuns[kind][channel]++;
+        simulationInit(&sim);
+        simulationRun(&sim, 200U);
+        sim.isMasterOn = true;
+        simulationRun(&sim, draw(2600U));
+        setChannelFault(kind, channel);
+        how = draw(4U);
+        if (kind < SIGNAL_COUNT)
+        {
+            const float32_t values[] = {NAN, sim.inputs[channel].sensors[kind][SENSOR_OWN].value, 0.0F, drawValue(kind)};
+
+            setSensorFault(kind, channel, values[how]);
+        }
+        simulationRun(&sim, 9100U);
+        ittMax = fmaxf(ittMax, sim.statistics.ittMax);
+        if (isRunning())
+        {
+            if (fabsf(sim.engine.n1 - 28.0F) > 5.0F)
+            {
+                fail(run, "not at idle");
+            }
+        }
+        else
+        {
+            const channelData_t *data = &sim.outputs[CHANNEL_A].ownData;
+
+            abortCount++;
+            if (sim.engine.isBurning || ((data->mode != MODE_ABORT) && (sim.outputs[CHANNEL_B].ownData.mode != MODE_ABORT)))
+            {
+                fail(run, "neither running nor aborted");
+            }
+            if ((kind >= SPOOL_COUNT) || !(sim.faults.badValue[kind][channel] > 106.0F))
+            {
+                /* Known limit 6 of the SDD: below 20 % speed a single wrong high speed sample is enough for the overspeed trip */
+                fail(run, "given up without a wrong overspeed");
+            }
+            printf("  run %u: %s %u of channel %c at %.0f %%, abort reason %u\n", (unsigned)run, (kind < SIGNAL_COUNT) ? "sensor" : "fault",
+                   (unsigned)kind, (channel == CHANNEL_A) ? 'A' : 'B', (double)sim.faults.badValue[(kind < SIGNAL_COUNT) ? kind : 0U][channel],
+                   (unsigned)data->abortReason);
+        }
+    }
+    if (ittMax > 600.0F)
+    {
+        fail(0U, "ITT above the start limit");
+    }
+    printf("%u starts with one random fault, every fault in every channel at least %u times: %u given up safely, the others reached "
+           "idle. Largest ITT %.0f degC, %u failures\n",
+           (unsigned)START_RUNS, (unsigned)leastRuns(), (unsigned)abortCount, (double)ittMax, (unsigned)failureCount);
+}
+
+int main(int argc, char **argv)
+{
+    const char *part = (argc == 2) ? argv[1] : "";
+
+    if (strcmp(part, "engine") == 0)
+    {
+        runEngines();
+    }
+    else if (strcmp(part, "flight") == 0)
+    {
+        runFlight();
+    }
+    else if (strcmp(part, "range") == 0)
+    {
+        runRange();
+    }
+    else if (strcmp(part, "start") == 0)
+    {
+        runStart();
+    }
+    else
+    {
+        printf("Usage: fault_campaign engine | flight | range | start\n");
+        failureCount = 1U;
+    }
+    return (failureCount == 0U) ? 0 : 1;
+}

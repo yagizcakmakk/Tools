@@ -121,6 +121,7 @@ This section describes module specific types to be used for software coding proc
 | `fuelFlow` | `float32_t` | 0.0 .. 600.0 | Fuel flow command of the sending channel, kg/h |
 | `isInControl` | `bool` | false, true | true: the sending channel drives the actuators |
 | `isReceiving` | `bool` | false, true | true: the sending channel receives valid data from the other channel |
+| `abortReason` | `abortReason_t` | ABORT\_NONE .. ABORT\_BAD\_MODE | Reason of the last abort |
 
 ### eecInputs\_t
 
@@ -156,8 +157,7 @@ This section describes module specific types to be used for software coding proc
 | `isStarterOn` | `bool` | false, true | Starter |
 | `isOverspeedCoilOn` | `bool` | false, true | Overspeed solenoid coil of this channel: true shuts off the fuel |
 | `fuelFlow` | `float32_t` | 0.0 .. 600.0 | Fuel metering valve command, kg/h |
-| `ownData` | `channelData_t` | See channelData\_t | Data for the other channel, isInControl also drives the wired discrete |
-| `abortReason` | `abortReason_t` | ABORT\_NONE .. ABORT\_BAD\_MODE | Reason of the last abort |
+| `ownData` | `channelData_t` | See channelData\_t | For the other channel. isInControl also drives the wired discrete, abortReason also goes to the aircraft |
 | `faults` | `uint32_t` | 0 .. 0x00FFFFFF | Fault word, one bit per fault, see FAULT\_BIT\_x |
 
 ### float32\_t

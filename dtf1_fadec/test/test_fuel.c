@@ -126,8 +126,8 @@ static void TC_FUEL_007(void)
 
 static void TC_FUEL_008(void)
 {
-    /* N2 near its limit of 101 %, the N1 error of 28 % asks for +7 kg/h */
-    static const float32_t points[][2] = {{93.0F, 307.0F}, {95.0F, 306.0F}, {100.5F, 300.5F}, {101.0F, 300.0F}, {103.0F, 298.0F}};
+    /* N2 near 100.8 %, where the control holds it. The N1 error of 28 % asks for +7 kg/h */
+    static const float32_t points[][2] = {{93.0F, 307.0F}, {95.0F, 305.8F}, {100.5F, 300.3F}, {100.8F, 300.0F}, {103.0F, 297.8F}};
 
     for (uint32_t i = 0U; i < COUNT_OF(points); i++)
     {
@@ -138,19 +138,19 @@ static void TC_FUEL_008(void)
 
 static void TC_FUEL_009(void)
 {
-    /* ITT near its limit of 860 degC, the N1 error of 28 % asks for +7 kg/h */
-    static const float32_t points[][2] = {{760.0F, 307.0F}, {850.0F, 300.8F}, {860.0F, 300.0F}, {885.0F, 298.0F}};
+    /* ITT near 858 degC, where the control holds it. The N1 error of 28 % asks for +7 kg/h */
+    static const float32_t points[][2] = {{760.0F, 307.0F}, {850.0F, 300.64F}, {858.0F, 300.0F}, {885.0F, 297.84F}};
 
     for (uint32_t i = 0U; i < COUNT_OF(points); i++)
     {
         beginAt(60.0F, 90.0F, points[i][0], 1500.0F, 60.0F);
         CHECK_NEAR(run(MODE_RUN), points[i][1], TOLERANCE);
     }
-    /* The smallest step wins: N1 -2.5, N2 -1, ITT -2. Then N1 +7, N2 -3, ITT -2 */
+    /* The smallest step wins: N1 -2.5, N2 -1.2, ITT -2.16. Then N1 +7, N2 -3.2, ITT -2.16 */
     beginAt(98.0F, 102.0F, 885.0F, 1500.0F, 60.0F);
     CHECK_NEAR(run(MODE_RUN), 297.5F, TOLERANCE);
     beginAt(60.0F, 104.0F, 885.0F, 1500.0F, 60.0F);
-    CHECK_NEAR(run(MODE_RUN), 297.0F, TOLERANCE);
+    CHECK_NEAR(run(MODE_RUN), 296.8F, TOLERANCE);
 }
 
 static void TC_FUEL_010(void)

@@ -98,6 +98,7 @@ typedef struct
     float32_t       fuelFlow;    /**< Fuel flow command of the sending channel, kg/h @range 0.0 .. 600.0 */
     bool            isInControl; /**< true: the sending channel drives the actuators @range false, true */
     bool            isReceiving; /**< true: the sending channel receives valid data from the other channel @range false, true */
+    abortReason_t   abortReason; /**< Reason of the last abort @range ABORT_NONE .. ABORT_BAD_MODE */
 } channelData_t;
 
 /** Inputs of one cycle, written by the operating software */
@@ -121,8 +122,7 @@ typedef struct
     bool          isStarterOn;       /**< Starter @range false, true */
     bool          isOverspeedCoilOn; /**< Overspeed solenoid coil of this channel: true shuts off the fuel @range false, true */
     float32_t     fuelFlow;          /**< Fuel metering valve command, kg/h @range 0.0 .. 600.0 */
-    channelData_t ownData;           /**< Data for the other channel, isInControl also drives the wired discrete @range See channelData_t */
-    abortReason_t abortReason;       /**< Reason of the last abort @range ABORT_NONE .. ABORT_BAD_MODE */
+    channelData_t ownData;           /**< For the other channel. isInControl also drives the wired discrete, abortReason also goes to the aircraft @range See channelData_t */
     uint32_t      faults;            /**< Fault word, one bit per fault, see FAULT_BIT_x @range 0 .. 0x00FFFFFF */
 } eecOutputs_t;
 

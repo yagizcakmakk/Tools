@@ -105,6 +105,7 @@ Hedef derleyici seçenekleri:
 | `-O1` | Kısa çalışma süresi, komutların kaynağa bağlanabilmesi hâlâ kolay |
 | `-ffp-contract=off` | Çarpma ve toplama birleştirilmez, sonuçlar bilgisayar ile hedefte aynı kalır |
 | `-fno-builtin -fno-tree-loop-distribute-patterns` | Döngüler kitaplık çağrısına çevrilmez |
+| `-fno-if-conversion -fno-if-conversion2 -fno-ssa-phiopt` | Kaynaktaki her karar nesne kodunda dallanma olarak kalır. Koşullu komuta çevrilmediği için iki yönünün de çalıştığı ölçülebilir (DTF1-SVP 6.6) |
 | `-Wall -Wextra -Wconversion -Wshadow -Wfloat-equal ... -Werror` | Her uyarı hatadır |
 
 ## 6. İzlenebilirlik

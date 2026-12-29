@@ -1,0 +1,228 @@
+# DTF-1 EEC Uygulama Yazılımı: Problem Raporları
+
+| Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
+|---|---|---|---|---|
+| DTF1-PR | 1.0 | 2026-12-30 | 11.17 | CC2 |
+
+| Hazırlayan | Bağımsız gözden geçirme | Onay |
+|---|---|---|
+| Claude (yapay zekâ) | Yapılmadı (açık) | Yapılmadı (açık) |
+
+Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 11 sorun taban çizgilerinden önce olduğu için burada değil, DTF1-SDD bölüm 7'dedir. "Bulan", sorunu ortaya çıkaran etkinliktir; hangi doğrulama adımının işe yaradığını gösterir.
+
+## 1. Özet
+
+| No | Sorun | Sınıf | Bulan | Durum |
+|---|---|---|---|---|
+| PR-001 | Kod, LLR ve tasarım dokümanı tamamlanmadan yazıldı | Process | Süreç denetimi (KG-4) | Kapalı |
+| PR-002 | Aralığında donan ya da kayan tek algılayıcı motoru söndürüyor | Significant | Rastgele arıza taraması | Kapalı |
+| PR-003 | Donan PS3 algılayıcısı hızlanmayı engelliyor, kayan PS3 itkiyi düşürüyor | Significant | Arıza taraması | Kapalı |
+| PR-004 | Algılayıcı gürültüsü kalkış itkisini düşürüyor | Functional | Modele gürültü eklenmesi | Kapalı |
+| PR-005 | SYS-09, çalıştırma sırasında karşılanamayan bir şey söylüyor | Life-cycle data | Arıza taraması | Kapalı |
+| PR-006 | TC-HLR-021 yanlış nedenle geçiyor | Life-cycle data | Yalnızca HLR testleriyle MC/DC | Kapalı |
+| PR-007 | TC-LOOP-018 asılı kalan çalıştırmayı üretmiyor | Life-cycle data | Test sonucunun incelenmesi | Kapalı |
+| PR-008 | TC-LOOP-026'nın girdileri derleyiciye bağlı | Life-cycle data | İki derleyicinin çıktısının karşılaştırılması | Kapalı |
+| PR-009 | `modeUpdate` karmaşıklık sınırını aşıyor | Process | `tools/verify.py metrics` | Kapalı |
+| PR-010 | Nesne kodunda tek yönlü kalan dallanmalar | Life-cycle data | Nesne kodu analizi | Kapalı |
+| PR-011 | Koruma sınaması bozuk bir karşılaştırmayı görmüyor | Significant | Hata ekme | Kapalı |
+| PR-012 | Testlerin görmediği hatalar | Life-cycle data | Hata ekme | Kapalı |
+| PR-013 | ASM-06 valfin kapanma süresini söylemiyor | Life-cycle data | SDD yazılırken süre bütçesi | Kapalı |
+| PR-014 | N2 ve ITT için HLR, sistem gereksiniminden gevşek | Functional | KL-2 gözden geçirmesi | Kapalı |
+| PR-015 | Sistem gereksinimi ve HLR metinlerinde belirsizlik ve çelişki | Life-cycle data | KL-2 ve KL-4 gözden geçirmesi | Kapalı |
+| PR-016 | Yedek kanal eski durdurma nedenini bildiriyor | Functional | KL-4 gözden geçirmesi | Kapalı |
+| PR-017 | Kodda, testlerde ve SVCP'de küçük iz ve metin hataları | Life-cycle data | `tools/trace.py`, KL-5 gözden geçirmesi | Kapalı |
+| PR-018 | Bağımsız doğrulama ve kalite denetimi yok | Process | Süreç denetimi (KG-2) | **Açık** |
+| PR-019 | Yazılım gerçek EEC kartında çalıştırılmadı | Process | Süreç denetimi (KG-2) | **Açık** |
+| PR-020 | Araçlar nitelendirilmedi | Process | Süreç denetimi (KG-2) | **Açık** |
+| PR-021 | Sistem güvenlik değerlendirmesi yapılmadı | Process | KL-2 gözden geçirmesi | **Açık** |
+| PR-022 | Arşivin ikinci kopyası, arşivlenmiş araçlar ve derleyici hata listesinin incelemesi yok | Process | Süreç denetimi (KG-2) | **Açık** |
+| PR-023 | İşlemeler problem raporu numarası taşımıyor | Process | Süreç denetimi (KG-2) | Kapalı |
+
+| Sınıf | Toplam | Açık |
+|---|---|---|
+| Significant | 3 | 0 |
+| Functional | 3 | 0 |
+| Process | 8 | 5 |
+| Life-cycle data | 9 | 0 |
+
+## 2. Raporlar
+
+### PR-001 Kod, LLR ve tasarım dokümanı tamamlanmadan yazıldı
+
+- **Etkilenen veri:** Bütün kaynak kod (713ce5b), DTF1-SDD (e031930).
+- **Belirti:** DTF1-SDP 3.2'ye göre kodlama, modülün LLR'leri taban çizgisine alındıktan sonra başlar. LLR'ler, düzenlenmiş kod ve testler aynı işlemede depoya girdi. SDD ve SVCP koddan sonra yazıldı.
+- **Neden:** Kod, planlardan önce yazılan prototipten (73316ed) taşındı ve LLR'lerle birlikte düzenlendi.
+- **Çözüm:** Sıra geriye dönük düzeltilemez. SDD ve SVCP bittikten sonra bütün LLR'ler, kod ve testler DTF1-SVP Ek A'daki listelerle baştan gözden geçirildi.
+- **Doğrulama:** DTF1-REV; bütün doğrulama son sürümle yeniden koşuldu. Sapma DTF1-SAS'ta açıklanır.
+
+### PR-002 Aralığında donan ya da kayan tek algılayıcı motoru söndürüyor
+
+- **Etkilenen veri:** DTF1-SYS, DTF1-SRD (bab8e57), DTF1-LLR-FUEL ve `fuel_control.c` (713ce5b).
+- **Belirti:** 3000 rastgele arızanın 49'unda motor durdu. Donan N1 algılayıcısında 200 koşunun 101'i, yukarı kayan N1'de ve yukarı kayan ITT'de 200'ünün hepsi, aşağı kayan N1'de 74'ü alev sönmesiyle bitti.
+- **Neden:** İki algılayıcıdan büyük olan seçilir (HLR-SIG-007). Yüksek okuyan algılayıcı, kontrolün yakıtı alev sönene kadar azaltmasına yol açıyordu. Gereksinimler yalnızca saptanabilen arızayı ele alıyordu.
+- **Çözüm (e439a9b):** SYS-23 eklendi. HLR-FUE-016 ve 017, LLR-FUEL-015: N1 %25'in ya da N2 %56'nın altına inince yakıt artırılır.
+- **Doğrulama:** TC-HLR-049, TC-LOOP-027; 3000 koşuluk arıza kampanyasında motor hiç durmadı (`reports/campaign.txt`).
+
+### PR-003 Donan PS3 algılayıcısı hızlanmayı engelliyor, kayan PS3 itkiyi düşürüyor
+
+- **Etkilenen veri:** DTF1-SYS, DTF1-SRD (bab8e57), DTF1-LLR-SIGNAL, DTF1-LLR-FUEL, `signal_select.c`, `fuel_control.c` (713ce5b).
+- **Belirti:** Rölanti değerinde donan bir PS3 algılayıcısında N1 istekten %44'e kadar aşağıda kaldı. Aşağı kayan algılayıcı motoru yavaşlattı. İki PS3 algılayıcısı da kaybolunca itki artırılamıyordu.
+- **Neden:** İki PS3 algılayıcısından küçük olan seçilir ve yakıtın üst sınırı onunla hesaplanır. PS3 kaybında yakıtın artması yasaktı.
+- **Çözüm (e439a9b):** Uyuşmayan PS3 kaybolmuş sayılır (HLR-SIG-010, LLR-SIGNAL-009). Kayıpta artış yasaklanmaz, çevrim başına 1 kg/h ile sınırlanır (HLR-FUE-014, LLR-FUEL-011). SYS-14 değişti.
+- **Doğrulama:** TC-HLR-012, TC-HLR-038, TC-LOOP-014, TC-LOOP-028.
+
+### PR-004 Algılayıcı gürültüsü kalkış itkisini düşürüyor
+
+- **Etkilenen veri:** DTF1-SYS, DTF1-LLR-FUEL, `fuel_control.c`, `test/engine_model.c` (713ce5b).
+- **Belirti:** Motor modeline gürültü eklenince kalkışta N1 %100 yerine %97,7'de kaldı.
+- **Neden:** N1, N2 ve ITT döngüleri kendi sönüm terimleriyle birlikte yarışıyordu. Gürültü altında en küçüğü seçmek ortalamayı sürekli aşağı çeker. Model gürültüsüz olduğu için testler bunu göstermiyordu.
+- **Çözüm (e439a9b):** Yalnızca hatalar karşılaştırılır, ortak sönüm sonra eklenir (LLR-FUEL-008, 009). ASM-15 gürültünün büyüklüğünü tanımlar, HLR-FUE-005 gürültü altında da geçerlidir.
+- **Doğrulama:** TC-LOOP-002, TC-LOOP-003, TC-LOOP-029. En büyük kararlı hata %0,06, iki kat gürültüde %0,12 N1.
+
+### PR-005 SYS-09, çalıştırma sırasında karşılanamayan bir şey söylüyor
+
+- **Etkilenen veri:** DTF1-SYS (bab8e57).
+- **Belirti:** Metne göre tek yanlış yüksek hız algılayıcısı motoru hiçbir zaman durdurmamalıydı. Gerçek hız %20'nin altındayken doğru algılayıcı oylamaya katılmaz (HLR-OSP-002) ve yanlış olan çalıştırmayı keser.
+- **Neden:** %20 eşiği, kablosu kopan algılayıcının korumayı engellememesi için gereklidir. İki istek bu bölgede birlikte sağlanamaz.
+- **Çözüm (e439a9b):** Metin "çalışan motoru durdurmayacak" oldu. Sınır DTF1-SDD 8.2, madde 6'dadır.
+- **Doğrulama:** Gözden geçirme; 3000 çalıştırma koşusunda bu durumların hepsi güvenli vazgeçme ile bitti (`reports/campaign.txt`).
+
+### PR-006 TC-HLR-021 yanlış nedenle geçiyor
+
+- **Etkilenen veri:** `test/test_hlr.c` (713ce5b).
+- **Belirti:** ITT kayıpken motorun çalıştırılmadığını gösteren adım geçiyordu, ama kanal o anda kontrolde değildi; mod başka bir koşul yüzünden OFF kalıyordu.
+- **Neden:** Karşı kanalın sağlığı GOOD bırakılmıştı, DEGRADED olan bu kanal kontrolü bırakıyordu.
+- **Çözüm (e439a9b):** Karşı kanal DEGRADED yapılır ve testte kanalın kontrolde olduğu ayrıca denetlenir.
+- **Doğrulama:** Yalnızca HLR testleriyle MC/DC %100 (`reports/coverage.txt`).
+
+### PR-007 TC-LOOP-018 asılı kalan çalıştırmayı üretmiyor
+
+- **Etkilenen veri:** `test/test_loop.c` (713ce5b'den önceki çalışma sürümü).
+- **Belirti:** Beklenen neden "asılı kaldı" yerine "dönmedi" çıktı.
+- **Neden:** Motoru yavaşlatan fren baştan beri açıktı, motor ACCEL moduna hiç ulaşmıyordu.
+- **Çözüm (713ce5b içinde):** Fren, ACCEL moduna girilince uygulanır. Beklenen sonuç değişmedi.
+- **Doğrulama:** TC-LOOP-018 geçti.
+
+### PR-008 TC-LOOP-026'nın girdileri derleyiciye bağlı
+
+- **Etkilenen veri:** `test/test_loop.c` (713ce5b).
+- **Belirti:** gcc ve clang ile aynı test farklı sayılar yazdı.
+- **Neden:** Rastgele sayı üreten çağrılar aynı fonksiyon çağrısının parametreleriydi; C dili bunların sırasını tanımlamaz.
+- **Çözüm (e439a9b):** Her sayı kendi satırında çekilir.
+- **Doğrulama:** `reports/tests.txt`: iki derleyicinin çıktısı birebir aynı.
+
+### PR-009 `modeUpdate` karmaşıklık sınırını aşıyor
+
+- **Etkilenen veri:** `engine_mode.c` (e439a9b).
+- **Belirti:** Döngüsel karmaşıklık 16, CODE-STD-32'nin sınırı 15.
+- **Çözüm (0dd0488):** Modun kendi geçişleri `runMode()` fonksiyonuna ayrıldı. Davranış aynı kaldı.
+- **Doğrulama:** `reports/metrics.txt`; aynı testler değişmeden geçti.
+
+### PR-010 Nesne kodunda tek yönlü kalan dallanmalar
+
+- **Etkilenen veri:** `test/test_app.c`, `test/test_common.c`, `fuel_control.c` (0dd0488).
+- **Belirti:** Kaynakta MC/DC %100 iken nesne kodundaki 116 koşullu dallanmanın 4'ü testlerde yalnızca bir yöne gitti.
+- **Neden:** İki test durumu eksikti (iki arıza aynı çevrimde; tek noktalı tablo). Ayrıca PS3'ün geçerliliği iki yerde soruluyordu; derleyicinin ürettiği ikinci dallanmanın bir yönü ulaşılamazdı.
+- **Çözüm (bbb5303):** TC-APP-005 genişletildi, TC-COMMON-012 eklendi, PS3 geçerliliği tek yerde sorulur.
+- **Doğrulama:** `reports/object.txt`: bütün koşullu dallanmalar iki yöne de gitti.
+
+### PR-011 Koruma sınaması bozuk bir karşılaştırmayı görmüyor
+
+- **Etkilenen veri:** DTF1-SRD (HLR-OSP-006), DTF1-LLR-OVERSPEED (007), `overspeed.c` (bbb5303).
+- **Belirti:** N2'nin karşılaştırması bozulduğunda motor çalıştırmadaki koruma sınaması yine de geçti.
+- **Neden:** Sınama, iki milden birinin istek üretmesini yeterli sayıyordu. Gizli kalan bir arıza, FC-1 için gereken "her çalıştırmada sınanmış koruma" varsayımını geçersiz kılardı (SYS-10).
+- **Çözüm (4a664cb):** Sınama ancak iki mil de üç çevrimdir sınırın üzerindeyken başarılı sayılır.
+- **Doğrulama:** TC-OVERSPEED-010, TC-OVERSPEED-011, TC-HLR-017, TC-HLR-018; ekilen hata artık bulunuyor (`reports/faults.txt`).
+
+### PR-012 Testlerin görmediği hatalar
+
+- **Etkilenen veri:** `test/` (bbb5303).
+- **Belirti:** Kapsama %100 iken ekilen hataların bir bölümü hiçbir testi başarısız yapmadı.
+- **Neden:** Dokuz testte girdi fazla uygundu: başlangıçta bellek 0'dı, iki değer eşitti ya da sonuç bir çevrim geç denetleniyordu.
+- **Çözüm (4a664cb):** TC-SIGNAL-001, TC-APP-001, TC-APP-011, TC-OVERSPEED-002, TC-OVERSPEED-009, TC-OVERSPEED-011, TC-HLR-002, TC-HLR-013 ve TC-HLR-047 güçlendirildi, TC-HLR-050 eklendi.
+- **Doğrulama:** `reports/faults.txt`: bulunmayan her hatanın davranışı değiştirmediği tek tek gösterildi.
+
+### PR-013 ASM-06 valfin kapanma süresini söylemiyor
+
+- **Etkilenen veri:** DTF1-SYS (bab8e57).
+- **Belirti:** Yazılı varsayımla SYS-08'in 50 ms sınırı gösterilemiyordu; yalnızca sürülmeyen valfin 80 ms'de kapandığı yazılıydı.
+- **Çözüm (e031930):** ASM-06'ya komutla kapanma süresi (en çok 15 ms) ve sürücülerin yalnızca kontroldeki kanalda etkin olduğu eklendi. Test modeli zaten böyle çalışıyordu.
+- **Doğrulama:** Süre bütçesi DTF1-SVR'de; TC-LOOP-012 ve TC-LOOP-016.
+
+### PR-014 N2 ve ITT için HLR, sistem gereksiniminden gevşek
+
+- **Etkilenen veri:** DTF1-SRD (HLR-FUE-007, 008), DTF1-LLR-FUEL (008), `fuel_control.c` (4a664cb).
+- **Belirti:** SYS-03 kararlı durumda N2 ≤ %101 ve ITT ≤ 860 °C ister. HLR'ler %101,2 ve 862 °C'ye izin veriyordu, kontrol de tam %101 ve 860 °C'de tutuyordu. Ölçülen değerler sınırın altındaydı, ama yalnızca gürültünün seçim yönü sayesinde.
+- **Neden:** Kontrol hatası payı, sistem sınırının altına değil üstüne konmuştu.
+- **Çözüm:** HLR'ler sistem sınırlarıyla aynı oldu. Kontrol %100,8 ve 858 °C'de tutar (LLR-FUEL-008).
+- **Doğrulama:** TC-FUEL-008, TC-FUEL-009, TC-LOOP-004 (en çok %100,78), TC-LOOP-005 (en çok 857,8 °C).
+
+### PR-015 Sistem gereksinimi ve HLR metinlerinde belirsizlik ve çelişki
+
+- **Etkilenen veri:** DTF1-SYS, DTF1-SRD (e031930).
+- **Belirti ve çözüm:**
+  - SYS-06, 91 s'lik süreyi koşulsuz veriyordu; HLR-CHN-012 kanal değişiminde aşama süresini baştan başlatır. En çok 60 s'lik uzama SYS-06'ya yazıldı.
+  - SYS-01 her durumda ±%1 istiyordu; sınırların öncelikli olduğu yazıldı.
+  - SYS-04 ve SYS-05'in çalıştırma aşamasında da geçerli olup olmadığı belirsizdi; "çalışan motor" tanımlandı.
+  - Sınır tablosunda N1'in kararlı sınırı %100'dü, SYS-01 ise %100 istekte ±%1'e izin verir; sınır %101 oldu.
+  - HLR-MOD-002 "aynı çevrimde OFF" der; karşı kanalı izleyen yedek kanal ise bir çevrim geriden gelir. DTF1-SRD bölüm 5'e öncelik yazıldı.
+- **Doğrulama:** Gözden geçirme. Yazılımın davranışı değişmedi.
+
+### PR-016 Yedek kanal eski durdurma nedenini bildiriyor
+
+- **Etkilenen veri:** DTF1-SYS, DTF1-SRD (HLR-CHN-008, HLR-STA-004), DTF1-LLR-MODE (015), DTF1-LLR-APP (001, 006, 011), `eec_types.h`, `engine_mode.c`, `eec_app.c` (4a664cb).
+- **Belirti:** Yedek kanal karşı kanalın modunu alıyor, durdurma nedenini almıyordu. Kendi yaptığı eski bir durdurmanın nedenini, sonraki çalıştırmayı karşı kanal yapınca da bildirmeye devam ederdi. ABORT modunda kontrolü devralınca da neden "yok" görünürdü. HLR-MOD-015'e aykırıdır.
+- **Neden:** Nedenin mod ile birlikte taşınması gerektiği düşünülmemişti; testler nedeni yalnızca kontroldeki kanalda denetliyordu.
+- **Çözüm:** Durdurma nedeni kanal verisine (`channelData_t`) alındı ve modla birlikte izlenir. Ayrı çıktı kaldırıldı. Aynı değişiklikte `eecAppStep` içindeki iki `isInControl` kararı birleştirildi.
+- **Doğrulama:** TC-HLR-051 (yeni), TC-LOOP-018, TC-MODE-019, TC-APP-006; DC-35 hatası bulunuyor.
+
+### PR-017 Kodda, testlerde ve SVCP'de küçük iz ve metin hataları
+
+- **Etkilenen veri:** `eec_app.c`, `engine_mode.c`, `test/test_hlr.c`, `test/test_loop.c`, DTF1-SVCP (e031930).
+- **Belirti ve çözüm:**
+  - `faultBit`, `enterMode` ve `abortEngine` hangi LLR'ye ait olduğunu söylemiyordu (CODE-STD-22). Etiketler eklendi.
+  - SVCP var olmayan bir dosya adı içeriyordu. Ad düzeltildi.
+  - `test_hlr.c` içinde üç açıklama testin yaptığından farklıydı. Açıklamalar düzeltildi.
+  - Kapalı çevrim testleri, hiçbir kanalın kontrolde olmadığı süre için SYS-16'nın 50 ms'sini kullanıyordu; HLR-CHN-007 20 ms ister. Sınır 2 çevrime indirildi.
+- **Doğrulama:** DTF1-TRACE bölüm 1: boşluk yok; iz betiği etiketleri ve dosya adlarını artık her koşuda denetler. Testler dar sınırla geçti. Nesne kodu bu düzeltmelerle değişmedi.
+
+### PR-018 Bağımsız doğrulama ve kalite denetimi yok
+
+- **Etkilenen veri:** Bütün yaşam döngüsü verileri.
+- **Belirti:** Tablo A-3 – A-10'da bağımsızlık isteyen 30 hedef vardır. Gereksinimi, tasarımı, kodu, testleri ve denetimleri aynı yapay zekâ yaptı.
+- **Etkisi:** Aynı yanlış anlama hem kodda hem testte olabilir ve bulunmaz.
+- **Kapanması için:** DTF1-SVP Ek A'daki listelerle bir insanın bağımsız gözden geçirmesi ve bağımsız bir kalite sorumlusunun KG-1 – KG-5 denetimleri.
+
+### PR-019 Yazılım gerçek EEC kartında çalıştırılmadı
+
+- **Etkilenen veri:** Doğrulama sonuçları (Tablo A-6, hedef 1 – 5), HLR-GEN-003.
+- **Belirti:** Teslim edilen kitaplık yalnızca QEMU'da çalıştırıldı. Çalışma süresi hesaplandı, ölçülmedi.
+- **Etkisi:** Donanım ve OS ile ilgili hatalar (FPU ayarı, önbellek, kesme süresi, arayüz bağlantısı) görülmez.
+- **Kapanması için:** HLR testlerinin gerçek kartta koşulması ve en uzun sürenin ölçülmesi.
+
+### PR-020 Araçlar nitelendirilmedi
+
+- **Etkilenen veri:** DTF1-TQ.
+- **Belirti:** Test çalıştırıcı, kapsama ölçümü ve betikler, elle yapılacak bir denetimin yerine geçer; DO-178C 12.2 bunlar için araç yeterliliği ister.
+- **Etkisi:** Araçtaki bir hata eksik bir testi ya da izi gizleyebilir.
+- **Kapanması için:** DTF1-TQ'daki seviyelerde DO-330 nitelendirmesi ya da araç çıktısının elle doğrulanması.
+
+### PR-021 Sistem güvenlik değerlendirmesi yapılmadı
+
+- **Etkilenen veri:** DTF1-SYS, DTF1-SDD bölüm 8.
+- **Belirti:** Türetilmiş gereksinimlerin arıza durumlarına etkisi, LOTC ve aşırı devir oranları ve ortak işlemcideki korumanın yeterliliği sistem düzeyinde değerlendirilmedi.
+- **Kapanması için:** ARP4754B ve ARP4761A'ya göre güvenlik analizi.
+
+### PR-022 Arşivin ikinci kopyası, arşivlenmiş araçlar ve derleyici hata listesinin incelemesi yok
+
+- **Etkilenen veri:** DTF1-SCMR, DTF1-SECI, DTF1-SDP bölüm 7.
+- **Belirti:** Depo yalnızca GitHub'dadır. Araçların sürümü kayıtlı, kendileri arşivlenmedi. arm-none-eabi-gcc 13.2'nin bilinen hata listesi incelenmedi.
+- **Etkisi:** Yapımın yıllar sonra tekrarlanması dış kaynaklara bağlıdır. Bilinen bir derleyici hatası gözden kaçabilir; nesne kodu testleri ve QEMU karşılaştırması bu riski azaltır.
+- **Kapanması için:** İkinci arşiv, araç paketlerinin saklanması, hata listesinin kullanılan seçeneklerle karşılaştırılması.
+
+### PR-023 İşlemeler problem raporu numarası taşımıyor
+
+- **Etkilenen veri:** Git geçmişi (713ce5b – e031930).
+- **Belirti:** DTF1-SCMP bölüm 6, her değişikliğin ayrı işlemede ve rapor numarasıyla yapılmasını ister. Raporlar sonradan yazıldı ve bazı işlemeler birden çok değişiklik içerir.
+- **Çözüm:** Her rapora onu çözen işleme yazıldı. Bu rapordan sonraki işlemelerde numara vardır.
+- **Doğrulama:** `git log` ile karşılaştırma. Geçmiş yeniden yazılmadı, sapma DTF1-SAS'ta açıklanır.

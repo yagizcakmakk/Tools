@@ -71,7 +71,7 @@ static void powerUp(void)
     in.isPlatformOk     = true;
     in.isFuelValveOk    = true;
     in.isCrossDataValid = true;
-    in.crossData        = (channelData_t){HEALTH_GOOD, MODE_OFF, 0.0F, false, true};
+    in.crossData        = (channelData_t){HEALTH_GOOD, MODE_OFF, 0.0F, false, true, ABORT_NONE};
     memset(&app, 0x43, sizeof(app)); /* The memory has any content before the call. As a number: 195.3 */
     eecAppInit(&app, true);
 }
@@ -150,7 +150,7 @@ static bool areOff(void)
 
 static bool isAborted(abortReason_t reason)
 {
-    return (out.ownData.mode == MODE_ABORT) && (out.abortReason == reason);
+    return (out.ownData.mode == MODE_ABORT) && (out.ownData.abortReason == reason);
 }
 
 static void TC_HLR_001(void)
@@ -176,7 +176,7 @@ static void TC_HLR_002(void)
         in.isOverspeedCoilOn = false;
         eecAppStep(&app, &in, &out);
         CHECK(areOff() && !out.isOverspeedCoilOn && !out.ownData.isInControl);
-        CHECK((out.ownData.mode == MODE_OFF) && (out.abortReason == ABORT_NONE) && (out.ownData.health == HEALTH_FAILED));
+        CHECK((out.ownData.mode == MODE_OFF) && (out.ownData.abortReason == ABORT_NONE) && (out.ownData.health == HEALTH_FAILED));
         CHECK_NEAR(out.ownData.fuelFlow, 0.0F, 0.0F);
     }
 }
@@ -487,7 +487,7 @@ static void TC_HLR_015(void)
 {
     /* A standby channel and a failed channel protect the engine, too */
     goToCruise();
-    in.crossData        = (channelData_t){HEALTH_GOOD, MODE_RUN, 300.0F, true, true};
+    in.crossData        = (channelData_t){HEALTH_GOOD, MODE_RUN, 300.0F, true, true, ABORT_NONE};
     in.isCrossInControl = true;
     in.sensors[SIGNAL_TLA][SENSOR_OWN].isValid = false;
     step(10U);
@@ -623,7 +623,7 @@ static void TC_HLR_021(void)
     step(100U);
     CHECK((out.ownData.mode == MODE_OFF) && out.ownData.isInControl);
     goTo(MODE_OFF);
-    in.crossData = (channelData_t){HEALTH_GOOD, MODE_OFF, 0.0F, true, false};
+    in.crossData = (channelData_t){HEALTH_GOOD, MODE_OFF, 0.0F, true, false, ABORT_NONE};
     in.isCrossInControl   = true;
     in.isPlatformOk       = false;
     step(1U);
@@ -766,17 +766,17 @@ static void TC_HLR_029(void)
 {
     /* Abort, reason and the way back */
     goTo(MODE_ABORT);
-    CHECK(out.abortReason == ABORT_FLAMEOUT);
+    CHECK(out.ownData.abortReason == ABORT_FLAMEOUT);
     moveSignal(SIGNAL_N2, 0.0F);
     moveSignal(SIGNAL_ITT, 100.0F);
     step(6000U);
     CHECK(isAborted(ABORT_FLAMEOUT));
     in.isMasterOn = false;
     step(500U);
-    CHECK((out.ownData.mode == MODE_OFF) && (out.abortReason == ABORT_FLAMEOUT));
+    CHECK((out.ownData.mode == MODE_OFF) && (out.ownData.abortReason == ABORT_FLAMEOUT));
     in.isMasterOn = true;
     step(1U);
-    CHECK((out.ownData.mode == MODE_TEST) && (out.abortReason == ABORT_NONE));
+    CHECK((out.ownData.mode == MODE_TEST) && (out.ownData.abortReason == ABORT_NONE));
 }
 
 static void TC_HLR_030(void)
@@ -814,7 +814,7 @@ static void TC_HLR_031(void)
     /* The other channel sends a mode that does not exist, then it fails */
     goToCruise();
     in.sensors[SIGNAL_TLA][SENSOR_OWN].isValid = false;
-    in.crossData        = (channelData_t){HEALTH_GOOD, (engineMode_t)9, 300.0F, true, true};
+    in.crossData        = (channelData_t){HEALTH_GOOD, (engineMode_t)9, 300.0F, true, true, ABORT_NONE};
     in.isCrossInControl = true;
     step(10U);
     CHECK(!out.ownData.isInControl);
@@ -1065,7 +1065,7 @@ static void TC_HLR_042(void)
 {
     /* Standby channel: takes over mode and fuel flow, gives no commands. Data without a number or range are harmless */
     goToCruise();
-    in.crossData        = (channelData_t){HEALTH_GOOD, MODE_ACCEL, 77.0F, true, true};
+    in.crossData        = (channelData_t){HEALTH_GOOD, MODE_ACCEL, 77.0F, true, true, ABORT_NONE};
     in.isCrossInControl = true;
     in.sensors[SIGNAL_TLA][SENSOR_OWN].isValid = false;
     step(10U);
@@ -1109,7 +1109,7 @@ static void TC_HLR_044(void)
     step(1U);
     CHECK(out.faults == BIT(22U));
     in.isPlatformOk = true;
-    in.crossData    = (channelData_t){HEALTH_GOOD, MODE_RUN, 300.0F, true, true};
+    in.crossData    = (channelData_t){HEALTH_GOOD, MODE_RUN, 300.0F, true, true, ABORT_NONE};
     eecAppInit(&app, true);
     step(105U);
     CHECK((out.ownData.mode == MODE_RUN) && (out.faults == BIT(20U)));
@@ -1227,7 +1227,7 @@ static void TC_HLR_046(void)
 {
     /* Same health: the channel in control stays, and a restarted channel does not take over */
     goToCruise();
-    in.crossData = (channelData_t){HEALTH_GOOD, MODE_RUN, 300.0F, false, true};
+    in.crossData = (channelData_t){HEALTH_GOOD, MODE_RUN, 300.0F, false, true, ABORT_NONE};
     step(100U);
     CHECK(out.ownData.isInControl);
     in.crossData.isInControl = true;
@@ -1292,7 +1292,7 @@ static void TC_HLR_048(void)
 {
     /* Change of the channel after 9 s in MODE_LIGHT: the 10 s start again */
     goTo(MODE_LIGHT);
-    in.crossData = (channelData_t){HEALTH_GOOD, MODE_LIGHT, 40.0F, true, true};
+    in.crossData = (channelData_t){HEALTH_GOOD, MODE_LIGHT, 40.0F, true, true, ABORT_NONE};
     in.isCrossInControl = true;
     in.isFuelValveOk    = false;
     step(900U);
@@ -1365,6 +1365,32 @@ static void TC_HLR_050(void)
     CHECK(out.ownData.mode == MODE_ACCEL);
 }
 
+static void TC_HLR_051(void)
+{
+    /* Standby channel: the abort reason belongs to the mode that it takes over */
+    goToCruise();
+    in.crossData        = (channelData_t){HEALTH_GOOD, MODE_ABORT, 0.0F, true, true, ABORT_OVERSPEED};
+    in.isCrossInControl = true;
+    in.sensors[SIGNAL_TLA][SENSOR_OWN].isValid = false;
+    step(10U);
+    CHECK(!out.ownData.isInControl && isAborted(ABORT_OVERSPEED));
+    /* It gets the control: the reason stays */
+    in.crossData.health      = HEALTH_FAILED;
+    in.crossData.isInControl = false;
+    in.isCrossInControl      = false;
+    step(1U);
+    CHECK(out.ownData.isInControl && isAborted(ABORT_OVERSPEED) && areOff());
+    in.isMasterOn = false;
+    step(1U);
+    CHECK((out.ownData.mode == MODE_OFF) && (out.ownData.abortReason == ABORT_OVERSPEED));
+    /* The other channel does the next start: the old reason is not reported any more */
+    in.crossData        = (channelData_t){HEALTH_GOOD, MODE_TEST, 0.0F, true, true, ABORT_NONE};
+    in.isCrossInControl = true;
+    in.isMasterOn       = true;
+    step(1U);
+    CHECK(!out.ownData.isInControl && (out.ownData.mode == MODE_TEST) && (out.ownData.abortReason == ABORT_NONE));
+}
+
 void testHlr(void)
 {
     static const testCase_t cases[] = {
@@ -1375,7 +1401,7 @@ void testHlr(void)
         CASE(TC_HLR_029), CASE(TC_HLR_030), CASE(TC_HLR_031), CASE(TC_HLR_032), CASE(TC_HLR_033), CASE(TC_HLR_034), CASE(TC_HLR_035),
         CASE(TC_HLR_036), CASE(TC_HLR_037), CASE(TC_HLR_038), CASE(TC_HLR_039), CASE(TC_HLR_040), CASE(TC_HLR_041), CASE(TC_HLR_042),
         CASE(TC_HLR_043), CASE(TC_HLR_044), CASE(TC_HLR_045), CASE(TC_HLR_046), CASE(TC_HLR_047), CASE(TC_HLR_048),
-        CASE(TC_HLR_049), CASE(TC_HLR_050)};
+        CASE(TC_HLR_049), CASE(TC_HLR_050), CASE(TC_HLR_051)};
 
     testRun(cases, COUNT_OF(cases));
 }

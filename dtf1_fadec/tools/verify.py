@@ -202,6 +202,17 @@ def step_channels():
     return run([out / 'channels'])
 
 
+def step_campaign():
+    """10 000 closed loop runs with random faults, and engines that differ from the nominal one."""
+    out = fresh('campaign')
+    run(['gcc', *TEST_WARNINGS, '-O2', *INCLUDE, 'test/analysis/fault_campaign.c', 'test/engine_model.c', *SOURCES, '-lm',
+         '-o', out / 'campaign'])
+    parts = {'engine': 'Engines and fuel valves that differ from the nominal ones', 'flight': 'Faults in flight that can be detected',
+             'range': 'One sensor wrong inside of its range', 'start': 'Faults during the start'}
+    texts = parallel([(run, [out / 'campaign', p]) for p in parts])
+    return '\n'.join('%s\n%s\n%s' % (title, '-' * len(title), text) for title, text in zip(parts.values(), texts))
+
+
 def step_coverage():
     """Structural coverage of the LLR tests and of the HLR tests, each measured with two tools."""
     lines, is_ok = [], True
@@ -357,10 +368,10 @@ def step_faults():
 
 
 STEPS = {'documents': step_documents, 'compile': step_compile, 'static': step_static, 'metrics': step_metrics, 'tests': step_tests, 'channels': step_channels,
-         'coverage': step_coverage, 'target': step_target, 'qemu': step_qemu, 'object': step_object, 'trace': step_trace,
+         'campaign': step_campaign, 'coverage': step_coverage, 'target': step_target, 'qemu': step_qemu, 'object': step_object, 'trace': step_trace,
          'faults': step_faults}
 # Steps of one group run at the same time, the groups one after the other
-GROUPS = [['documents', 'compile', 'static', 'metrics', 'tests', 'channels', 'target'], ['coverage', 'qemu', 'object'], ['trace'], ['faults']]
+GROUPS = [['documents', 'compile', 'static', 'metrics', 'tests', 'channels', 'target'], ['campaign', 'coverage', 'qemu', 'object'], ['trace'], ['faults']]
 
 
 def main():

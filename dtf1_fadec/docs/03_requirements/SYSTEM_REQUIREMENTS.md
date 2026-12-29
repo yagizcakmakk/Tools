@@ -16,14 +16,14 @@ DTF-1 iki milli, yaklaşık 10 kN itkili bir turbofandır. Pilot itkiyi gaz kolu
 
 | Büyüklük | Birim | Kararlı sınır | Geçici sınır |
 |---|---|---|---|
-| N1, fan mili hızı | % | 100 | 101 |
+| N1, fan mili hızı | % | 101 | 101 |
 | N2, çekirdek mili hızı | % | 101 | 102 |
 | ITT, türbinler arası sıcaklık | °C | 860 | 885 |
-| ITT, çalıştırma sırasında | °C | 600 | 600 |
+| ITT, çalıştırma sırasında | °C | 600, aşılırsa çalıştırma kesilir (SYS-07) | |
 | Aşırı devir koruması | % | N1 107, N2 106 | |
 | Yakıt debisi, çalışırken | kg/h | 50 – 600 | |
 
-Rölanti %28 N1, kalkış %100 N1'dir.
+Rölanti %28 N1, kalkış isteği %100 N1'dir. *Çalışan motor*, çalıştırması (start) tamamlanmış motordur.
 
 ## 2. Arıza durumları ve yazılım seviyesi
 
@@ -46,12 +46,12 @@ AMC 20-3B'den alınan hedefler: LOTC oranı en çok 1/100 000 uçuş saati; elek
 
 | No | Gereksinim | G | Arıza durumu | Kaynak |
 |---|---|---|---|---|
-| SYS-01 | Motor, gaz kolu açısına karşılık gelen N1 değerini kararlı durumda ±%1 N1 içinde sağlayacaktır. | E | FC-3 | CS-E 50 |
+| SYS-01 | Motor, gaz kolu açısına karşılık gelen N1 değerini kararlı durumda ±%1 N1 içinde sağlayacaktır. SYS-03, 04, 05, 13, 14, 15 ve 23'teki sınırlar önceliklidir. | E | FC-3 | CS-E 50 |
 | SYS-02 | Deniz seviyesinde rölantideyken kol 0,5 s içinde sona itildiğinde N1 en geç 5 s sonra %98'e (yaklaşık %95 itki) ulaşacak ve isteği en çok %1 N1 aşacaktır. | E | FC-3 | 14 CFR 33.73(b) |
 | SYS-03 | Kontrol sistemi N2 ve ITT değerlerini bölüm 1'deki kararlı ve geçici sınırların içinde tutacaktır. | E | FC-1, FC-5 | CS-E 50 |
-| SYS-04 | Yakıt debisinin PS3'e oranı, kompresör pompajını (surge) ve alev sönmesini önleyen sınırlar içinde kalacaktır. | E | FC-3 | 14 CFR 33.28(c), NASA C-MAPSS40k |
+| SYS-04 | Çalışan motorda yakıt debisinin PS3'e oranı, kompresör pompajını (surge) ve alev sönmesini önleyen sınırlar içinde kalacaktır. | E | FC-3 | 14 CFR 33.28(c), NASA C-MAPSS40k |
 | SYS-05 | Motor çalışırken yakıt debisi 50 – 600 kg/h aralığında kalacaktır. | E | FC-3, FC-4 | CS-E 50 |
-| SYS-06 | Ana anahtar açıldığında motor, pilotun başka bir işlemi olmadan rölantiye kadar çalıştırılacak ya da 91 s içinde çalıştırmadan vazgeçilecektir. | H | | HF120 |
+| SYS-06 | Ana anahtar açıldığında motor, pilotun başka bir işlemi olmadan rölantiye kadar çalıştırılacak ya da 91 s içinde çalıştırmadan vazgeçilecektir. Bu sırada kontrol diğer kanala geçerse süre en çok 60 s uzar. | H | | HF120 |
 | SYS-07 | Alev alma olmaması, sıcak çalıştırma ve asılı kalma (hung start) durumlarında çalıştırma otomatik olarak kesilecektir. | E | FC-5 | HF120 |
 | SYS-08 | Ana anahtar kapatıldığında yakıt, motorun her durumunda, en geç 50 ms içinde kesilecektir. | E | FC-4 | CS-E 510(g) |
 | SYS-09 | N1 %107'yi ya da N2 %106'yı aştığında yakıt, normal kontrolden bağımsız bir koruma tarafından en geç 50 ms içinde kesilecektir. Tek bir hız algılayıcısının yanlış yüksek değeri çalışan motoru durdurmayacak, sinyali kesilmiş bir algılayıcı korumayı engellemeyecektir. | E | FC-1 | AMC 20-3B |
@@ -88,7 +88,7 @@ Yazılımın bütün girdi ve çıktıları OS tarafından her çevrimde aktarı
 | Yakıt valfi sağlam | – | hayır, evet | OS: valf konumu komutu izliyor |
 | Aşırı devir bobini akımı | – | yok, var | OS: akım ölçümü |
 | Karşı kanal kontrolde (kablolu) | – | hayır, evet | Karşı kanal |
-| Karşı kanal verisi ve geçerliliği | – | sağlık, mod, yakıt debisi, kontrolde, veri alıyor | CCDL |
+| Karşı kanal verisi ve geçerliliği | – | sağlık, mod, yakıt debisi, kontrolde, veri alıyor, durdurma nedeni | CCDL |
 
 ### 4.2 Çıktılar
 
@@ -99,7 +99,7 @@ Yazılımın bütün girdi ve çıktıları OS tarafından her çevrimde aktarı
 | Aşırı devir bobini | – | enerjisiz, enerjili (yakıtı keser) | Solenoid |
 | Yakıt debisi komutu | kg/h | 0 – 600 | Yakıt ölçme valfi |
 | Kanal verisi | – | girdideki karşı kanal verisiyle aynı | CCDL. "Kontrolde" bilgisi ayrıca kablolu bit ve sürücü izni |
-| Durdurma nedeni | – | 0 – 9 | Uçak |
+| Durdurma nedeni (kanal verisinin içinde) | – | 0 – 9 | Uçak. Kontroldeki kanalınki, kontrolde kanal yoksa ikisinden biri geçerlidir |
 | Arıza sözcüğü | – | 24 bit | Uçak, bakım |
 
 ## 5. Yazılımın sistemden beklentileri (varsayımlar)

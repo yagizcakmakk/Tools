@@ -35,7 +35,7 @@ static void begin(bool isChannelA, bool isInControl, engineMode_t mode)
     inputs.isPlatformOk     = true;
     inputs.isFuelValveOk    = true;
     inputs.isCrossDataValid = true;
-    inputs.crossData        = (channelData_t){HEALTH_GOOD, mode, 374.0F, !isInControl, true};
+    inputs.crossData        = (channelData_t){HEALTH_GOOD, mode, 374.0F, !isInControl, true, ABORT_NONE};
     inputs.isCrossInControl = !isInControl;
     eecAppInit(&app, isChannelA);
     step(101U);
@@ -57,7 +57,7 @@ static void TC_APP_001(void)
         CHECK(app.isChannelA == (i == 0U));
         CHECK(!app.isFuelValveFaulty);
         CHECK((app.ownData.health == HEALTH_FAILED) && (app.ownData.mode == MODE_OFF));
-        CHECK(!app.ownData.isInControl && !app.ownData.isReceiving);
+        CHECK(!app.ownData.isInControl && !app.ownData.isReceiving && (app.ownData.abortReason == ABORT_NONE));
         CHECK_NEAR(app.ownData.fuelFlow, 0.0F, 0.0F);
         CHECK(app.signals[SIGNAL_TLA].sensors[SENSOR_CROSS].fault.isConfirmed);
         CHECK(!app.overspeed.isLatched && (app.overspeed.cycles[1] == 0U));
@@ -186,11 +186,16 @@ static void TC_APP_006(void)
     inputs.crossData.mode = MODE_ACCEL;
     step(1U);
     CHECK_NEAR(app.mode.ittAtLight, 500.0F, 0.0F);
+    inputs.crossData.mode        = MODE_ABORT;
+    inputs.crossData.abortReason = ABORT_HOT;
+    step(1U);
+    CHECK((outputs.ownData.mode == MODE_ABORT) && (outputs.ownData.abortReason == ABORT_HOT));
     /* Not in control and FAILED: the own mode counts, the fuel flow still follows */
+    begin(false, false, MODE_ACCEL);
     inputs.crossData.fuelFlow = 90.0F;
     inputs.isPlatformOk       = false;
     step(1U);
-    CHECK((outputs.ownData.mode == MODE_ABORT) && (outputs.abortReason == ABORT_NO_CONTROL));
+    CHECK((outputs.ownData.mode == MODE_ABORT) && (outputs.ownData.abortReason == ABORT_NO_CONTROL));
     CHECK_NEAR(outputs.ownData.fuelFlow, 90.0F, 0.0F);
 }
 
@@ -206,7 +211,7 @@ static void TC_APP_007(void)
     CHECK_NEAR(outputs.ownData.fuelFlow, 374.0F, 0.0F);
     /* Data valid, but the other channel is not in control (it was restarted): B waits one cycle, but does not follow */
     begin(false, false, MODE_RUN);
-    inputs.crossData = (channelData_t){HEALTH_GOOD, MODE_OFF, 0.0F, false, true};
+    inputs.crossData = (channelData_t){HEALTH_GOOD, MODE_OFF, 0.0F, false, true, ABORT_NONE};
     step(1U);
     CHECK((outputs.ownData.mode == MODE_RUN) && !outputs.ownData.isInControl);
     CHECK_NEAR(outputs.ownData.fuelFlow, 374.0F, 0.0F);
@@ -278,12 +283,12 @@ static void TC_APP_011(void)
     /* Reason of the last abort */
     begin(true, true, MODE_RUN);
     step(1U);
-    CHECK(outputs.abortReason == ABORT_NONE);
+    CHECK(outputs.ownData.abortReason == ABORT_NONE);
     setSensors(SIGNAL_N2, 49.0F);
     app.signals[SIGNAL_N2].sensors[SENSOR_OWN].lastSample   = 49.0F;
     app.signals[SIGNAL_N2].sensors[SENSOR_CROSS].lastSample = 49.0F;
     step(1U);
-    CHECK(outputs.abortReason == ABORT_FLAMEOUT);
+    CHECK(outputs.ownData.abortReason == ABORT_FLAMEOUT);
 }
 
 void testApp(void)

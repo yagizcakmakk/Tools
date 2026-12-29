@@ -1,0 +1,53 @@
+Engines and fuel valves that differ from the nominal ones
+---------------------------------------------------------
+Response 0.7, valve lag 40 ms: N1 28 -> 98 % in 5.00 s, overshoot 0.21 %, undershoot 0.28 %, steady ripple 0.03 %
+Response 1.0, valve lag 40 ms: N1 28 -> 98 % in 4.19 s, overshoot 0.00 %, undershoot 0.05 %, steady ripple 0.02 %
+Response 1.4, valve lag 40 ms: N1 28 -> 98 % in 3.86 s, overshoot 0.00 %, undershoot 0.05 %, steady ripple 0.02 %
+Response 0.7, valve lag 80 ms: N1 28 -> 98 % in 5.16 s, overshoot 0.33 %, undershoot 0.40 %, steady ripple 0.03 %
+Response 1.0, valve lag 80 ms: N1 28 -> 98 % in 4.30 s, overshoot 0.00 %, undershoot 0.05 %, steady ripple 0.02 %
+Response 1.4, valve lag 80 ms: N1 28 -> 98 % in 3.97 s, overshoot 0.00 %, undershoot 0.05 %, steady ripple 0.02 %
+
+Faults in flight that can be detected
+-------------------------------------
+4000 runs with one random fault each, every fault in every channel at least 195 times: 0 failures
+Longest time with both channels in control 0 ms, without a channel in control 10 ms
+Largest final error of N1 after a fault of a channel, the CCDL or a valve driver: 0.06 %
+
+One sensor wrong inside of its range
+------------------------------------
+150 runs each. The engine keeps running and N1 stays at most 2 % above the demand
+  N1  stays at its value  N1 at most 0.01 % above the demand, smallest N1 25.2 %
+  N1  drifts up           N1 at most 0.00 % above the demand, smallest N1 24.9 %
+  N1  drifts down         N1 at most 1.60 % above the demand, smallest N1 25.4 %
+  N1  jumps               N1 at most 0.01 % above the demand, smallest N1 25.2 %
+  N2  stays at its value  N1 at most 0.00 % above the demand, smallest N1 28.0 %
+  N2  drifts up           N1 at most 0.00 % above the demand, smallest N1 23.4 %
+  N2  drifts down         N1 at most 0.00 % above the demand, smallest N1 28.0 %
+  N2  jumps               N1 at most 0.00 % above the demand, smallest N1 28.0 %
+  ITT stays at its value  N1 at most 0.00 % above the demand, smallest N1 25.2 %
+  ITT drifts up           N1 at most 0.00 % above the demand, smallest N1 25.2 %
+  ITT drifts down         N1 at most 0.00 % above the demand, smallest N1 28.0 %
+  ITT jumps               N1 at most 0.00 % above the demand, smallest N1 28.0 %
+  PS3 stays at its value  N1 at most 0.00 % above the demand, smallest N1 28.0 %
+  PS3 drifts up           N1 at most 0.00 % above the demand, smallest N1 28.0 %
+  PS3 drifts down         N1 at most 0.00 % above the demand, smallest N1 28.0 %
+  PS3 jumps               N1 at most 0.00 % above the demand, smallest N1 28.0 %
+  TLA stays at its value  N1 at most 0.00 % above the demand, smallest N1 29.1 %
+  TLA drifts up           N1 at most 0.01 % above the demand, smallest N1 28.0 %
+  TLA drifts down         N1 at most 0.01 % above the demand, smallest N1 28.0 %
+  TLA jumps               N1 at most 0.01 % above the demand, smallest N1 28.0 %
+
+Faults during the start
+-----------------------
+  run 496: sensor 0 of channel B at 121 %, abort reason 7
+  run 1046: sensor 1 of channel B at 113 %, abort reason 7
+  run 1451: sensor 0 of channel B at 120 %, abort reason 7
+  run 1608: sensor 1 of channel B at 117 %, abort reason 7
+  run 2112: sensor 0 of channel A at 110 %, abort reason 7
+  run 2145: sensor 0 of channel A at 110 %, abort reason 7
+  run 2316: sensor 0 of channel B at 122 %, abort reason 7
+  run 2469: sensor 1 of channel B at 125 %, abort reason 7
+  run 2633: sensor 1 of channel B at 107 %, abort reason 7
+  run 2813: sensor 1 of channel A at 121 %, abort reason 7
+  run 2894: sensor 0 of channel B at 122 %, abort reason 7
+3000 starts with one random fault, every fault in every channel at least 140 times: 11 given up safely, the others reached idle. Largest ITT 485 degC, 0 failures

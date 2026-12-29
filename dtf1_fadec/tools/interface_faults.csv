@@ -7,7 +7,7 @@ CC-05,eec_app.c,"signalUpdate(app->signals, inputs->sensors, app->mode.mode == M
 CC-06,eec_app.c,"overspeedUpdate(&app->overspeed, inputs->sensors, app->mode.mode, inputs->isOverspeedCoilOn)",false
 CC-07,eec_app.c,channelFindHealth(outputs->faults),HEALTH_GOOD
 CC-08,eec_app.c,"channelDecide(&app->ownData, health, app->isChannelA, inputs)",app->isChannelA
-CC-09,eec_app.c,"modeTrack(&app->mode, inputs->crossData.mode, signals[SIGNAL_ITT].value);",
+CC-09,eec_app.c,"modeTrack(&app->mode, &inputs->crossData, signals[SIGNAL_ITT].value);",
 CC-10,eec_app.c,"modeUpdate(&app->mode, signals, &modeInputs);",(void)modeInputs;
 CC-11,eec_app.c,"commands = modeGetCommands(&app->mode, signals[SIGNAL_N2].value);",
 CC-12,eec_app.c,"fuelUpdate(&app->fuel, signals, app->mode.mode);",
@@ -58,8 +58,8 @@ DC-13,channel_control.c,: inputs->isCrossInControl;,: false;
 DC-13,channel_control.c,: inputs->isCrossInControl;,: true;
 DC-14,channel_control.c,isLinkOk ? inputs->crossData.isInControl,isLinkOk ? inputs->isCrossInControl
 DC-14,channel_control.c,(ownData->health < inputs->crossData.health),(ownData->health > inputs->crossData.health)
-DC-15,eec_app.c,"modeTrack(&app->mode, inputs->crossData.mode, ","modeTrack(&app->mode, app->mode.mode, "
-DC-16,eec_app.c,"inputs->crossData.mode, signals[SIGNAL_ITT].value);","inputs->crossData.mode, 0.0F);"
+DC-15,engine_mode.c,"enterMode(state, crossData->mode);","enterMode(state, state->mode);"
+DC-16,eec_app.c,"&inputs->crossData, signals[SIGNAL_ITT].value);","&inputs->crossData, 0.0F);"
 DC-17,eec_app.c,"{inputs->isMasterOn,","{true,"
 DC-18,eec_app.c,"                                         isInControl, health == HEALTH_FAILED,","                                         true, health == HEALTH_FAILED,"
 DC-19,eec_app.c,"isInControl, health == HEALTH_FAILED, isTripped,","isInControl, false, isTripped,"
@@ -78,7 +78,8 @@ DC-27,eec_app.c,app->ownData.mode        = app->mode.mode;,app->ownData.mode = M
 DC-28,eec_app.c,app->ownData.fuelFlow    = app->fuel.fuelFlow;,app->ownData.fuelFlow = fuelFlow;
 DC-29,eec_app.c,app->ownData.isInControl = isInControl;,app->ownData.isInControl = app->isChannelA;
 DC-30,eec_app.c,app->ownData.isReceiving = inputs->isCrossDataValid;,app->ownData.isReceiving = true;
-DC-31,eec_app.c,outputs->abortReason     = app->mode.abortReason;,outputs->abortReason = ABORT_NONE;
+DC-31,eec_app.c,app->ownData.abortReason = app->mode.abortReason;,app->ownData.abortReason = ABORT_NONE;
 DC-32,eec_app.c,!inputs->isPlatformOk,false
 DC-33,eec_app.c,if (!inputs->isFuelValveOk),if (false)
 DC-34,eec_app.c,!inputs->isCrossDataValid),false)
+DC-35,engine_mode.c,state->abortReason = crossData->abortReason;,

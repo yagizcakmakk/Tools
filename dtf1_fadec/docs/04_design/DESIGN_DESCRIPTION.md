@@ -69,7 +69,7 @@ flowchart TD
     S3 --> S4["4. channelFindHealth: GOOD, DEGRADED, FAILED"]
     S4 --> S5["5. channelDecide: kontrolde mi?"]
     S5 --> S6{"Yedek ve karşı kanalı izliyor mu?"}
-    S6 -- "evet" --> S7["6a. modeTrack: karşı kanalın modu"]
+    S6 -- "evet" --> S7["6a. modeTrack: karşı kanalın modu ve nedeni"]
     S6 -- "hayır" --> S8["6b. modeUpdate: kendi mod geçişi"]
     S7 --> S9{"Kontrolde mi?"}
     S8 --> S9
@@ -152,10 +152,11 @@ Bu bölüm, modüller arasındaki bütün çağrıları ve verileri listeler. `t
 | DC-28 | `ownData.fuelFlow` | `fuel_control` | karşı kanal | 0 – 600 kg/h |
 | DC-29 | `ownData.isInControl` | `channel_control` | karşı kanal (CCDL ve kablo), sürücü izni | false, true |
 | DC-30 | `ownData.isReceiving` | `eec_app` | karşı kanal | false, true |
-| DC-31 | `abortReason` | `engine_mode` | uçak | 0 – 9 |
+| DC-31 | `ownData.abortReason` | `engine_mode` | karşı kanal, uçak | 0 – 9 |
 | DC-32 | `isPlatformOk` | OS | arıza sözcüğü | false, true |
 | DC-33 | `isFuelValveOk` | OS | arıza sözcüğü | false, true |
 | DC-34 | `isCrossDataValid` | OS | arıza sözcüğü | false, true |
+| DC-35 | `crossData.abortReason` | karşı kanal | `engine_mode` (`modeTrack`) | 0 – 9 |
 
 Genel (global) değişken yoktur, bütün veriler parametreyle geçer. Bu yüzden tablodakilerin dışında gizli bir bağlaşım olamaz; `.data` ve `.bss` bölümlerinin boş olması bunu nesne kodunda gösterir.
 
@@ -213,7 +214,7 @@ Ana anahtar kapatıldığında her moddan OFF'a geçilir (çizimde yalnızca ABO
 
 - Çalışan motoru durduran koşulların listesi kapalıdır (HLR-MOD-013). PW1500G'de bir yanlış saptama, kilitlenerek inişte iki motoru birden durdurmuştu; bu yüzden "tekerlek yerde" gibi uçak bilgileri motor kapatma mantığında kullanılmaz.
 - Çalıştırma aşamalarının dördü de aynı kalıptadır: aşamanın sonu, en uzun süresi, zaman aşımının nedeni. Tek fonksiyon (`runStartPhase`) dört tablo satırıyla çalışır.
-- Yedek kanal kontroldeki kanalın modunu izler. Karşı kanal artık kontrolde değilse kendi mod makinesi çalışır; motor yeniden başlatılmadan devam eder.
+- Yedek kanal kontroldeki kanalın modunu ve durdurma nedenini izler. Karşı kanal artık kontrolde değilse kendi mod makinesi çalışır; motor yeniden başlatılmadan devam eder.
 - Tanımsız mod değeri ABORT'a gider. Bellek hatalarına karşı başka yazılım önlemi yoktur, koruma donanımındır (ASM-03).
 
 ### 5.5 Yakıt kontrolü
@@ -221,8 +222,8 @@ Ana anahtar kapatıldığında her moddan OFF'a geçilir (çizimde yalnızca ABO
 ```mermaid
 flowchart LR
     TLA["TLA → Tablo F-2 (ITT yoksa en çok %85)"] --> E1["0,25 · (istek − N1)"]
-    N2["N2"] --> E2["1,0 · (101 − N2)"]
-    ITT["ITT"] --> E3["0,08 · (860 − ITT)"]
+    N2["N2"] --> E2["1,0 · (100,8 − N2)"]
+    ITT["ITT"] --> E3["0,08 · (858 − ITT)"]
     E1 --> MIN["en küçük"]
     E2 --> MIN
     E3 --> MIN
@@ -240,7 +241,7 @@ flowchart LR
 - **Seçim yalnızca hatalar arasında yapılır, sönümleme sonra eklenir.** İlk tasarımda her döngü kendi sönümüyle birlikte yarışıyordu. Algılayıcı gürültüsü altında en küçüğü seçmek ortalamayı aşağı çekti ve kalkışta N1 %97,7'de kaldı.
 - **Rölanti tabanı.** Aralığının içinde yüksek okuyan tek algılayıcı, seçim kuralı gereği yakıtı azaltır. Taban, N1 %25'in ya da N2 %56'nın altına inince yakıtı artırır; motor sönmez, rölantinin biraz altında kalır (HLR-FUE-016, 017).
 - **PS3 yokken** oran sınırı uygulanamaz. Adım 1 kg/h ile sınırlanır: rölantiden %98'e 19 s sürer, yakıt oranı normal sınırın %75'inde kalır.
-- **Kazançlar** prototip motor modeliyle seçildi. Model hızlanması 0,7 – 1,4 kat, valf gecikmesi 40 ve 80 ms değiştirildiğinde hızlanma 3,8 – 4,9 s, aşma en çok %0,66 kaldı, salınım görülmedi. Gerçek motorda bu değerler motor deneyiyle doğrulanır.
+- **Kazançlar** prototip motor modeliyle seçildi. Motorun tepkisi 0,7 – 1,4 kat, valf gecikmesi 40 ve 80 ms yapıldığında salınım görülmedi; N1 isteği en çok %0,33 aştı, en çok %0,40 altına indi. Hızlanma 3,9 – 4,3 s sürdü, %30 yavaş motorda 5,0 – 5,2 s (`reports/campaign.txt`); süreyi kazanç değil, yakıtın oran sınırı belirler. Gerçek motorda bu değerler motor deneyiyle doğrulanır.
 
 ## 6. Kayan nokta aralıkları
 
@@ -253,10 +254,10 @@ Bütün hesaplar tek duyarlıktır (IEEE 754). Denetlenmemiş değer yalnızca `
 | `(min(x, x2) - x1) / (x2 - x1)` | `interpolate` | `x` sonlu, x1 < x | 0 … 1 | Bölen tablo aralığıdır: en küçük 10 (F-3), sıfır olamaz |
 | `y1 + part · (y2 - y1)` | `interpolate` | tablo değerleri | tablonun en küçük ve en büyük değeri arası | Yok |
 | `0,25 · (istek - N1)` | `calculateStep` | istek 28 … 100, N1 0 … 130 | -25,5 … 25 | Yok |
-| `1,0 · (101 - N2)` | `calculateStep` | N2 0 … 130 | -29 … 101 | Yok |
-| `0,08 · (860 - ITT)` | `calculateStep` | ITT -60 … 1200 | -27,2 … 73,6 | Yok |
+| `1,0 · (100,8 - N2)` | `calculateStep` | N2 0 … 130 | -29,2 … 100,8 | Yok |
+| `0,08 · (858 - ITT)` | `calculateStep` | ITT -60 … 1200 | -27,4 … 73,4 | Yok |
 | `0,25 · (25 - N1)`, `1,0 · (56 - N2)` | `calculateStep` | yukarıdaki | -26,3 … 6,3 ve -74 … 56 | Yok |
-| adım | `calculateStep` | yukarıdakiler | -29 … 56 | Yok |
+| adım | `calculateStep` | yukarıdakiler | -29,2 … 56 | Yok |
 | `son - 16·ΔN1 - 10·ΔN2 + adım` | `controlThrust` | son 0 … 600, ΔN1 ve ΔN2 ±130 | -3410 … 4040 | Yok, hemen sınırlanır |
 | `0,10 · PS3`, `oran · PS3` | `controlThrust` | PS3 0 … 2500, oran 0,34 … 0,40 | 0 … 250 ve 0 … 1000 | Alt sınır üst sınırdan büyük olamaz (0,10 < 0,34) |
 | `ittAtLight + 50` | `runMode` | -60 … 1200 | -10 … 1250 | Yok |
@@ -288,6 +289,8 @@ Gereksinimlerin bir bölümü, prototipte ya da arıza taramasında görülen bi
 | 14 | Algılayıcı gürültüsü kalkışta N1'i %2,3 düşürdü | Modele gürültü eklenmesi | HLR-FUE-005 (ASM-15 ile) | PR-004 |
 | 15 | Tek yanlış yüksek hız algılayıcısı, gerçek hız %20'nin altındayken çalıştırmayı kesti | Arıza taraması | SYS-09'un metni düzeltildi, sınır bölüm 8'de | PR-005 |
 | 16 | Koruma sınaması yalnızca bir milin karşılaştırması çalışsa da geçiyordu | Hata ekme | HLR-OSP-006 | PR-011 |
+| 17 | N2 ve ITT tam sınırda tutuluyordu, kontrol hatası için pay yoktu | Gözden geçirme | HLR-FUE-007, 008 | PR-014 |
+| 18 | Yedek kanal, karşı kanalın yaptığı çalıştırmadan sonra kendi eski durdurma nedenini bildiriyordu | Gözden geçirme | HLR-CHN-008 | PR-016 |
 
 ## 8. Sistem sürecine geri bildirim
 
@@ -308,8 +311,8 @@ Sistem güvenlik süreci bu gereksinimlerin arıza durumlarına etkisini değerl
 
 ### 8.2 Bilinen sınırlar
 
-1. N1 algılayıcısı aralığının içinde yüksek okursa itki rölantiye kadar düşebilir (en az %23,9 N1). Arıza, uyuşmazlık olarak bildirilir.
-2. N2 ya da ITT algılayıcısı yukarı kayarsa itki aynı şekilde rölantiye kadar düşebilir.
+1. N1 algılayıcısı aralığının içinde yüksek okursa itki rölantiye kadar düşebilir (benzetimde en az %24,9 N1). Arıza, uyuşmazlık olarak bildirilir.
+2. N2 ya da ITT algılayıcısı yukarı kayarsa itki aynı şekilde düşebilir (en az %23,4 N1).
 3. TLA algılayıcısı düşük bir açıda takılırsa düşük açı geçerli olur, itki artırılamaz.
 4. ITT'nin iki algılayıcısı aynı anda aynı yanlış değere giderse arıza fark edilmez (ASM-08 bunu dışlar).
 5. Aralığında takılı bir hız algılayıcısı (en az %20) o milin aşırı devir korumasını engeller. Arıza, uyuşmazlık olarak bildirilir; motor böyle bir bildirimle çalıştırılmamalıdır.
@@ -319,13 +322,15 @@ Sistem güvenlik süreci bu gereksinimlerin arıza durumlarına etkisini değerl
 9. CCDL kesildikten sonra kontroldeki kanal da arızalanırsa (çift arıza) yedek kanal son bildiği yakıtla başlar; N1 1 – 2 s boyunca %9'a kadar değişebilir.
 10. İki kanalın aynı anda yeniden başlaması motoru durdurur.
 11. Aşırı devir sınaması solenoidin mekanik kısmını ve yakıtın gerçekten kesildiğini göstermez.
+12. Aşırı devir koruması, motor kontrolüyle aynı işlemcide ve aynı yazılımda çalışır; yalnızca verisi ve hesabı ayrıdır. Ortak bir yazılım ya da işlemci hatası ikisini birden etkileyebilir. AMC 20-3B'nin aşırı devir için istediği oranların bu mimariyle sağlandığı sistem düzeyinde gösterilmelidir (PR-021). Yetmezse koruma ayrı bir donanıma alınır.
+13. 5 s'lik hızlanma süresi (HLR-FUE-006) anma motoru için gösterildi. Tepkisi %30 yavaş olan bir motor bu süreyi aşabilir (5.5).
 
 ## 9. Kaynak bütçesi
 
 | Kaynak | Sınır (HLR-GEN-003, 004) | Bu sürüm | Yöntem |
 |---|---|---|---|
-| Program belleği | 16 384 bayt | 3 096 bayt | `arm-none-eabi-size` |
-| Veri belleği (kanal başına) | 1 024 bayt | 360 bayt | Yapıların boyu: durum 232, girdi 100, çıktı 28 |
+| Program belleği | 16 384 bayt | 3 100 bayt | `arm-none-eabi-size` |
+| Veri belleği (kanal başına) | 1 024 bayt | 356 bayt | Yapıların boyu: durum 232, girdi 100, çıktı 24 |
 | Yığın | 1 024 bayt | 192 bayt | `-fstack-usage` ve çağrı ağacı |
 | Süre | 50 µs | en çok 2 343 komut, yaklaşık 7 µs (**tahmin**) | Nesne kodundan hesaplanan en uzun yol |
 

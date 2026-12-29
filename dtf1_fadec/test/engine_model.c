@@ -52,8 +52,8 @@ static void updateEngine(engine_t *engine, const faults_t *faults, float32_t val
     float32_t acceleration;
     float32_t ittTarget = 15.0F;
 
-    /* Metering valve: 40 ms lag, shut-off valve in series */
-    engine->valve += ((faults->isValveStuckOpen ? 600.0F : valveCommand) - engine->valve) * (DT / 0.04F);
+    /* Metering valve with first order lag, shut-off valve in series */
+    engine->valve += ((faults->isValveStuckOpen ? 600.0F : valveCommand) - engine->valve) * (DT / faults->valveLag);
     engine->fuelFlow = (isValveOpen && !isCoilOn) ? engine->valve : 0.0F;
 
     if (engine->fuelFlow < 20.0F)
@@ -69,7 +69,7 @@ static void updateEngine(engine_t *engine, const faults_t *faults, float32_t val
     {
         const float32_t needed = LOOKUP(fuelOverN2, engine->n2);
 
-        acceleration = (engine->fuelFlow - needed) * LOOKUP(gainOverN2, engine->n2);
+        acceleration = faults->response * (engine->fuelFlow - needed) * LOOKUP(gainOverN2, engine->n2);
         ittTarget    = LOOKUP(ittOverN2, engine->n2) + (260.0F * (engine->fuelFlow - needed) / (needed + 60.0F)) + faults->ittOffset;
     }
     else
@@ -142,6 +142,8 @@ void simulationInit(simulation_t *sim)
     sim->faults.n1Factor   = 1.0F;
     sim->faults.ps3Factor  = 1.0F;
     sim->faults.noise      = 1.0F;
+    sim->faults.response   = 1.0F;
+    sim->faults.valveLag   = 0.04F;
     sim->lastActive        = 2U;
     simulationResetChannel(sim, CHANNEL_A);
     simulationResetChannel(sim, CHANNEL_B);
