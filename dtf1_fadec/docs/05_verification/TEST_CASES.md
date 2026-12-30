@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-SVCP | 1.0 | 2026-12-30 | 11.13 | CC1 |
+| DTF1-SVCP | 1.1 | 2026-12-30 | 11.13 | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|

@@ -111,7 +111,8 @@ static void readSensors(simulation_t *sim)
     {
         for (uint32_t c = 0U; c < 2U; c++)
         {
-            samples[s][c] = sim->faults.isSensorBad[s][c] ? sim->faults.badValue[s][c] : readSensor(sim, s, values[s]);
+            samples[s][c] = sim->faults.isSensorBad[s][c] ? sim->faults.badValue[s][c]
+                                                          : (readSensor(sim, s, values[s]) + sim->faults.sensorOffset[s][c]);
         }
     }
     for (uint32_t c = 0U; c < 2U; c++)

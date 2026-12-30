@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-SYS | 1.0 | 2026-12-30 | 2.2.1, 11.9 girdisi | CC1 |
+| DTF1-SYS | 1.1 | 2026-12-30 | 2.2.1, 11.9 girdisi | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -25,6 +25,20 @@ DTF-1 iki milli, yaklaşık 10 kN itkili bir turbofandır. Pilot itkiyi gaz kolu
 
 Rölanti %28 N1, kalkış isteği %100 N1'dir. *Çalışan motor*, çalıştırması (start) tamamlanmış motordur.
 
+### 1.1 Kapsam
+
+Bu örnek, DO-178C sürecini baştan sona göstermeye yetecek işlevleri içerir. Gerçek bir motor kontrolünde bulunan şu işlevler bu sürümde **yoktur**:
+
+| İşlev | DTF-1'deki durum | Sonucu |
+|---|---|---|
+| İrtifa, uçuş hızı ve dış hava sıcaklığına göre düzeltme | İtki ve yakıt tabloları deniz seviyesi ve standart gün içindir | Yazılım uçuş zarfının geri kalanında kullanılamaz. Yeni girdiler, tablolar ve gereksinimler gerekir |
+| Sürekli ateşleme ve sönen motoru otomatik yakma | RUN modunda ateşleme kapalıdır. Alevi sönen motor durdurulur, pilot yeniden çalıştırır (SYS-17, SYS-18) | Buz kristali, yağmur ya da dolu iki motoru aynı anda söndürürse ikisi de durur |
+| Gaz koluna yanıt vermeyen yüksek itkiye karşı ayrı koruma | Yakıt ölçme valfi mekanik olarak açık takılırsa itkiyi yalnızca aşırı devir koruması ve ana anahtar sınırlar | Uçak düzeyinde ayrı bir koruma gerekebilir (AC 33.28-3, 6-2h(3)) |
+| Ayarlanabilir kompresör kanatçıkları, hava tahliye valfleri, türbin açıklığı kontrolü | Motorun bunlara gerek duymayan sabit geometrili bir motor olduğu kabul edildi | – |
+| İtki ters çevirici, otomatik itki, iki motorun eşlenmesi | Yok | Uçağın bu işlevleri kullanmadığı kabul edildi |
+| Çalıştırmada ikinci otomatik deneme, yakıtsız döndürme | Her çalıştırma tek denemedir | Yeni deneme için pilot ana anahtarı kapatıp açar |
+| Motor sağlığı izleme, çevrim sayacı, arıza belleği | Arızalar her çevrimde bildirilir, saklanmaz | Kaydı uçak tutar |
+
 ## 2. Arıza durumları ve yazılım seviyesi
 
 | No | Arıza durumu | Motor etkisi (CS-E 510) | Uçak düzeyinde sınıf |
@@ -37,6 +51,8 @@ Rölanti %28 N1, kalkış isteği %100 N1'dir. *Çalışan motor*, çalıştırm
 | FC-6 | Arızanın bildirilmemesi | Küçük | Minor |
 
 Yazılım seviyesi **A**'dır: FC-1 ve FC-2 yazılım hatasıyla ortaya çıkabilir ve iki kanal da, iki motor da aynı yazılımı çalıştırır. Donanım yedekliliği yazılım hatasına karşı koruma sağlamaz.
+
+FC-4'ün sınıfı uçakta kesinleşir: FAA'nın AC 33.28-3'ü, gaz koluna yanıt vermeyen yüksek itkinin bazı uçuş durumlarında Catastrophic olabileceğini belirtir. Yazılım seviyesi bundan etkilenmez, zaten A'dır.
 
 AMC 20-3B'den alınan hedefler: LOTC oranı en çok 1/100 000 uçuş saati; elektronik sistem tek arızaya dayanıklı; kontrolsüz aşırı devir ile koruma arızasının birlikte oluşması saatte 1e-8'den az, korumanın arıza oranı saatte 1e-4'ten az. Bu oranların hesabı sistem güvenlik analizinin işidir ve bu projede yapılmadı.
 

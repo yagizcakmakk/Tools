@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-REV | 1.0 | 2026-12-30 | 11.14 | CC2 |
+| DTF1-REV | 1.1 | 2026-12-30 | 11.14 | CC2 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -32,6 +32,8 @@
 | REV-09 | KL-5 | DTF1-SVCP, `test/` | e031930, 39c9a6a | PR-017, PR-026 ve aşağıdaki kampanya bulgusu | Kapandı (39c9a6a, 4707027) |
 | REV-10 | KL-2 – KL-5 | PR-027, PR-028 ve PR-030 ile değişen ögeler | 358468f | Bulgu yok | Kapandı |
 | REV-11 | KL-6 | Sonuçlar ve teslim | 725f46b | PR-031 | Kapandı (725f46b) |
+| REV-12 | – | BL-1.0'ın tamamı, projeyi ilk kez gören bir uzmanın soracağı sorularla | 60d545e | PR-034, PR-035 | Kapandı (f72170d, PR-035'in işlemesi) |
+| REV-13 | KL-2 – KL-6 | PR-034 ve PR-035 ile değişen ögeler, 1.1.0'ın sonuçları ve teslimi | PR-035'in işlemesi | Bulgu yok | Kapandı |
 
 Gözden geçirme dışındaki etkinliklerin (rastgele arıza taraması, kapsama, hata ekme, nesne kodu analizi) bulduğu sorunlar PR-002 – PR-013 ve PR-025'tir. PR-030'u araştırma, PR-032 ve PR-033'ü teslim paketinin ve geri almanın denenmesi buldu. Kalite denetiminin bulguları DTF1-SQAR'dedir.
 
@@ -104,7 +106,7 @@ SYS-04, 07, 10, 18, 19, 20 ve 22 sayı içermez ya da sayısı HLR'de tanımlan�
 
 | Soru | Sonuç | Dayanak |
 |---|---|---|
-| 1. LLR'ye uygunluk, fazlalık | Yedek kanal eski durdurma nedenini bildiriyordu (PR-016). Fazla kod yok | Her fonksiyon LLR'leriyle yan yana okundu; eklenen 589 hatadan davranışı değiştirenlerin hepsini testler buldu |
+| 1. LLR'ye uygunluk, fazlalık | Yedek kanal eski durdurma nedenini bildiriyordu (PR-016). Fazla kod yok | Her fonksiyon LLR'leriyle yan yana okundu; eklenen 580 hatadan davranışı değiştirenlerin hepsini testler buldu |
 | 2. Mimari | Uygun: çağrılar yalnızca SDD bölüm 2'deki yönde, veri sahipliği tabloda yazıldığı gibi | `reports/metrics.txt`, DTF1-SDD bölüm 4 |
 | 3. LLR etiketleri | Üç yardımcı fonksiyonda etiket yoktu (PR-017) | DTF1-TRACE bölüm 1 |
 | 4. DTF1-STD-CODE | Bir satır uzundu (PR-024), bir değişken adı kurala uymuyordu (PR-028) | `reports/static.txt`: açıklanmamış bulgu yok |
@@ -132,22 +134,44 @@ SYS-04, 07, 10, 18, 19, 20 ve 22 sayı içermez ya da sayısı HLR'de tanımlan�
 | 3. Test kodu ile test durumu | Üç açıklama testin yaptığından farklıydı (PR-017); model karşı örnekleri gecikmesiz veriyordu (PR-026) | DTF1-SVCP satırları test fonksiyonlarıyla yan yana okundu |
 | 4. Test başarısız olabilir mi | Uygun: eklenen hatalardan davranışı değiştirenlerin hepsi bulundu | `reports/faults.txt` |
 
-**Kampanya bulgusu.** Arıza kampanyasının ilk sürümünde rastgele sayı üreteci her koşuda yeniden başlatılıyordu ve bazı birleşimleri (A kanalı ile donan algılayıcı, B kanalı ile sıçrayan algılayıcı) hiç üretmiyordu. Program depoya girmeden düzeltildi. Artık her arıza türünün ve kanalın kaç kez denendiğini yazar; hiçbiri 195'in altında değildir.
+**Kampanya bulgusu.** Arıza kampanyasının ilk sürümünde rastgele sayı üreteci her koşuda yeniden başlatılıyordu ve bazı birleşimleri (A kanalı ile donan algılayıcı, B kanalı ile sıçrayan algılayıcı) hiç üretmiyordu. Program depoya girmeden düzeltildi. Artık her arıza türünün ve kanalın kaç kez denendiğini yazar; uçuşta hiçbiri 195'in, çalıştırmada 140'ın altında değildir.
 
 ## 8. KL-6: sonuçlar ve teslim (REV-11)
 
 | Soru | Sonuç | Dayanak |
 |---|---|---|
-| 1. Testler teslim edilen nesne koduyla koştu ve geçti | Uygun: 183 test durumu, teslim edilen kitaplıkla QEMU'da geçti. Gerçek kartta koşulmadı (PR-019) | `reports/qemu.txt`, kitaplığın özeti DTF1-SCI bölüm 2.1 |
+| 1. Testler teslim edilen nesne koduyla koştu ve geçti | Uygun: 184 test durumu, teslim edilen kitaplıkla QEMU'da geçti. Gerçek kartta koşulmadı (PR-019) | `reports/qemu.txt`, kitaplığın özeti DTF1-SCI bölüm 2.1 |
 | 2. Beklenen ile alınan arasındaki farklar | Açıklanmamış fark yok. DTF1-SVR'deki bütün sayılar `reports/` ile karşılaştırıldı, biri eskiydi (PR-031) | DTF1-SVR bölüm 2 – 6 |
 | 3. Kapsama eksikleri | Yok: satır, karar ve MC/DC iki araçla %100 | `reports/coverage.txt` |
 | 4. Özetler ve yapımın tekrarı | Uygun: depodan alınan ayrı bir kopyada bütün özetler tuttu, yeniden yapım aynı nesne kodunu verdi | DTF1-SCMR bölüm 6 |
 
-## 9. Bağımsız gözden geçirene öneri
+## 9. Teslimden sonraki gözden geçirme (REV-12, REV-13)
+
+REV-12'de denetim listesi kullanılmadı. Bütün dokümanlar ve kod, taban çizgisinden sonra bir kez daha, dışarıdan bakan bir uzmanın soracağı sorularla okundu. Sonucu belirleyen üç soru:
+
+| Soru | Sonuç |
+|---|---|
+| Ölçülen değer bir eşikte beklerse komutlar ne yapar? | Starter ve ateşleme sürekli açılıp kapanıyordu (PR-034). Başka komut bunu yapmaz: aşırı devir komutu kilitlenir, mod geri dönmez, yakıt sınırları süreklidir, arıza ve kanal kararları süreyle süzülür. Bir saatte toleransını yavaşça aşan algılayıcı kampanyaya eklendi: kanal değişmedi, itki dalgalanmadı (DTF1-SVR 3.5) |
+| Gerçek bir motor kontrolünde olup burada olmayan ne var? | Yedi işlev; dokümanlar bunları söylemiyordu (PR-035) |
+| Dokümanlardaki sayılar raporlarla aynı mı? | Evet |
+
+Aynı dokümanlar daha önce iki kez okunmuştu, kapsama %100'dü ve davranışı değiştiren bütün eklenen hatalar bulunuyordu. PR-034'ü bunların hiçbiri göstermedi, çünkü kod gereksinimi doğru uyguluyordu; yanlış olan gereksinimdi.
+
+REV-13, yalnızca değişen satırlara bakan bir gözden geçirmedir (`git diff 60d545e`):
+
+| Liste | İncelenen | Sonuç |
+|---|---|---|
+| KL-2 | DTF1-SRD Tablo M-1, DTF1-SYS bölüm 1.1, 2 ve ASM-17 | Uygun. ASM-17'nin süreleri 20 + 10 + 60 = 90 s ve SYS-06'daki 60 s uzama ile 150 s'dir |
+| KL-3 | LLR-MODE-017, DTF1-SDD DC-20, 5.4, 7, 8.2, 9 | Uygun. LLR tablosu DTF1-SRD Tablo M-1 ile aynıdır, sözlük koddan yeniden üretildi |
+| KL-4 | `engine_mode.c`, `engine_mode.h`, `eec_app.c` | Uygun. Bir sabit, iki karşılaştırma ve bir girdi silindi, yeni karar yok |
+| KL-5 | TC-MODE-020, TC-MODE-021, TC-HLR-019, TC-LOOP-030, kampanyadaki komut sayımı ve yavaş kayma | Uygun. TC-LOOP-030 ve kampanya eski kodla başarısız olur |
+| KL-6 | 1.1.0'ın sonuçları | Uygun. Aynı dört soru yukarıdaki bölüm 8'dedir; geri alma denemesi DTF1-SCMR bölüm 6'dadır |
+
+## 10. Bağımsız gözden geçirene öneri
 
 Zaman sınırlıysa şu sırayla bakılması önerilir; en çok hata bu konularda bulundu:
 
 1. Yazılmamış gereksinimler: aralığının içinde yanlış okuyan algılayıcı, yedek kanalın davranışı, iki arıza birden (DTF1-SDD 8.2).
 2. Kanal kararı (`channelDecide`) ve kontrol devrinin süreleri.
 3. Aşırı devir koruması ile yakıt kontrolünün aynı işlemciyi paylaşması (PR-021).
-4. OS varsayımları ASM-01 – ASM-16: yazılımın doğruluğu bunlara dayanır ve hiçbiri donanımda gösterilmedi.
+4. OS varsayımları ASM-01 – ASM-17: yazılımın doğruluğu bunlara dayanır ve hiçbiri donanımda gösterilmedi.

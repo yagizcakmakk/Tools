@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-SCMP | 1.0 | 2026-12-30 | 11.4 | CC1 |
+| DTF1-SCMP | 1.1 | 2026-12-30 | 11.4 | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -26,10 +26,10 @@ Bütün veriler tek bir Git deposundadır. Git her dosyanın içeriğini özetiy
 | LLR | `LLR-<MODÜL>-nnn` | LLR-OVERSPEED-004 |
 | Test durumu | `TC-<modül>-nnn`, HLR testlerinde `TC-HLR-nnn`, `TC-LOOP-nnn` | TC-FUEL-007 |
 | Problem raporu | `PR-nnn` | PR-003 |
-| Yazılım parçası | `DTF1-AS-<iki hane ana><iki hane değişiklik>` | DTF1-AS-0100 |
+| Yazılım parçası | `DTF1-AS-<iki hane ana><iki hane değişiklik>` | DTF1-AS-0101 (sürüm 1.1.0) |
 | Taban çizgisi | Git etiketi `dtf1/BL-<ad>` ya da kayıttaki işleme (commit) özeti | dtf1/BL-1.0 |
 
-Silinen bir gereksinimin numarası yeniden kullanılmaz.
+Silinen bir gereksinimin numarası yeniden kullanılmaz. Teslim edilen nesne kodu değişirse parça numarasının değişiklik hanesi, taban çizgisindeki bir doküman değişirse onun alt sürümü artar.
 
 ## 4. Taban çizgileri
 
@@ -40,6 +40,7 @@ Silinen bir gereksinimin numarası yeniden kullanılmaz.
 | BL-DES | DTF1-SDD, LLR'ler | A-4 gözden geçirmesi |
 | BL-CODE | Kaynak kod | A-5 gözden geçirmesi |
 | BL-1.0 | Teslim: bütün veriler ve kanıtlar | SQA uygunluk gözden geçirmesi |
+| BL-1.1 ve sonrası | Değişiklikten sonraki teslim | Etki analizi, yeniden doğrulama, SQA uygunluk gözden geçirmesi |
 
 Her taban çizgisinin işleme özeti DTF1-SCMR'ye yazılır. Bir taban çizgisi değiştirilmez; değişiklik yeni bir işleme ile yapılır.
 

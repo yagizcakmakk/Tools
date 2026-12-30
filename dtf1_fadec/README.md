@@ -2,7 +2,7 @@
 
 Hayali bir iş jeti turbofanının (yaklaşık 10 kN itki) iki kanallı motor kontrol yazılımı. Plandan başarım özetine kadar DO-178C'nin istediği bütün veriler, kaynak kod, testler ve sonuçlar bu klasördedir.
 
-> **Uçuş için kullanılamaz.** Bütün veriler bir yapay zekâ tarafından yazıldı. Bağımsız gözden geçirme, gerçek kartta test, araç nitelendirmesi, sistem güvenlik analizi ve otorite onayı yoktur. Ne tamam, ne açık: [SAS bölüm 1](docs/08_certification/ACCOMPLISHMENT_SUMMARY.md).
+> **Uçuş için kullanılamaz.** Bütün veriler bir yapay zekâ tarafından yazıldı. Bağımsız gözden geçirme, gerçek kartta test, araç nitelendirmesi, sistem güvenlik analizi ve otorite onayı yoktur. Yazılım yalnızca deniz seviyesi içindir; gerçek bir motor kontrolünde olup burada bulunmayan işlevler [sistem gereksinimleri bölüm 1.1](docs/03_requirements/SYSTEM_REQUIREMENTS.md)'dedir. Ne tamam, ne açık: [SAS bölüm 1](docs/08_certification/ACCOMPLISHMENT_SUMMARY.md).
 
 ## Nereden okumalı
 
@@ -22,15 +22,15 @@ Hayali bir iş jeti turbofanının (yaklaşık 10 kN itki) iki kanallı motor ko
 |---|---|
 | `docs/01_plans` | PSAC, SDP, SVP, SCMP, SQAP |
 | `docs/02_standards` | Gereksinim, tasarım ve kod standardı |
-| `docs/03_requirements` | 23 sistem gereksinimi, 16 varsayım, 75 HLR |
+| `docs/03_requirements` | 23 sistem gereksinimi, 17 varsayım, 75 HLR |
 | `docs/04_design` | Mimari (SDD) ve 82 LLR |
 | `docs/05_verification` | Test durumları (SVCP), gözden geçirme kayıtları, sonuçlar (SVR), iz matrisi |
 | `docs/06_configuration` | Konfigürasyon dizini (SCI), ortam (SECI), problem raporları, kayıtlar (SCMR) |
 | `docs/07_quality` | Kalite güvence kayıtları (SQAR) |
 | `docs/08_certification` | Başarım özeti (SAS), uyum matrisi, araç yeterliliği |
 | `docs/research` | Araştırma raporu: yönetmelikler, gerçek FADEC'ler, kazalar ve bunlardan çıkan kararlar |
-| `source` | Uçuş kodu: 7 modül, 861 satır |
-| `test` | 183 test durumu, motor modeli, analiz programları |
+| `source` | Uçuş kodu: 7 modül, 856 satır |
+| `test` | 184 test durumu, motor modeli, analiz programları |
 | `tools` | Yapım, doğrulama, iz ve sürüm betikleri |
 | `reports` | Betiklerin yazdığı sonuçlar |
 | `delivery` | Teslim edilen kitaplık |
@@ -41,7 +41,7 @@ Ubuntu 24.04 gerekir, Windows'ta WSL yeterlidir. Kurulacak paketler [SECI bölü
 
 ```sh
 python3 tools/verify.py            # yapım ve bütün doğrulama, yaklaşık 1 dakika
-python3 tools/verify.py --faults   # ayrıca 673 hata eklenir, yaklaşık 2 dakika daha
+python3 tools/verify.py --faults   # ayrıca 664 hata eklenir, yaklaşık 2 dakika daha
 python3 tools/verify.py tests      # tek bir adım
 ```
 

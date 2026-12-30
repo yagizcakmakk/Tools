@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-CM | 1.0 | 2026-12-30 | 9.3, Ek A | CC2 |
+| DTF1-CM | 1.1 | 2026-12-30 | 9.3, Ek A | CC2 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -98,7 +98,7 @@ Seviye A'nın 71 hedefi, her birinin kanıtı ve durumu. Hedefler kısaltılmı�
 
 | No | Hedef | Bölüm | B | Kanıt | Durum |
 |---|---|---|---|---|---|
-| A-6.1 | Nesne kodu HLR'lere uygun | 6.4.a | | 82 test durumu, teslim edilen kitaplık QEMU'da | Donanım açık (PR-020) |
+| A-6.1 | Nesne kodu HLR'lere uygun | 6.4.a | | 83 test durumu, teslim edilen kitaplık QEMU'da | Donanım açık (PR-020) |
 | A-6.2 | Nesne kodu HLR'lere göre sağlam | 6.4.b | | R türündeki HLR testleri, arıza kampanyası | Donanım açık (PR-020) |
 | A-6.3 | Nesne kodu LLR'lere uygun | 6.4.c | B | 101 test durumu, teslim edilen kitaplık QEMU'da | Bağımsızlık açık (PR-020) |
 | A-6.4 | Nesne kodu LLR'lere göre sağlam | 6.4.d | B | R türündeki LLR testleri | Bağımsızlık açık (PR-020) |

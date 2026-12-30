@@ -145,6 +145,6 @@ Loops: signalInit 5 x 12; signalUpdate 5 x 222; overspeedUpdate 2 x 49; interpol
 Loop limits: SENSOR_COUNT = 2, SIGNAL_COUNT = 5, SPOOL_COUNT = 2, count = 5
 
 LLR tests: 6090 calls of eecAppStep, at most 1722 instructions in one call
-HLR tests: 4785564 calls of eecAppStep, at most 1744 instructions in one call
+HLR tests: 4785564 calls of eecAppStep, at most 1745 instructions in one call
 
 0 findings

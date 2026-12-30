@@ -38,6 +38,30 @@ One sensor wrong inside of its range
   TLA drifts down         N1 at most 0.01 % above the demand, smallest N1 28.0 %
   TLA jumps               N1 at most 0.01 % above the demand, smallest N1 28.0 %
 
+One sensor drifts slowly through the tolerance of its comparison
+----------------------------------------------------------------
+Lever at 60 degrees, one sensor drifts within 1 h to twice the tolerance
+  N1  of channel A    +6.0: smallest N1 82.0 %, largest rise 0.04 %, fault word changes 1 time(s)
+  N1  of channel B    +6.0: smallest N1 82.0 %, largest rise 0.03 %, fault word changes 1 time(s)
+  N1  of channel A    -6.0: smallest N1 87.9 %, largest rise 0.06 %, fault word changes 5 time(s)
+  N1  of channel B    -6.0: smallest N1 87.9 %, largest rise 0.06 %, fault word changes 1 time(s)
+  N2  of channel A    +6.0: smallest N1 87.9 %, largest rise 0.04 %, fault word changes 3 time(s)
+  N2  of channel B    +6.0: smallest N1 87.9 %, largest rise 0.04 %, fault word changes 1 time(s)
+  N2  of channel A    -6.0: smallest N1 87.9 %, largest rise 0.04 %, fault word changes 1 time(s)
+  N2  of channel B    -6.0: smallest N1 87.9 %, largest rise 0.04 %, fault word changes 3 time(s)
+  ITT of channel A   +80.0: smallest N1 87.9 %, largest rise 0.04 %, fault word changes 3 time(s)
+  ITT of channel B   +80.0: smallest N1 87.9 %, largest rise 0.04 %, fault word changes 3 time(s)
+  ITT of channel A   -80.0: smallest N1 87.9 %, largest rise 0.04 %, fault word changes 3 time(s)
+  ITT of channel B   -80.0: smallest N1 87.9 %, largest rise 0.04 %, fault word changes 3 time(s)
+  PS3 of channel A  +100.0: smallest N1 87.9 %, largest rise 0.04 %, fault word changes 7 time(s)
+  PS3 of channel B  +100.0: smallest N1 87.9 %, largest rise 0.04 %, fault word changes 3 time(s)
+  PS3 of channel A  -100.0: smallest N1 87.9 %, largest rise 0.04 %, fault word changes 3 time(s)
+  PS3 of channel B  -100.0: smallest N1 87.9 %, largest rise 0.04 %, fault word changes 7 time(s)
+  TLA of channel A    +6.0: smallest N1 87.9 %, largest rise 0.04 %, fault word changes 3 time(s)
+  TLA of channel B    +6.0: smallest N1 87.9 %, largest rise 0.04 %, fault word changes 1 time(s)
+  TLA of channel A    -6.0: smallest N1 83.2 %, largest rise 0.03 %, fault word changes 1 time(s)
+  TLA of channel B    -6.0: smallest N1 83.2 %, largest rise 0.03 %, fault word changes 3 time(s)
+
 Thrust lever pushed beyond its measured range
 ---------------------------------------------
 Take-off, both TLA sensors at 83 degrees (good range up to 82), then back at 78 degrees

@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-SVR | 1.0 | 2026-12-30 | 11.14 | CC2 |
+| DTF1-SVR | 1.1 | 2026-12-30 | 11.14 | CC2 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -12,7 +12,7 @@
 
 | Öge | Değer |
 |---|---|
-| Parça numarası | DTF1-AS-0100, sürüm 1.0.0 |
+| Parça numarası | DTF1-AS-0101, sürüm 1.1.0 |
 | Nesne kodu | `delivery/libdtf1_as.a`, SHA-256 değeri DTF1-SCI bölüm 2.1'de |
 | Ortam | DTF1-SECI |
 | Yöntem | DTF1-SVP |
@@ -28,15 +28,15 @@ Bütün sonuçlar aynı sürümden, `python3 tools/verify.py --faults` ile üret
 | MISRA C:2012, iki araç | 29 bulgu, hepsi kod standardındaki 5 sapma kaydına bağlı; gerekli ve zorunlu kurallardan sapma yok | `reports/static.txt` |
 | Clang Static Analyzer, `gcc -fanalyzer` | 0 bulgu | `reports/static.txt` |
 | Karmaşıklık, uzunluk, çağrı yönü | En büyük karmaşıklık 14 (sınır 15), en derin iç içe geçme 3 (4), en uzun fonksiyon 62 satır (100). Modüller arasında çağrı döngüsü ve özyineleme yok | `reports/metrics.txt` |
-| LLR testleri | 101 test durumu, 1 057 denetim, 0 hata | `reports/tests_llr.txt` |
-| HLR testleri | 82 test durumu, 3 987 denetim, 0 hata | `reports/tests_hlr.txt` |
-| Aynı testler, teslim edilen kitaplıkla, QEMU | 183 test durumu, 0 hata, çıktı bilgisayardakiyle birebir aynı | `reports/qemu.txt` |
+| LLR testleri | 101 test durumu, 1 056 denetim, 0 hata | `reports/tests_llr.txt` |
+| HLR testleri | 83 test durumu, 4 002 denetim, 0 hata | `reports/tests_hlr.txt` |
+| Aynı testler, teslim edilen kitaplıkla, QEMU | 184 test durumu, 0 hata, çıktı bilgisayardakiyle birebir aynı | `reports/qemu.txt` |
 | Yapısal kapsama | Satır, karar ve MC/DC %100 | `reports/coverage.txt` |
 | Nesne kodu | Kaynağa bağlanamayan dallanma yok | `reports/object.txt` |
 | Derleyicinin bilinen hataları | Düzeltmeleri içeren derleyici aynı nesne kodunu üretti | `reports/compiler.txt` |
 | İki kanalın bütün durumları | 96 durum, 3 456 geçiş, sınırlar aşılmıyor | `reports/channels.txt` |
 | Arıza kampanyası | 10 000 koşu, 0 başarısızlık | `reports/campaign.txt` |
-| Eklenen hatalar | 84 arayüz hatasının hepsi, 589 küçük hatanın 565'i bulundu; kalan 24'ü davranışı değiştirmiyor | `reports/faults.txt` |
+| Eklenen hatalar | 84 arayüz hatasının hepsi, 580 küçük hatanın 556'sı bulundu; kalan 24'ü davranışı değiştirmiyor | `reports/faults.txt` |
 | İz | Boşluk yok | DTF1-TRACE |
 
 ## 3. Analizler
@@ -45,7 +45,7 @@ Bütün sonuçlar aynı sürümden, `python3 tools/verify.py --faults` ile üret
 
 | Kaynak | Ölçülen | Sınır |
 |---|---|---|
-| Program belleği | 3 100 bayt | 16 384 bayt |
+| Program belleği | 3 076 bayt | 16 384 bayt |
 | Veri belleği (kanal başına) | 356 bayt | 1 024 bayt |
 | Yığın | 192 bayt | 1 024 bayt |
 
@@ -55,9 +55,9 @@ Kitaplık başka bir kitaplıktan fonksiyon çağırmaz, `.data` ve `.bss` böl�
 
 | Değer | Sonuç |
 |---|---|
-| Nesne kodundaki en uzun yol, `eecAppStep()` | 2 343 komut |
-| HLR testlerinde görülen en uzun çağrı (4,6 milyon çağrı) | 1 747 komut |
-| Tahmin: komut başına 3 çevrim, 996 MHz | 7,1 µs (sınır 50 µs) |
+| Nesne kodundaki en uzun yol, `eecAppStep()` | 2 336 komut |
+| HLR testlerinde görülen en uzun çağrı (4,8 milyon çağrı) | 1 745 komut |
+| Tahmin: komut başına 3 çevrim, 996 MHz | 7,0 µs (sınır 50 µs) |
 
 Bu bir **tahmindir**. Komut başına çevrim varsayımı kartta ölçülmedi; HLR-GEN-003 donanım ölçümüne kadar açıktır (PR-019). Sınırı aşmak için ortalamanın komut başına 21 çevrim olması gerekir.
 
@@ -94,7 +94,10 @@ SYS-09'un payı 1,6 ms'dir. OS çıktıyı ancak çevrim sonunda yazarsa sınır
 | Aralığının içinde yanlış okuyan tek algılayıcı | 3 000 | Motor her koşuda çalışır kaldı. N1, isteği en çok %1,70 aştı (sınır %2). En düşük N1 %23,4 |
 | Çalıştırma sırasında tek arıza | 3 000 | 2 989 koşu rölantiye ulaştı, 11'i güvenle vazgeçti. ITT en çok 485 °C |
 | Tepkisi 0,7 – 1,4 kat, valfi iki kat yavaş motorlar | 6 | Salınım yok, istek en çok %0,34 aşıldı. Anma tepkisinde hızlanma 4,2 – 4,3 s, %30 yavaş motorda 5,0 – 5,2 s |
+| Bir saatte toleransının iki katına kayan tek algılayıcı, gürültüyle | 20 | Kanal ve komutlar değişmedi, itki dalgalanmadı (N1 en çok %0,06 geri yükseldi). Uyuşmazlık bildirimi bir saatte en çok yedi kez değişti |
 | Kalkışta gaz kolu ölçülen aralığın ötesinde (ASM-16 bunu dışlar) | 5 | Motor çalışır kaldı. 50 ms'lik aşmada N1 %73,1'e, 5 s'lik aşmada %28,1'e indi; kol geri geldikten en geç 5,1 s sonra yeniden %98 |
+
+Hiçbir aç/kapa komutu art arda açılıp kapanmadı: uçuşta bir komut en çok bir kez (kontrol diğer kanala geçerken yakıt kesme valfi), çalıştırmada en çok üç kez (aşırı devir bobini: sınamada açılıp kapanır, aşırı devirde yeniden açılır) değişti. Bu denetim PR-034'ten sonra eklendi ve BL-1.0'ın koduyla 3 000 çalıştırmanın 246'sında başarısız olur.
 
 Vazgeçilen 11 çalıştırmanın hepsinde tek bir hız algılayıcısı, gerçek hız %20'nin altındayken aşırı devir değeri verdi. Bu bilinen bir sınırdır (DTF1-SDD 8.2, madde 6).
 
@@ -119,7 +122,8 @@ Kapalı çevrim testlerinde ölçülen değerler. Motor modeli hayalidir; bu de�
 | HLR-FUE-014, PS3 yokken N1 %28'den %98'e | 19,2 s, oran sınırın 0,75 katı | 30 s (test ölçütü) |
 | HLR-FUE-017, aralığında yanlış algılayıcıyla N1 fazlası | %1,70 | %2 |
 | HLR-CHN-010, tek algılayıcı arızasında N1 sapması | %0,063 | %1 |
-| SYS-06, çalıştırma süresi | 19,8 s | 91 s |
+| SYS-06, çalıştırma süresi | 19,5 s | 91 s |
+| HLR-MOD-001, asılı kalan çalıştırmada bir komutun değişme sayısı | 2 (bir açılma, bir kapanma) | 2 |
 | SYS-07, normal ve sıcak çalıştırmada en yüksek ITT | 482 °C ve 602 °C | 600 °C aşılınca kesilir |
 | SYS-09, tam açık kalan yakıt valfinde en yüksek N1 ve N2 | %107,1 ve %105,5 | %115 (ASM-12) |
 | SYS-12, iki N1 algılayıcısı kaybolunca yakıtın kesilmesi | 100 ms | 150 ms |
@@ -136,8 +140,8 @@ Beklenen ile alınan sonuç arasında açıklanmamış fark yoktur. Geliştirme 
 
 | Testler | Araç | Satır | Karar (dal sonucu) | MC/DC koşulu |
 |---|---|---|---|---|
-| Yalnızca LLR | clang, llvm-cov | 540 / 540 | 242 / 242 | 54 / 54 |
-| Yalnızca HLR | clang, llvm-cov | 540 / 540 | 242 / 242 | 54 / 54 |
+| Yalnızca LLR | clang, llvm-cov | 536 / 536 | 242 / 242 | 54 / 54 |
+| Yalnızca HLR | clang, llvm-cov | 536 / 536 | 242 / 242 | 54 / 54 |
 | Yalnızca LLR | gcc 14, gcov | %100 | %100 | %100 |
 | Yalnızca HLR | gcc 14, gcov | %100 | %100 | %100 |
 
@@ -149,7 +153,7 @@ DTF1-SDD bölüm 4'teki 19 kontrol ve 35 veri bağlaşımının her birine en az
 
 ### 5.4 Testlerin gücü
 
-589 küçük hatanın 565'ini LLR testleri buldu. Kalan 24'ün davranışı değiştirmediği tek tek gösterildi:
+580 küçük hatanın 556'sını LLR testleri buldu. Kalan 24'ün davranışı değiştirmediği tek tek gösterildi:
 
 | Neden | Sayı |
 |---|---|
@@ -161,10 +165,10 @@ Gerekçeler `tools/accepted_mutations.csv` dosyasındadır.
 
 ## 6. Nesne kodu (Tablo A-7, hedef 9)
 
-- 991 komutun hepsi LLR testlerinde çalıştı.
-- 115 koşullu dallanmanın hepsi iki yöne de gitti. Her biri kaynaktaki bir karara ya da döngüye bağlıdır.
-- İki `switch` tablosunun bütün hedeflerine gidildi.
-- 8 karşılaştırma sonucu dallanma olmadan saklanır (IT bloğu); bunlar kaynakta da karar değil atamadır.
+- 986 komutun hepsi LLR testlerinde çalıştı.
+- 118 koşullu dallanmanın hepsi iki yöne de gitti. Her biri kaynaktaki bir karara ya da döngüye bağlıdır.
+- `switch` tablosunun beş hedefinin hepsine gidildi.
+- 7 karşılaştırma sonucu dallanma olmadan saklanır (IT bloğu); bunlar kaynakta da karar değil atamadır.
 - Derleyicinin eklediği kitaplık çağrısı, sıfırlama döngüsü ya da denetim yoktur.
 
 **Derleyicinin bilinen hataları.** Teslimde kullanılan derleyici GCC 13.2.1'in 2023-10-09 tarihli halidir. Aynı serinin 13.3.0 paketi, 2024-09-04'e kadar yapılan yaklaşık 450 düzeltmeyi içerir; bunların 140'ı C dilini, ortak iyileştirme aşamalarını ya da Arm hedefini ilgilendirir ([paketin değişiklik kaydı](https://changelogs.ubuntu.com/changelogs/pool/main/g/gcc-13/gcc-13_13.3.0-6ubuntu2~24.04.2/changelog)). Kaynak bu derleyiciyle de derlendi: yedi nesne dosyasında komutlar, sabitler ve bağlama kayıtları birebir aynı çıktı (`reports/compiler.txt`). Yani bu tarihe kadar düzeltilmiş hiçbir hata teslim edilen koda yansımamıştır. Daha sonra düzeltilen ve hâlâ açık olan hatalar incelenmedi (PR-022).
@@ -173,7 +177,7 @@ Gerekçeler `tools/accepted_mutations.csv` dosyasındadır.
 
 | Hedef | Bilgisayar | QEMU, teslim edilen kitaplık | Gerçek EEC kartı |
 |---|---|---|---|
-| A-6.1, A-6.2: HLR'ye uygunluk ve sağlamlık | 82 test durumu | 82 test durumu | Yapılmadı |
+| A-6.1, A-6.2: HLR'ye uygunluk ve sağlamlık | 83 test durumu | 83 test durumu | Yapılmadı |
 | A-6.3, A-6.4: LLR'ye uygunluk ve sağlamlık | 101 test durumu | 101 test durumu | Gerekmez |
 | A-6.5: hedefle uyum | – | Komut kümesi, FPU sonuçları, bellek, yığın | Süre, OS, kesme, önbellek: yapılmadı |
 | A-7.5 – 7: yapısal kapsama | Kaynak düzeyinde ölçüldü | Nesne kodunda komut ve dallanma ölçüldü | Gerekmez |

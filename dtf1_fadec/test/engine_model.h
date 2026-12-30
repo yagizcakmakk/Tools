@@ -35,6 +35,7 @@ typedef struct
     bool      isLinkBroken[2];                             /* The channel receives nothing over the CCDL */
     bool      isSensorBad[SIGNAL_COUNT][2];                /* Sensor of the channel reports the value below */
     float32_t badValue[SIGNAL_COUNT][2];
+    float32_t sensorOffset[SIGNAL_COUNT][2];               /* Added to the samples of a sensor that is not bad */
     bool      isValveStuckOpen;                            /* Metering valve runs to its largest flow */
     bool      isLightOffImpossible;                        /* Ignition without effect */
     float32_t ittOffset;                                   /* Added to the ITT of the engine */

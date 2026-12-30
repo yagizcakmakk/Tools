@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-LLR-CHANNEL | 1.0 | 2026-12-30 | 11.10 | CC1 |
+| DTF1-LLR-CHANNEL | 1.1 | 2026-12-30 | 11.10 | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -111,7 +111,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-CHANNEL-001`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** `channelFindHealth`, `faults` içinde 10, 11 ya da 22. bitlerden biri 1 ise HEALTH_FAILED döndürür. Değilse 0, 2, 4, 6, 8 ya da 23. bitlerden biri 1 ise HEALTH_DEGRADED, aksi halde HEALTH_GOOD döndürür.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** 10 ve 11: N1, N2 kaybolmuş. 22: platform. 0, 2, 4, 6, 8: kendi algılayıcıları. 23: yakıt valfi.
 - **Is Robustness:** NO
@@ -123,7 +123,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-CHANNEL-002`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** CCDL, `isCrossDataValid` ve `crossData.isReceiving` true ise sağlamdır. Karşı kanalın kontrolde olup olmadığı CCDL sağlamsa `crossData.isInControl`, değilse `isCrossInControl` değerinden alınır.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** YES
@@ -135,7 +135,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-CHANNEL-003`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** `health` HEALTH_FAILED ise `channelDecide` false döndürür. Bu kural diğerlerinden önceliklidir.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -147,7 +147,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-CHANNEL-004`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** CCDL sağlamsa ve `ownData->health` ile `crossData.health` farklıysa sonuç, `ownData->health` daha küçükse true, daha büyükse false olur.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** İki kanal da bir önceki çevrimin aynı iki değerini karşılaştırır, bu yüzden kararları birbirine uyar.
 - **Is Robustness:** NO
@@ -159,7 +159,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-CHANNEL-005`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** LLR-CHANNEL-003 ve 004 uygulanmıyorsa A kanalında sonuç, `ownData->isInControl` true ise ya da karşı kanal kontrolde değilse true olur.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -171,7 +171,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-CHANNEL-006`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** LLR-CHANNEL-003 ve 004 uygulanmıyorsa ve CCDL sağlamsa B kanalında sonuç, `ownData->isInControl` true ve karşı kanal kontrolde değilse true olur.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -183,7 +183,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-CHANNEL-007`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** CCDL sağlam değilse B kanalında sonuç, karşı kanal kontrolde değilse true olur.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO

@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-PR | 1.0 | 2026-12-30 | 11.17 | CC2 |
+| DTF1-PR | 1.1 | 2026-12-30 | 11.17 | CC2 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -334,15 +334,15 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 
 - **Etkilenen veri:** DTF1-SRD Tablo M-1, LLR-MODE-017, DTF1-SDD (DC-20), `modeGetCommands`, `eecAppStep`, TC-MODE-020, TC-HLR-019 (60d545e, BL-1.0).
 - **Belirti:** Starter ve ateşleme, ACCEL modunda yalnızca N2 %45'in altındayken açıktı. Motor bu hızda asılı kalırsa starter kapanınca N2 düşer, starter yeniden açılır. Motor modelinde 60 s içinde 2 242 komut değişimi sayıldı, en kısası 10 ms sürdü. Normal çalıştırmada da algılayıcı gürültüsü komutu bir kez fazladan açıp kapatabiliyordu.
-- **Neden:** Eşik, motorun eşikte bekleyebileceği düşünülmeden yazıldı. TC-LOOP-018 aynı durumu üretiyordu, ama starter komutuna bakmıyordu.
+- **Neden:** Eşik, motorun eşikte bekleyebileceği düşünülmeden yazıldı. TC-LOOP-018 aynı durumu üretiyordu, ama starter komutuna bakmıyordu. Arıza kampanyası da komutların kaç kez değiştiğini saymıyordu.
 - **Etki analizi (DTF1-TRACE):** SYS-06 → HLR-MOD-001 → LLR-MODE-017, LLR-APP-009 → `modeGetCommands`, `eecAppStep` → TC-MODE-020, TC-MODE-021, TC-HLR-019, TC-LOOP-001. Sınıfı *Functional*: çalıştırma her durumda en geç 60 s sonra kesiliyordu, ama starter ve rölesi zarar görebilirdi.
-- **Çözüm (@@PR34@@):** Komutlar yalnızca moda bağlandı: starter ve ateşleme RUN moduna kadar kesintisiz açık kalır. %45 eşiği, iki karşılaştırma ve `modeGetCommands` fonksiyonunun N2 girdisi kaldırıldı. Starterin bu süreye ve hıza dayanması ASM-17 oldu. Histerezis de sorunu çözerdi, ama yeni bir kalıcı durum ve yeni testler isterdi.
-- **Doğrulama:** Yeni test TC-LOOP-030: sekiz farklı asılı kalmada iki komut da bir kez açılır, bir kez kapanır. Test, BL-1.0'ın koduyla başarısız olur. Bütün doğrulama, eklenen hatalarla birlikte yeniden koşuldu.
+- **Çözüm (f72170d):** Komutlar yalnızca moda bağlandı: starter ve ateşleme RUN moduna kadar kesintisiz açık kalır. %45 eşiği, iki karşılaştırma ve `modeGetCommands` fonksiyonunun N2 girdisi kaldırıldı. Starterin bu süreye ve hıza dayanması ASM-17 oldu. Histerezis de sorunu çözerdi, ama yeni bir kalıcı durum ve yeni testler isterdi.
+- **Doğrulama:** Yeni test TC-LOOP-030: sekiz farklı asılı kalmada her aç/kapa komutu bir kez açılır, bir kez kapanır. 10 000 koşuluk kampanya da artık komut değişimlerini sayar (e4cb628). BL-1.0'ın koduyla test başarısız olur, kampanya 3 000 çalıştırmanın 246'sında başarısız olur. Bütün doğrulama, eklenen hatalarla birlikte yeniden koşuldu.
 
 ### PR-035 Örnekte bulunmayan motor kontrol işlevleri yazılı değil
 
 - **Etkilenen veri:** DTF1-SYS bölüm 1, DTF1-PSAC bölüm 2, DTF1-SDD bölüm 8.2, DTF1-SAS bölüm 9.2 (60d545e, BL-1.0).
 - **Belirti:** İtki ve yakıt tabloları yalnızca deniz seviyesi içindir; sönen motor otomatik yakılmaz; açık takılan yakıt valfine karşı ayrı bir koruma yoktur. Dokümanlar bunları söylemiyordu, okuyan yazılımı eksiksiz bir motor kontrolü sanabilirdi.
 - **Neden:** Kapsam yalnızca var olan işlevlerle anlatılmıştı.
-- **Çözüm (@@PR35@@):** DTF1-SYS bölüm 1.1 eksik işlevleri ve sonuçlarını listeler. DTF1-PSAC, DTF1-SDD ve DTF1-SAS oraya bağlanır.
+- **Çözüm (PR-035'in işlemesi):** DTF1-SYS bölüm 1.1 eksik işlevleri ve sonuçlarını listeler. DTF1-PSAC, DTF1-SDD ve DTF1-SAS oraya bağlanır.
 - **Doğrulama:** Liste, CFM56-5A'nın eğitim dokümanındaki işlevlerle, AC 33.28-3 ile ve Beechjet 400A olayıyla karşılaştırıldı (DTF1-RES bölüm 3 ve 4).

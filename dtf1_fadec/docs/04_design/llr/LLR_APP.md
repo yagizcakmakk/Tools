@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-LLR-APP | 1.0 | 2026-12-30 | 11.10 | CC1 |
+| DTF1-LLR-APP | 1.1 | 2026-12-30 | 11.10 | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -167,7 +167,7 @@ This module does not define any global data.
 - **Requirement ID:** `LLR-APP-001`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** `eecAppInit` dört modülün durumunu hazırlar (`signalInit`, `overspeedInit`, `modeInit`, `fuelInit`), `ownData` değerlerini HEALTH_FAILED, MODE_OFF, 0, false, false, ABORT_NONE yapar, `isChannelA` değerini saklar ve `isFuelValveFaulty` değerini false yapar.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -179,7 +179,7 @@ This module does not define any global data.
 - **Requirement ID:** `LLR-APP-002`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** `eecAppStep` şu sırayı uygular: sinyal seçimi, aşırı devir koruması (ham `sensors` ile), arıza sözcüğü, sağlık, kanal kararı, mod, yakıt, çıktılar. Sinyal seçiminin `isEngineOff` ve korumanın `mode` girdisi bir önceki çevrimin modudur.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** Yeni mod, sinyaller seçilmeden hesaplanamaz.
 - **Is Robustness:** NO
@@ -191,7 +191,7 @@ This module does not define any global data.
 - **Requirement ID:** `LLR-APP-003`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** `isFuelValveFaulty`, bir önceki çevrimin modu MODE_OFF ise önce false yapılır. Ardından `isFuelValveOk` false ise true yapılır.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -203,7 +203,7 @@ This module does not define any global data.
 - **Requirement ID:** `LLR-APP-004`
 - **Requirement Type:** Functional
 - **Requirement Description:** `faults`, her çevrimde DTF1-SRD Tablo D-1'e göre yeniden oluşturulur. 20. bit, bir önceki çevrimin modu MODE_TEST'ten büyük ve `isTestPassed` false ise 1 olur.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -215,7 +215,7 @@ This module does not define any global data.
 - **Requirement ID:** `LLR-APP-005`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** LLR-APP-006 uygulanmıyorsa mod `modeUpdate` ile hesaplanır. `isChannelFailed`, sağlık HEALTH_FAILED ise true olur.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -227,7 +227,7 @@ This module does not define any global data.
 - **Requirement ID:** `LLR-APP-006`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** Kanal kontrolde değil, `isCrossDataValid` ve `crossData.isInControl` true ve sağlık HEALTH_FAILED değilse mod ve durdurma nedeni `modeTrack` ile `crossData` değerlerine getirilir.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -239,7 +239,7 @@ This module does not define any global data.
 - **Requirement ID:** `LLR-APP-007`
 - **Requirement Type:** Functional
 - **Requirement Description:** Kanal kontroldeyse yakıt komutu `fuelUpdate` ile, bu çevrimde hesaplanan mod kullanılarak hesaplanır.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -251,7 +251,7 @@ This module does not define any global data.
 - **Requirement ID:** `LLR-APP-008`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** Kanal kontrolde değilse `fuelTrack` çağrılır. Değer, `isCrossDataValid` ve `crossData.isInControl` true ise `crossData.fuelFlow`, değilse kanalın kendi son yakıt komutudur.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -263,7 +263,7 @@ This module does not define any global data.
 - **Requirement ID:** `LLR-APP-009`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** Kanal kontroldeyse yakıt kesme valfi, ateşleme ve starter komutları `modeGetCommands` ile, yakıt debisi yakıt kontrolünün komutuyla verilir. Kontrolde değilse üç komut false, yakıt debisi 0 olur.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -275,7 +275,7 @@ This module does not define any global data.
 - **Requirement ID:** `LLR-APP-010`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** `isOverspeedCoilOn`, `overspeedUpdate` fonksiyonunun sonucudur ve kanalın kontrolde olmasına bağlı değildir.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -287,7 +287,7 @@ This module does not define any global data.
 - **Requirement ID:** `LLR-APP-011`
 - **Requirement Type:** Interface
 - **Requirement Description:** `ownData` bu çevrimin sağlığını, modunu, durdurma nedenini, yakıt komutunu, kontrol kararını ve `isReceiving` olarak `isCrossDataValid` değerini taşır.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO

@@ -6,7 +6,7 @@
  * do not depend on the few chosen points. It supports HLR-FUE-006, HLR-FUE-017, HLR-CHN-010 and HLR-MOD-001: a threshold that is
  * exceeded again and again must not switch a command again and again (PR-034).
  *
- * Usage: fault_campaign engine | flight | range | lever | start
+ * Usage: fault_campaign engine | flight | range | slow | lever | start
  * Exit code 0: all limits were kept.
  */
 #include <math.h>
@@ -18,6 +18,7 @@
 #define FLIGHT_RUNS 4000U
 #define RANGE_RUNS 150U
 #define START_RUNS 3000U
+#define SLOW_CYCLES 360000U /* 1 h */
 
 static simulation_t sim;
 static uint32_t     randomState;
@@ -317,6 +318,48 @@ static void runRange(void)
     }
 }
 
+/* One sensor drifts for an hour through the tolerance of its comparison. While the difference is close to the tolerance, the noise
+ * makes every sample good or bad by chance. Channel, commands and thrust must not follow */
+static void runSlow(void)
+{
+    static const char *const names[]   = {"N1", "N2", "ITT", "PS3", "TLA"};
+    static const float32_t   offsets[] = {6.0F, 6.0F, 80.0F, 100.0F, 6.0F}; /* Twice the tolerances of table S-1 */
+
+    printf("Lever at 60 degrees, one sensor drifts within 1 h to twice the tolerance\n");
+    for (uint32_t run = 0U; run < (4U * SIGNAL_COUNT); run++)
+    {
+        const uint32_t  signal  = run / 4U;
+        const uint32_t  channel = run % 2U;
+        const float32_t offset  = ((run % 4U) < 2U) ? offsets[signal] : -offsets[signal];
+        uint32_t        faults  = 0U; /* Last fault word of channel A */
+        uint32_t        reports = 0U; /* Changes of the fault word */
+        float32_t       lowest;
+        float32_t       rise = 0.0F; /* Largest N1 above an earlier value */
+
+        (void)simulationStartEngine(&sim, 60.0F);
+        lowest = sim.engine.n1;
+        for (uint32_t n = 1U; n <= SLOW_CYCLES; n++)
+        {
+            sim.faults.sensorOffset[signal][channel] = offset * (float32_t)n / (float32_t)SLOW_CYCLES;
+            simulationRun(&sim, 1U);
+            lowest = fminf(lowest, sim.engine.n1);
+            rise   = fmaxf(rise, sim.engine.n1 - lowest);
+            if (sim.outputs[CHANNEL_A].faults != faults)
+            {
+                faults = sim.outputs[CHANNEL_A].faults;
+                reports++;
+            }
+        }
+        printf("  %-3s of channel %c %+7.1f: smallest N1 %.1f %%, largest rise %.2f %%, fault word changes %u time(s)\n", names[signal],
+               (channel == CHANNEL_A) ? 'A' : 'B', (double)offset, (double)sim.statistics.n1Min, (double)rise, (unsigned)reports);
+        checkCommands(run, 0U);
+        if (!isRunning() || (sim.statistics.changes > 0U) || (rise > 0.5F))
+        {
+            fail(run, "channel or thrust goes back and forth");
+        }
+    }
+}
+
 /* The pilot pushes the lever at take-off so hard that both TLA sensors leave their good range (excluded by ASM-16). SYS-22: the
  * thrust comes back without a restart of the engine */
 static void runLever(void)
@@ -433,6 +476,10 @@ int main(int argc, char **argv)
     {
         runRange();
     }
+    else if (strcmp(part, "slow") == 0)
+    {
+        runSlow();
+    }
     else if (strcmp(part, "lever") == 0)
     {
         runLever();
@@ -443,7 +490,7 @@ int main(int argc, char **argv)
     }
     else
     {
-        printf("Usage: fault_campaign engine | flight | range | lever | start\n");
+        printf("Usage: fault_campaign engine | flight | range | slow | lever | start\n");
         failureCount = 1U;
     }
     return (failureCount == 0U) ? 0 : 1;

@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-LLR-OVERSPEED | 1.0 | 2026-12-30 | 11.10 | CC1 |
+| DTF1-LLR-OVERSPEED | 1.1 | 2026-12-30 | 11.10 | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -149,7 +149,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-OVERSPEED-001`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** `overspeedInit`, `cycles` dizisini 0, `isLatched`, `isCoilOffSeen` ve `isTestPassed` değerlerini false yapar.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -161,7 +161,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-OVERSPEED-002`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** Bir hız örneği, `isValid` true ve `value` en az 20,0 ise kullanılabilir. NaN kullanılamaz.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** Bağlantısı kopan algılayıcı 0 okur ve korumayı engellememelidir.
 - **Is Robustness:** YES
@@ -173,7 +173,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-OVERSPEED-003`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** Bir mil, en az bir örneği kullanılabilir ve kullanılabilir örneklerinin hepsi sınırdan büyükse sınırın üzerindedir. Sınırlar: N1 107,0, N2 106,0.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -185,7 +185,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-OVERSPEED-004`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** `mode`, MODE_TEST ise `sensors` yerine sanal örnekler kullanılır: iki algılayıcı da geçerli, N1 108,0, N2 107,0. Diğer bütün modlarda `sensors` kullanılır.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -197,7 +197,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-OVERSPEED-005`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** Her mil için `cycles`, mil sınırın üzerindeyse 1 artar ve 3'te kalır; değilse 0 olur. Millerden birinin `cycles` değeri 3 ise o çevrimde aşırı devir vardır.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -209,7 +209,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-OVERSPEED-006`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** MODE_OFF'ta `isLatched` ve `isTestPassed` false olur, `isCoilOffSeen` ise `isCoilOn` değerinin tersi olur.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -221,7 +221,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-OVERSPEED-007`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** MODE_TEST'te iki milin de `cycles` değeri 3 iken `isCoilOn` ve `isCoilOffSeen` true ise `isTestPassed` true olur ve MODE_OFF'a kadar öyle kalır.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** Bobin akımı sınamadan önce de varsa ölçüm ya da sürücü arızalıdır.
 - **Is Robustness:** NO
@@ -233,7 +233,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-OVERSPEED-008`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** MODE_OFF ve MODE_TEST dışındaki modlarda aşırı devir varsa `isLatched` true olur ve MODE_OFF'a kadar öyle kalır.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -245,7 +245,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-OVERSPEED-009`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** `overspeedUpdate`, bu çevrimde aşırı devir varsa ya da `isLatched` true ise true döndürür.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO

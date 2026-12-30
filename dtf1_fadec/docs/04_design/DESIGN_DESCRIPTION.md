@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-SDD | 1.0 | 2026-12-30 | 11.10 | CC1 |
+| DTF1-SDD | 1.1 | 2026-12-30 | 11.10 | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -332,17 +332,18 @@ Sistem güvenlik süreci bu gereksinimlerin arıza durumlarına etkisini değerl
 14. LIGHT modunda yeniden başlayan kanal, hemen ardından kontrolü devralırsa (çift arıza) yakıtın açıldığı andaki sıcaklığı bilmez; sıcak motorda alev almamayı 10 s yerine en geç 60 s'de fark eder.
 15. 5 s'lik hızlanma süresi (HLR-FUE-006) anma motoru için gösterildi. Tepkisi %30 yavaş olan bir motor bu süreyi aşabilir (5.5).
 16. Gaz kolu ölçülen aralığın (82 derece) ötesine itilirse iki motorun itkisi birden rölantiye doğru iner. Kol aralığa döndükten 3 – 5 s sonra itki kendiliğinden geri gelir (`reports/campaign.txt`). ASM-16 bunu dışlar.
+17. Yazılım yalnızca deniz seviyesi ve standart gün için yazıldı. Bu ve bulunmayan diğer işlevler DTF1-SYS bölüm 1.1'dedir.
 
 ## 9. Kaynak bütçesi
 
 | Kaynak | Sınır (HLR-GEN-003, 004) | Bu sürüm | Yöntem |
 |---|---|---|---|
-| Program belleği | 16 384 bayt | 3 100 bayt | `arm-none-eabi-size` |
+| Program belleği | 16 384 bayt | 3 076 bayt | `arm-none-eabi-size` |
 | Veri belleği (kanal başına) | 1 024 bayt | 356 bayt | Yapıların boyu: durum 232, girdi 100, çıktı 24 |
 | Yığın | 1 024 bayt | 192 bayt | `-fstack-usage` ve çağrı ağacı |
-| Süre | 50 µs | en çok 2 343 komut, yaklaşık 7 µs (**tahmin**) | Nesne kodundan hesaplanan en uzun yol |
+| Süre | 50 µs | en çok 2 336 komut, yaklaşık 7 µs (**tahmin**) | Nesne kodundan hesaplanan en uzun yol |
 
-Süre tahmini komut başına ortalama 3 işlemci çevrimi ve 996 MHz varsayar: 2 343 × 3 / 996 MHz = 7,1 µs. Kartta ölçülmedi (açık). Testlerde görülen en büyük değer 1 747 komuttur. Döngülerin hepsi sabit sınırlıdır; en uzun yol bu sınırlarla hesaplanır (`reports/object.txt`).
+Süre tahmini komut başına ortalama 3 işlemci çevrimi ve 996 MHz varsayar: 2 336 × 3 / 996 MHz = 7,0 µs. Kartta ölçülmedi (açık). Testlerde görülen en büyük değer 1 745 komuttur. Döngülerin hepsi sabit sınırlıdır; en uzun yol bu sınırlarla hesaplanır (`reports/object.txt`).
 
 ## 10. Mimariyle karşılanan üst seviye gereksinimler
 

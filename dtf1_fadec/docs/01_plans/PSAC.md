@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-PSAC | 1.0 | 2026-12-30 | 11.1 | CC1 |
+| DTF1-PSAC | 1.1 | 2026-12-30 | 11.1 | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -32,7 +32,7 @@ flowchart LR
 
 Her kanalın kendi işlemcisi, beslemesi, algılayıcıları ve sürücüleri vardır. Aynı anda yalnızca bir kanal eyleyicileri sürer, diğeri yedekte bekler. Aşırı devir koruması bunun dışındadır: her iki kanalda da sürekli çalışır.
 
-Sistem işlevleri, arıza durumları ve yazılıma tahsis edilen gereksinimler DTF1-SYS dokümanındadır.
+Sistem işlevleri, arıza durumları ve yazılıma tahsis edilen gereksinimler DTF1-SYS dokümanındadır. Gerçek bir motor kontrolünde olup bu sürümde bulunmayan işlevler orada, bölüm 1.1'dedir; en önemlisi, yazılım yalnızca deniz seviyesi için yazılmıştır.
 
 ## 3. Yazılıma genel bakış
 
@@ -47,7 +47,7 @@ AS, C99 ile yazılmış yedi modüldür. Kesme, görev, dinamik bellek ve özyin
 
 | Özellik | Değer |
 |---|---|
-| Parça numarası | DTF1-AS-0100, sürüm 1.0.0 |
+| Parça numarası | DTF1-AS-0101, sürüm 1.1.0 |
 | Hedef işlemci | Arm Cortex-M7 (tek duyarlıklı FPU, ECC'li bellek) |
 | Bölümleme (partitioning) | Yok, OS ve AS aynı seviyededir (Seviye A) |
 | Parametre verisi (PDI) | Yok, bütün tablolar çalıştırılabilir kodun içindedir |
@@ -108,7 +108,7 @@ Planlanan otorite gözden geçirmeleri: SOI#1 (planlar), SOI#2 (geliştirme), SO
 | 11.9 | Yazılım gereksinimleri | DTF1-SRD | CC1 | |
 | 11.10 | Tasarım tanımı | DTF1-SDD, DTF1-LLR-* | CC1 | |
 | 11.11 | Kaynak kod | `source/` | CC1 | |
-| 11.12 | Çalıştırılabilir nesne kodu | `libdtf1_as.a` (DTF1-AS-0100) | CC1 | |
+| 11.12 | Çalıştırılabilir nesne kodu | `libdtf1_as.a` (DTF1-AS-0101) | CC1 | |
 | 11.13 | Test durumları ve prosedürleri | DTF1-SVCP, `test/`, `tools/` | CC1 | |
 | 11.14 | Doğrulama sonuçları | DTF1-SVR, DTF1-REV, `reports/` | CC2 | |
 | 11.15 | Yaşam döngüsü ortamı | DTF1-SECI | CC1 | |

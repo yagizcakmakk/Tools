@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-SQAR | 1.0 | 2026-12-30 | 11.19 | CC2 |
+| DTF1-SQAR | 1.1 | 2026-12-30 | 11.19 | CC2 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -18,11 +18,14 @@
 | KG-2 | Süreçlerin planlara uygunluğu | Her süreçten örnek (39c9a6a – c591147) | Beş konu açık | PR-018, 019, 020, 022, 023 |
 | KG-3 | Standartlara uygunluk | Rastgele 6 HLR, 6 LLR, 2 kod dosyası (4707027) | Bulgular giderildi | PR-028 |
 | KG-4 | Geçiş kriterleri | Altı süreç | İki sapma | PR-001, PR-029 |
-| KG-5 | Yazılım uygunluk gözden geçirmesi | 725f46b | 7 sorunun hepsi olumlu, beş konu açık | Yeni bulgu yok |
+| KG-5 | Yazılım uygunluk gözden geçirmesi, 1.0.0 | 725f46b | 7 sorunun hepsi olumlu, beş konu açık | Yeni bulgu yok |
+| KG-5 | Aynı gözden geçirme, 1.1.0 | PR-035'in işlemesi | 7 sorunun hepsi olumlu, aynı beş konu açık | Yeni bulgu yok |
 
 Bütün denetimler 2026-12-30 tarihindedir.
 
 **Örneklerin seçimi.** Denetleyen kendi işini denetlediği için örnekleri kendisi seçmedi. Python'un `random.Random('DTF1-SQAR')` üreteci, numaraların dokümanlardaki sıralı listesinden seçti; aynı liste ve aynı tohumla aynı örnekler çıkar.
+
+Sayılar denetimin yapıldığı andaki listelerindir.
 
 | Tür | Listedeki sayı | Seçilen |
 |---|---|---|
@@ -92,6 +95,8 @@ Sapmaların ortak nedeni bütün projenin tek bir gecede yapılmasıdır. Teslim
 
 Sorular DTF1-SQAP bölüm 4'tedir.
 
+### 6.1 Sürüm 1.0.0
+
 | No | Soru | Sonuç |
 |---|---|---|
 | 1 | Planlanan bütün veriler var ve listeli | Evet. DTF1-PSAC bölüm 6'daki her doküman DTF1-SCI bölüm 2.3'tedir; parametre verisi (11.22) yoktur |
@@ -103,3 +108,19 @@ Sorular DTF1-SQAP bölüm 4'tedir.
 | 7 | Önceki açık konular yeniden değerlendirildi | Evet. PR-018 – PR-022 hâlâ açık; etkileri ve gerekçeleri DTF1-SAS bölüm 9.1'de |
 
 **Karar:** Sürüm 1.0.0 taban çizgisine alınabilir. Açık beş rapor kapanmadan uçuşta kullanılamaz.
+
+### 6.2 Sürüm 1.1.0
+
+PR-034 ve PR-035'ten sonra aynı yedi soru yeniden soruldu.
+
+| No | Sonuç |
+|---|---|
+| 1 | Evet. Doküman listesi aynıdır, değişen dokümanların sürümü 1.1'dir |
+| 2 | Evet. 25 denetim, boşluk yok. Yeni test TC-LOOP-030, HLR-MOD-001 ve HLR-MOD-007'ye bağlıdır |
+| 3 | Evet. Depodan alınan ayrı bir kopyada yeniden yapıldı; SHA-256 özeti teslim edilenle aynı |
+| 4 | Evet, 184 test durumunun hepsi QEMU'da. Gerçek kartta koşmadı (PR-019) |
+| 5 | Evet. 35 raporun 30'u kapalı, açık 5'i *Process* sınıfında |
+| 6 | Evet. Yeni sapma yok. PR-034, DTF1-SCMP bölüm 6'daki sırayla ele alındı: rapor, etki analizi, değişiklik, bütün doğrulama |
+| 7 | Evet. PR-018 – PR-022 hâlâ açık, etkileri değişmedi (DTF1-SAS bölüm 9.1) |
+
+**Karar:** Sürüm 1.1.0 taban çizgisine alınabilir ve 1.0.0'ın yerini alır. Uçuş kısıtı aynıdır.

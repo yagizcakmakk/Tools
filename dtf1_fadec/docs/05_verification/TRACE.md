@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-TRACE | 1.0 | 2026-12-30 | 11.21 | CC1 |
+| DTF1-TRACE | 1.1 | 2026-12-30 | 11.21 | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|

@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-LLR-FUEL | 1.0 | 2026-12-30 | 11.10 | CC1 |
+| DTF1-LLR-FUEL | 1.1 | 2026-12-30 | 11.10 | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -235,7 +235,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-FUEL-001`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** `fuelInit`, `fuelFlow`, `n1` ve `n2` değerlerini 0 yapar.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -247,7 +247,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-FUEL-002`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** `fuelUpdate`, `mode` MODE_LIGHT, MODE_ACCEL ve MODE_RUN'dan biri değilse `fuelFlow` değerini 0 yapar. Tanımsız mod değerleri de buna girer.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** YES
@@ -259,7 +259,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-FUEL-003`
 - **Requirement Type:** Functional
 - **Requirement Description:** MODE_LIGHT'ta `fuelFlow` 40,0 olur.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -271,7 +271,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-FUEL-004`
 - **Requirement Type:** Functional
 - **Requirement Description:** MODE_ACCEL'de `fuelFlow`, N2'ye göre `startTable` tablosundan hesaplanır (DTF1-SRD Tablo F-1).
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -283,7 +283,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-FUEL-005`
 - **Requirement Type:** Functional
 - **Requirement Description:** MODE_RUN'da TLA geçerliyse N1 isteği `demandTable` tablosundan hesaplanır (DTF1-SRD Tablo F-2).
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -295,7 +295,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-FUEL-006`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** MODE_RUN'da TLA geçersizse N1 isteği 28,0 olur.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** YES
@@ -307,7 +307,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-FUEL-007`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** MODE_RUN'da ITT geçersizse N1 isteği en çok 85,0 olur.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** YES
@@ -319,7 +319,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-FUEL-008`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** MODE_RUN'da yakıt adımı şu değerlerin en küçüğüdür: `0,25 * (N1 isteği - N1)`, `1,0 * (100,8 - N2)` ve ITT geçerliyse `0,08 * (858,0 - ITT)`.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** 100,8 ve 858,0, motorun kararlı sınırlarının (101 ve 860) gürültü ve kontrol hatası kadar altındadır. Yalnızca hatalar karşılaştırılır. Sönüm terimi (LLR-FUEL-009) karşılaştırmaya girseydi, algılayıcı gürültüsü en küçük değerin seçilmesiyle birlikte itkiyi sürekli azaltırdı.
 - **Is Robustness:** NO
@@ -331,7 +331,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-FUEL-009`
 - **Requirement Type:** Functional
 - **Requirement Description:** MODE_RUN'da yeni yakıt komutu şudur: `önceki komut + adım - 16,0 * (N1 - n1) - 10,0 * (N2 - n2)`. `n1` ve `n2` bir önceki çevrimin değerleridir. Adım LLR-FUEL-008, 015 ve 011 ile bu sırayla bulunur.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** Artımsal PI yapısı. Tek ortak integral vardır, o da yakıt komutunun kendisidir; devrede olmayan bir hedefte hata birikmez. Sönüm hataya değil ölçülen hıza uygulanır, bu yüzden kol hareketi yakıtta sıçrama yapmaz. Kazançlar prototipte, motorun tepkisi %70 – %140 arasında ve valf gecikmesi iki katına çıkarılarak seçildi.
 - **Is Robustness:** NO
@@ -343,7 +343,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-FUEL-010`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** PS3 geçerliyse LLR-FUEL-009'un sonucu `[0,10 * PS3, oran * PS3]` aralığına sınırlanır. Oran, N2'ye göre `ratioTable` tablosundan hesaplanır (DTF1-SRD Tablo F-3).
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -355,7 +355,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-FUEL-011`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** PS3 geçersizse adım en çok 1,0 olur ve LLR-FUEL-010 uygulanmaz.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** Hızlanma, sönüm terimi yüzünden kendiliğinden yavaşlar: yakıt / PS3 oranı kapalı çevrimde sınırın %75'ini geçmez.
 - **Is Robustness:** YES
@@ -367,7 +367,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-FUEL-012`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** MODE_RUN'da yakıt komutu son olarak `[50,0, 600,0]` aralığına sınırlanır.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -379,7 +379,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-FUEL-013`
 - **Requirement Type:** Functional
 - **Requirement Description:** `fuelUpdate` ve `fuelTrack`, çağrının sonunda o çevrimin N1 ve N2 değerlerini `n1` ve `n2` olarak saklar.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** Yedek kanal da saklar, böylece kontrolü devraldığı ilk çevrimde sönüm terimi sıçrama yapmaz.
 - **Is Robustness:** NO
@@ -391,7 +391,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-FUEL-014`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** `fuelTrack`, `fuelFlow` durumunu verilen değerin [0, 600,0] aralığına sınırlanmış haline getirir.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** YES
@@ -403,7 +403,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-FUEL-015`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** LLR-FUEL-008'in adımı `0,25 * (25,0 - N1)` değerinden küçükse bu değere, sonuç `1,0 * (56,0 - N2)` değerinden küçükse bu değere yükseltilir.
-- **Applies To:** AS (DTF1-AS-0100)
+- **Applies To:** AS (DTF1-AS-0101)
 - **Is Derived:** NO
 - **Rationale / Justification:** Yanlış yüksek okuyan tek bir N1, N2 ya da ITT algılayıcısı yakıtı alev sönene kadar azaltmaz. Rölantide N1 %28, N2 %60'tır, bu yüzden normal çalışmada devreye girmez.
 - **Is Robustness:** NO

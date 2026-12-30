@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-SAS | 1.0 | 2026-12-30 | 11.20 | CC1 |
+| DTF1-SAS | 1.1 | 2026-12-30 | 11.20 | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -32,7 +32,7 @@ DTF-1, çift motorlu bir iş jeti için yaklaşık 10 kN itkili, iki milli bir t
 
 | Öge | Değer |
 |---|---|
-| Ad, parça numarası, sürüm | DTF-1 EEC Uygulama Yazılımı, DTF1-AS-0100, 1.0.0 |
+| Ad, parça numarası, sürüm | DTF-1 EEC Uygulama Yazılımı, DTF1-AS-0101, 1.1.0 |
 | Nesne kodu | `delivery/libdtf1_as.a`, SHA-256 özeti DTF1-SCI bölüm 2.1'de |
 | Hedef işlemci | Arm Cortex-M7, tek duyarlıklı FPU |
 | İşlevler | Sinyal seçimi, motor modu, yakıt kontrolü, aşırı devir koruması, kanal kararı |
@@ -53,7 +53,7 @@ V modeli uygulandı. Planlardan üç sapma oldu; hiçbiri teslim edilen sürüm�
 |---|---|---|
 | Kod, LLR'ler taban çizgisine alınmadan; SDD ve SVCP koddan sonra yazıldı | PR-001 | LLR'ler, kod ve testler sonradan baştan sona iki kez gözden geçirildi, bütün doğrulama son sürümle yeniden koşuldu |
 | İlk işlemelerde problem raporu numarası yok | PR-023 | Her rapora onu çözen işleme yazıldı, geçmiş değiştirilmedi |
-| Taban çizgileri gözden geçirmelerden önce alındı | PR-029 | BL-1.0 bütün gözden geçirmelerden sonra alındı, bulgular kapalı |
+| Taban çizgileri gözden geçirmelerden önce alındı | PR-029 | Teslim edilen BL-1.1 bütün gözden geçirmelerden sonra alındı, bulgular kapalı |
 
 Ortak neden, bütün projenin tek bir gecede yapılmasıdır. Gerçek projede bu sıra uygulanmamalıdır: gözden geçirme her aşamanın sonunda yapılsaydı PR-014 – PR-017, PR-024 ve PR-027 daha erken bulunurdu.
 
@@ -63,12 +63,12 @@ Bütün veriler, sürümleri ve özetleri DTF1-SCI'dedir; ortam DTF1-SECI'dedir.
 
 | Veri | Miktar |
 |---|---|
-| Sistem gereksinimi, varsayım | 23, 16 |
+| Sistem gereksinimi, varsayım | 23, 17 |
 | Üst seviye gereksinim | 75 (10'u türetilmiş) |
 | Alt seviye gereksinim | 82 (türetilmiş yok, 17'si sağlamlık) |
-| Kaynak kod | 861 satır (yorum ve boş satır hariç), 7 modül |
-| Test durumu | 183: LLR için 101, HLR için 82 |
-| Problem raporu | 33: 28'i kapalı, 5'i açık |
+| Kaynak kod | 856 satır (yorum ve boş satır hariç), 7 modül |
+| Test durumu | 184: LLR için 101, HLR için 83 |
+| Problem raporu | 35: 30'u kapalı, 5'i açık |
 
 DTF1-PSAC bölüm 6'daki listenin hepsi üretildi. Parametre verisi (11.22) yoktur.
 
@@ -77,20 +77,27 @@ DTF1-PSAC bölüm 6'daki listenin hepsi üretildi. Parametre verisi (11.22) yokt
 - **Araç yeterliliği:** Hiçbir araç nitelendirilmedi. Gereken seviyeler ve eldeki kanıt DTF1-TQ'dadır.
 - **Yapay zekâ:** Bütün veriler yapay zekâ tarafından yazıldı. Çıktısına kredi verilmez, bir insanın yazdığı iş ürünü gibi doğrulanır.
 - **Kaynağa izlenemeyen nesne kodu:** Yoktur (DTF1-SVR bölüm 6).
-- **Tedarikçi:** Yoktur. OS bu projenin dışındadır; ondan beklenenler ASM-01 – ASM-16'dır ve hiçbiri donanımda gösterilmedi (PR-019).
+- **Tedarikçi:** Yoktur. OS bu projenin dışındadır; ondan beklenenler ASM-01 – ASM-17'dir ve hiçbiri donanımda gösterilmedi (PR-019).
 
 ## 8. Yazılımın özellikleri ve değişiklik geçmişi (11.20.i, 11.20.j)
 
 | Özellik | Değer | Sınır | Nasıl bulundu |
 |---|---|---|---|
-| Program belleği | 3 100 bayt | 16 384 bayt | `arm-none-eabi-size` |
+| Program belleği | 3 076 bayt | 16 384 bayt | `arm-none-eabi-size` |
 | Veri belleği, kanal başına | 356 bayt | 1 024 bayt | Yapıların boyu |
 | Yığın | 192 bayt | 1 024 bayt | `-fstack-usage` ve çağrı ağacı |
-| En uzun çalışma süresi | yaklaşık 7 µs (**tahmin**) | 50 µs | Nesne kodundaki en uzun yol, 2 343 komut |
+| En uzun çalışma süresi | yaklaşık 7 µs (**tahmin**) | 50 µs | Nesne kodundaki en uzun yol, 2 336 komut |
 
 Süre payı %86 görünür, ama komut başına 3 çevrim varsayımına dayanır. Kartta ölçülünceye kadar kanıt sayılmaz.
 
-Bu ilk sürümdür, onaylanmış bir önceki sürüm yoktur. Geliştirme sırasındaki değişiklikler DTF1-SCMR bölüm 4 ve DTF1-PR'dedir.
+Onaylanmış bir önceki sürüm yoktur. Değişiklik geçmişi:
+
+| Sürüm | Parça numarası | Taban çizgisi | Değişiklik |
+|---|---|---|---|
+| 1.0.0 | DTF1-AS-0100 | BL-1.0 | İlk sürüm, teslim edilmedi |
+| 1.1.0 | DTF1-AS-0101 | BL-1.1 | Starter ve ateşleme RUN moduna kadar kesintisiz açık (PR-034). Kapsam sınırları yazıldı (PR-035) |
+
+Taban çizgilerinden önceki değişiklikler DTF1-SCMR bölüm 4 ve DTF1-PR'dedir.
 
 ## 9. Yazılımın durumu (11.20.k)
 
@@ -100,7 +107,7 @@ Beşi de *Process* sınıfındadır: yazılımın bilinen bir hatasını değil,
 
 | No | Açık konu | Olası etkisi | Neden açık | Riski azaltan |
 |---|---|---|---|---|
-| PR-018 | Bağımsız doğrulama ve kalite denetimi yok | Aynı yanlış anlama hem kodda hem testte olabilir | İkinci bir kişi gerekiyor | Beklenen değerler gereksinimden sayı olarak yazıldı, 673 hata eklendi, rastgele 10 000 arıza denendi |
+| PR-018 | Bağımsız doğrulama ve kalite denetimi yok | Aynı yanlış anlama hem kodda hem testte olabilir | İkinci bir kişi gerekiyor | Beklenen değerler gereksinimden sayı olarak yazıldı, 664 hata eklendi, rastgele 10 000 arıza denendi |
 | PR-019 | Gerçek kartta test yok | FPU ayarı, önbellek, kesme ve arayüz hataları; süre sınırının aşılması | EEC kartı ve OS yok | Testler teslim edilen kitaplıkla QEMU'da geçti, en uzun yol sınırın yedide birinde |
 | PR-020 | Araçlar nitelendirilmedi | Araçtaki bir hata eksik testi ya da izi gizleyebilir | DO-330 paketi gerekiyor | İki bağımsız kapsama aracı aynı sonucu verdi, iz betiği 25 hata ile sınandı |
 | PR-021 | Sistem güvenlik değerlendirmesi yok | Aşırı devir korumasının aynı işlemcide olması yetmeyebilir | Sistem süreci bu projenin dışında | Korumanın verisi ve hesabı ayrı, her çalıştırmada sınanıyor |
@@ -110,10 +117,11 @@ Beşi de *Process* sınıfındadır: yazılımın bilinen bir hatasını değil,
 
 ### 9.2 İşletme kısıtları
 
-Bilinen 16 sınır DTF1-SDD bölüm 8.2'dedir. Uçuş ve bakım el kitabına girmesi gerekenler:
+Bilinen 17 sınır DTF1-SDD bölüm 8.2'dedir. Uçuş ve bakım el kitabına girmesi gerekenler:
 
 | Kısıt | Neden | SDD 8.2 |
 |---|---|---|
+| Yazılım yalnızca deniz seviyesinde ve standart günde kullanılabilir | İrtifa ve sıcaklık düzeltmesi yok (DTF1-SYS bölüm 1.1) | 17 |
 | N1 ya da N2 uyuşmazlığı (15. ya da 16. bit) bildirilirken motor çalıştırılmaz | Takılı bir hız algılayıcısı o milin aşırı devir korumasını engelleyebilir | 5 |
 | CCDL arızası (21. bit) bildirilirken kalkış yapılmaz | Ardından kontroldeki kanal da arızalanırsa motor durabilir | 8, 9 |
 | Yüksek itkiden kapatılan motor, ITT 600 °C'nin altına inince yeniden çalıştırılır | Daha önceki deneme sıcak çalıştırma nedeniyle kesilir | 13 |
@@ -121,12 +129,12 @@ Bilinen 16 sınır DTF1-SDD bölüm 8.2'dedir. Uçuş ve bakım el kitabına gir
 
 ## 10. Uyum beyanı (11.20.l)
 
-DTF1-AS-0100 1.0.0'ın yaşam döngüsü verileri DO-178C Seviye A hedeflerine göre hazırlandı ve DTF1-PSAC'taki yöntemlerle (gözden geçirme, analiz, test) doğrulandı. Uyum, bölüm 1'deki 38 açık hedef nedeniyle **tamamlanmış değildir**.
+DTF1-AS-0101 1.1.0'ın yaşam döngüsü verileri DO-178C Seviye A hedeflerine göre hazırlandı ve DTF1-PSAC'taki yöntemlerle (gözden geçirme, analiz, test) doğrulandı. Uyum, bölüm 1'deki 38 açık hedef nedeniyle **tamamlanmış değildir**.
 
 Tamamlanması için önerilen sıra:
 
-1. Bir insanın bağımsız gözden geçirmesi. Öncelikli konular DTF1-REV bölüm 9'dadır.
-2. Sistem güvenlik değerlendirmesi: 10 türetilmiş HLR, 16 varsayım ve ortak işlemcideki aşırı devir koruması. Bu adım mimariyi değiştirebilir, bu yüzden kart testlerinden önce gelir.
+1. Bir insanın bağımsız gözden geçirmesi. Öncelikli konular DTF1-REV bölüm 10'dadır.
+2. Sistem güvenlik değerlendirmesi: 10 türetilmiş HLR, 17 varsayım ve ortak işlemcideki aşırı devir koruması. Bu adım mimariyi değiştirebilir, bu yüzden kart testlerinden önce gelir.
 3. OS ile entegrasyon, HLR testlerinin gerçek kartta koşulması ve en uzun sürenin ölçülmesi.
 4. Araçların nitelendirilmesi ya da çıktılarının elle doğrulanması.
 5. Bağımsız kalite denetimi, ikinci arşiv ve otorite gözden geçirmeleri.
