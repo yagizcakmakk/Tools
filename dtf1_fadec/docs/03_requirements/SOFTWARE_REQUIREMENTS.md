@@ -78,7 +78,7 @@ Her sinyalin iki algılayıcısı vardır: kanalın kendi algılayıcısı ve CC
 | TEST | Aşırı devir korumasının sınanması | kapalı | kapalı | kapalı |
 | CRANK | Starter motoru döndürür | kapalı | kapalı | açık |
 | LIGHT | Yakıt verildi, alev bekleniyor | açık | açık | açık |
-| ACCEL | Rölantiye hızlanma | açık | N2 < %45 iken açık | N2 < %45 iken açık |
+| ACCEL | Rölantiye hızlanma | açık | açık | açık |
 | RUN | İtki kontrolü | açık | kapalı | kapalı |
 | ABORT | Koruma motoru durdurdu | kapalı | kapalı | kapalı |
 

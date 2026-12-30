@@ -14,9 +14,7 @@
 #define ACCEL_CYCLES_MAX (6000U)
 /** N2 that is needed for light-off, % */
 #define N2_LIGHT (20.0F)
-/** N2 at which starter and ignition are switched off, % */
-#define N2_STARTER_CUTOUT (45.0F)
-/** N2 at which the start is complete, % */
+/** N2 at which the start is complete, starter and ignition are switched off, % */
 #define N2_RUN (58.0F)
 /** N2 below which the engine does not sustain itself, % */
 #define N2_FLAMEOUT (50.0F)
@@ -201,27 +199,22 @@ void modeTrack(modeState_t *state, const channelData_t *crossData, float32_t itt
     }
 }
 
-modeCommands_t modeGetCommands(const modeState_t *state, float32_t n2)
+modeCommands_t modeGetCommands(engineMode_t mode)
 {
     modeCommands_t commands = {false, false, false}; /* Commands of the mode @range See modeCommands_t */
 
     /* LLR-MODE-017 */
-    switch (state->mode)
+    switch (mode)
     {
         case MODE_CRANK:
             commands.isStarterOn = true;
             break;
 
         case MODE_LIGHT:
+        case MODE_ACCEL:
             commands.isFuelValveOpen = true;
             commands.isIgnitionOn    = true;
             commands.isStarterOn     = true;
-            break;
-
-        case MODE_ACCEL:
-            commands.isFuelValveOpen = true;
-            commands.isIgnitionOn    = (n2 < N2_STARTER_CUTOUT);
-            commands.isStarterOn     = (n2 < N2_STARTER_CUTOUT);
             break;
 
         case MODE_RUN:

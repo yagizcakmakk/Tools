@@ -1,3 +1,3 @@
-Machine: QEMU mps2-an500, Cortex-M7. Library: 23f6fab391bd4858c9cf21910a2c0bb66a6b18eed68ba7a8f704c98441d8d65b
+Machine: QEMU mps2-an500, Cortex-M7. Library: 272c3aba549bd9bbac6f3ed613c83548efa7e512865011d4b06f85c9507d4fcd
 LLR tests: 101 test cases, 0 failed, output identical to the computer
-HLR tests: 82 test cases, 0 failed, output identical to the computer
+HLR tests: 83 test cases, 0 failed, output identical to the computer

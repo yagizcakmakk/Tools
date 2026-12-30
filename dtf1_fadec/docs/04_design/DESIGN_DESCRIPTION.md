@@ -141,7 +141,7 @@ Bu bölüm, modüller arasındaki bütün çağrıları ve verileri listeler. `t
 | DC-17 | `isMasterOn` | OS | `engine_mode` | false, true |
 | DC-18 | `isInControl` | `channel_control` | `engine_mode` | false, true |
 | DC-19 | `isChannelFailed` | `channel_control` | `engine_mode` | false, true |
-| DC-20 | Seçilen N2 | `signal_select` | `engine_mode` (`modeGetCommands`) | 0 – 130 % |
+| DC-20 | Bu çevrimin modu | `engine_mode` | `engine_mode` (`modeGetCommands`) | MODE_OFF – MODE_ABORT |
 | DC-21 | Bu çevrimin modu | `engine_mode` | `fuel_control` | MODE_OFF – MODE_ABORT |
 | DC-22 | `crossData.fuelFlow` ya da kendi son komutu | karşı kanal, `fuel_control` | `fuel_control` (`fuelTrack`) | 0 – 600 kg/h |
 | DC-23 | Yakıt debisi komutu | `fuel_control` | OS | 0, 50 – 600 kg/h (LIGHT 40, ACCEL 45 – 95) |
@@ -214,6 +214,7 @@ Ana anahtar kapatıldığında her moddan OFF'a geçilir (çizimde yalnızca ABO
 
 - Çalışan motoru durduran koşulların listesi kapalıdır (HLR-MOD-013). PW1500G'de bir yanlış saptama, kilitlenerek inişte iki motoru birden durdurmuştu; bu yüzden "tekerlek yerde" gibi uçak bilgileri motor kapatma mantığında kullanılmaz.
 - Çalıştırma aşamalarının dördü de aynı kalıptadır: aşamanın sonu, en uzun süresi, zaman aşımının nedeni. Tek fonksiyon (`runStartPhase`) dört tablo satırıyla çalışır.
+- Yakıt kesme valfi, ateşleme ve starter komutları yalnızca moda bağlıdır. Ölçülen hıza bağlı bir komut, hız eşikte beklediğinde sürekli açılıp kapanır (PR-034); mod ise geri dönmez.
 - Yedek kanal kontroldeki kanalın modunu ve durdurma nedenini izler. Karşı kanal artık kontrolde değilse kendi mod makinesi çalışır; motor yeniden başlatılmadan devam eder.
 - Tanımsız mod değeri ABORT'a gider. Bellek hatalarına karşı başka yazılım önlemi yoktur, koruma donanımındır (ASM-03).
 
@@ -292,6 +293,7 @@ Gereksinimlerin bir bölümü, prototipte ya da arıza taramasında görülen bi
 | 17 | N2 ve ITT tam sınırda tutuluyordu, kontrol hatası için pay yoktu | Gözden geçirme | HLR-FUE-007, 008 | PR-014 |
 | 18 | Yedek kanal, karşı kanalın yaptığı çalıştırmadan sonra kendi eski durdurma nedenini bildiriyordu | Gözden geçirme | HLR-CHN-008 | PR-016 |
 | 19 | Gaz kolu durdurucunun ötesine itilirse iki motorun itkisi birden düşer | Eclipse 500 olayının incelenmesi (DTF1-RES bölüm 4) | ASM-16, sınır bölüm 8.2'de | PR-030 |
+| 20 | N2 %45 çevresinde asılı kalan çalıştırmada starter ve ateşleme 60 s içinde 2 242 kez açılıp kapandı | BL-1.0'ın yeniden okunması, ardından kapalı çevrim denemesi | HLR-MOD-001 (Tablo M-1), ASM-17 | PR-034 |
 
 ## 8. Sistem sürecine geri bildirim
 

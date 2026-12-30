@@ -110,7 +110,7 @@ Başlangıç: istenen mod, hiçbir geçiş koşulu sağlanmıyor, yakıt açıl�
 | TC-MODE-017 | LLR-MODE-014 | N | ABORT'ta diğer bütün geçiş koşulları var, 10 000 çevrim; sonra ana anahtar kapalı | ABORT ve neden değişmez; anahtarla OFF |
 | TC-MODE-018 | LLR-MODE-018 | N | ACCEL'de bütün koşullar aynı anda, sonra ilk koşul birer birer kaldırılır; son izinli çevrimde amaç gerçekleşir; CRANK'te sonraki modun koşulu da var | Sırayla OFF, ABORT (kontrol yok), ABORT (aşırı devir), ABORT (sıcak); süre aşımı yerine RUN; bir çağrıda tek geçiş |
 | TC-MODE-019 | LLR-MODE-015, LLR-MODE-016 | N | `modeTrack`: CRANK 210 °C, LIGHT 230 °C, RUN 480 °C, ABORT (alev söndü); LIGHT'ta 900 çevrimden sonra yeniden izleme | Mod ve neden izlenir, eski neden silinir; saklanan ITT 210, 210, 480; süre baştan başlar (999'da LIGHT, 1000'de ABORT) |
-| TC-MODE-020 | LLR-MODE-017 | N | Yedi mod; ACCEL'de N2 45'in bir altı ve 45 | DTF1-SRD Tablo M-1'deki komutlar |
+| TC-MODE-020 | LLR-MODE-017 | N | Yedi mod | DTF1-SRD Tablo M-1'deki komutlar |
 | TC-MODE-021 | LLR-MODE-017 | R | Mod değeri 7 ve 127 | Üç komut da kapalı |
 
 ### 3.5 fuel_control (`test/test_fuel.c`)
@@ -211,7 +211,7 @@ Her testte bobin akımı, aksi yazılmadıkça komutu bir çevrim sonra izler. Y
 | TC-HLR-016 | HLR-OSP-004, HLR-MOD-010, HLR-MOD-012 | N | Seyir; aşırı devir, sonra hız 0 (3000 çevrim), sonra ana anahtar kapalı | Komut ve ABORT (aşırı devir) sürer; OFF'ta kalkar |
 | TC-HLR-017 | HLR-OSP-005, HLR-OSP-006, HLR-MOD-004 | N | TEST modu, sağlam bobin | 3. çevrimden 50. çevrime kadar bobin komutu; 50 çevrimden sonra CRANK; komut kalkar, arıza yok |
 | TC-HLR-018 | HLR-OSP-006, HLR-MOD-004 | R | Bobin akımı hiç yok; yalnızca komuttan önce var; sürekli var | Üçünde de 50. çevrimde ABORT (sınama başarısız), komutlar kapalı |
-| TC-HLR-019 | HLR-MOD-001 | N | Yedi mod; ACCEL'de N2 45'in bir altı ve 45 | Tablo M-1'deki valf, ateşleme ve starter komutları; ateşleme ve starter 45'te kapanır |
+| TC-HLR-019 | HLR-MOD-001 | N | Yedi mod; ACCEL'de ayrıca N2 58'in bir altı | Tablo M-1'deki valf, ateşleme ve starter komutları; ateşleme ve starter RUN moduna kadar açık |
 | TC-HLR-020 | HLR-MOD-002 | N | OFF dışındaki altı modun her birinde ana anahtar kapatılır | 1 çevrimde OFF, komutlar kapalı |
 | TC-HLR-021 | HLR-MOD-003 | N | Kapalı; anahtar kapalı; ITT kayıp (kanal kontrolde); kanal kontrolde değil; her biri 100 çevrim | Mod OFF kalır |
 | TC-HLR-022 | HLR-MOD-005 | N | CRANK'te N2 20'nin bir altı, 20; 1999 ve 2000 çevrim | Altında CRANK, 20'de LIGHT; 2000. çevrimde ABORT (dönmedi) |
@@ -282,6 +282,7 @@ Her testte bobin akımı, aksi yazılmadıkça komutu bir çevrim sonra izler. Y
 | TC-LOOP-027 | HLR-FUE-017, HLR-SIG-007 | N | 60 koşu: bir algılayıcı son değerinde kalır ya da aşağı ya da yukarı kayar; rastgele kol | Motor RUN'da; N1, isteği ≤ %2 aşar; N1 ≥ %20 |
 | TC-LOOP-028 | HLR-SIG-010, HLR-FUE-014, HLR-FUE-017 | N | Bir PS3 algılayıcısı rölanti değerinde takılı; kalkış isteği; iki kanal için de | %98'e ≤ 30 s; oran sınırın ≤ 1,02 katı |
 | TC-LOOP-029 | HLR-FUE-005 | R | ASM-15'teki gürültünün iki katı; rölanti, seyir, kalkış, 30 s | Arıza yok, kanal değişmez, N1 hatası ≤ %0,5 |
+| TC-LOOP-030 | HLR-MOD-001, HLR-MOD-007 | R | Motor ACCEL modunda 1,6 – 3,0 %/s'lik ek bir frenle asılı kalır (8 koşu) | ABORT (asılı kaldı); starter ve ateşleme bir kez açılır, bir kez kapanır |
 
 ## 5. Analizle doğrulanan gereksinimler
 
@@ -311,6 +312,8 @@ SVP 5.4'e göre bir testin beklenen sonucu yalnızca gereksinim değiştiğinde 
 | TC-HLR-051 | Yeni | HLR-CHN-008 durdurma nedenini de kapsar (PR-016) |
 | TC-HLR-052, TC-HLR-053 | Yeni | HLR-SIG-013 eklendi, HLR-MOD-004 ve HLR-STA-001 açıklandı (PR-027) |
 | TC-MODE-019, TC-APP-001, TC-APP-006, TC-LOOP-018 | Yedek kanalın bildirdiği durdurma nedeni de denetlenir | LLR-MODE-015, LLR-APP-001, LLR-APP-011 değişti (PR-016) |
+| TC-MODE-020, TC-HLR-019 | Starter ve ateşleme %45'te değil, RUN modunda kapanır | Tablo M-1 ve LLR-MODE-017 değişti (PR-034) |
+| TC-LOOP-030 | Yeni | Tablo M-1 değişti (PR-034) |
 
 Eksik ya da zayıf bulunan ve güçlendirilen testler (gereksinim aynı kaldı, denetim eklendi):
 

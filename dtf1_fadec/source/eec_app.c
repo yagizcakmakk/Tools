@@ -111,7 +111,7 @@ void eecAppStep(eecApp_t *app, const eecInputs_t *inputs, eecOutputs_t *outputs)
     {
         /* LLR-APP-007 */
         fuelUpdate(&app->fuel, signals, app->mode.mode);
-        commands = modeGetCommands(&app->mode, signals[SIGNAL_N2].value);
+        commands = modeGetCommands(app->mode.mode);
         fuelFlow = app->fuel.fuelFlow;
     }
     else

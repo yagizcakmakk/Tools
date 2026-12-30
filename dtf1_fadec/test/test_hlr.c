@@ -587,10 +587,8 @@ static void TC_HLR_019(void)
     CHECK(areCommands(true, true, true));
     goTo(MODE_ACCEL);
     CHECK(areCommands(true, true, true));
-    moveSignal(SIGNAL_N2, BELOW(45.0F));
-    CHECK(areCommands(true, true, true));
-    moveSignal(SIGNAL_N2, 45.0F);
-    CHECK(areCommands(true, false, false));
+    moveSignal(SIGNAL_N2, BELOW(58.0F));
+    CHECK((out.ownData.mode == MODE_ACCEL) && areCommands(true, true, true));
     goTo(MODE_RUN);
     CHECK(areCommands(true, false, false));
     goTo(MODE_ABORT);

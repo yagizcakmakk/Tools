@@ -346,32 +346,29 @@ static void TC_MODE_019(void)
     CHECK(isAborted(ABORT_LIGHT));
 }
 
-static bool areCommands(engineMode_t mode, float32_t n2, bool isFuelValveOpen, bool isIgnitionOn, bool isStarterOn)
+static bool areCommands(engineMode_t mode, bool isFuelValveOpen, bool isIgnitionOn, bool isStarterOn)
 {
-    modeCommands_t commands;
+    const modeCommands_t commands = modeGetCommands(mode);
 
-    state.mode = mode;
-    commands   = modeGetCommands(&state, n2);
     return (commands.isFuelValveOpen == isFuelValveOpen) && (commands.isIgnitionOn == isIgnitionOn)
            && (commands.isStarterOn == isStarterOn);
 }
 
 static void TC_MODE_020(void)
 {
-    CHECK(areCommands(MODE_OFF, 30.0F, false, false, false));
-    CHECK(areCommands(MODE_TEST, 30.0F, false, false, false));
-    CHECK(areCommands(MODE_CRANK, 10.0F, false, false, true));
-    CHECK(areCommands(MODE_LIGHT, 50.0F, true, true, true));
-    CHECK(areCommands(MODE_ACCEL, BELOW(45.0F), true, true, true));
-    CHECK(areCommands(MODE_ACCEL, 45.0F, true, false, false));
-    CHECK(areCommands(MODE_RUN, 30.0F, true, false, false));
-    CHECK(areCommands(MODE_ABORT, 30.0F, false, false, false));
+    CHECK(areCommands(MODE_OFF, false, false, false));
+    CHECK(areCommands(MODE_TEST, false, false, false));
+    CHECK(areCommands(MODE_CRANK, false, false, true));
+    CHECK(areCommands(MODE_LIGHT, true, true, true));
+    CHECK(areCommands(MODE_ACCEL, true, true, true));
+    CHECK(areCommands(MODE_RUN, true, false, false));
+    CHECK(areCommands(MODE_ABORT, false, false, false));
 }
 
 static void TC_MODE_021(void)
 {
-    CHECK(areCommands((engineMode_t)7, 30.0F, false, false, false));
-    CHECK(areCommands((engineMode_t)127, 30.0F, false, false, false));
+    CHECK(areCommands((engineMode_t)7, false, false, false));
+    CHECK(areCommands((engineMode_t)127, false, false, false));
 }
 
 void testMode(void)

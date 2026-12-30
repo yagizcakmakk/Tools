@@ -57,11 +57,10 @@ void modeUpdate(modeState_t *state, const sample_t signals[SIGNAL_COUNT], const 
 void modeTrack(modeState_t *state, const channelData_t *crossData, float32_t itt);
 
 /**
- * @brief Returns the on/off commands of the current mode.
- * @param[in] state memory of the engine mode @range Not NULL
- * @param[in] n2 selected core speed, % @range 0.0 .. 130.0
+ * @brief Returns the on/off commands of a mode.
+ * @param[in] mode current engine mode @range MODE_OFF .. MODE_ABORT
  * @return commands of shut-off valve, ignition and starter
  */
-modeCommands_t modeGetCommands(const modeState_t *state, float32_t n2);
+modeCommands_t modeGetCommands(engineMode_t mode);
 
 #endif /* ENGINE_MODE_H */

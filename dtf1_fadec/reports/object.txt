@@ -34,7 +34,7 @@ eecAppStep         +132 bne.n   eec_app.c:93                   both     isFollow
 eecAppStep         +13c beq.n   eec_app.c:93                   both     isFollowing     = (!isInControl) && inputs->isCrossDataValid && inputs->crossData.isInControl;
 eecAppStep         +146 beq.n   eec_app.c:93                   both     isFollowing     = (!isInControl) && inputs->isCrossDataValid && inputs->crossData.isInControl;
 eecAppStep         +14c beq.n   eec_app.c:95                   both     if (isFollowing && (health != HEALTH_FAILED))
-eecAppStep         +252 bne.n   eec_app.c:120                  both     fuelTrack(&app->fuel, signals, isFollowing ? inputs->crossData.fuelFlow : app->fuel.fuelFlow);
+eecAppStep         +24e bne.n   eec_app.c:120                  both     fuelTrack(&app->fuel, signals, isFollowing ? inputs->crossData.fuelFlow : app->fuel.fuelFlow);
 isInRange          +008 blt.n   eec_util.c:10                  both     return (value >= min) && (value <= max);
 isInRange          +012 bls.n   eec_util.c:10                  both     return (value >= min) && (value <= max);
 clampValue         +010 bgt.n   eec_util.c:18                  both     if (value > max)
@@ -48,24 +48,27 @@ interpolate        +05e bgt.n   eec_util.c:38                  both     if (a < 
 faultCounterUpdate +000 cbz     eec_util.c:79                  both     if (isFaulty)
 faultCounterUpdate +006 bhi.n   eec_util.c:82                  both     if (counter->count < (FAULT_COUNT_MAX - FAULT_COUNT_STEP))
 faultCounterUpdate +01c bls.n   eec_util.c:95                  both     if (counter->count > 1U)
-runStartPhase      +00a cbz     engine_mode.c:76               both     if ((!itt->isValid) || (itt->value > ITT_START_LIMIT))
-runStartPhase      +01c ble.n   engine_mode.c:76               both     if ((!itt->isValid) || (itt->value > ITT_START_LIMIT))
-runStartPhase      +02e cbnz    engine_mode.c:81               both     else if (isDone)
-runStartPhase      +034 bcc.n   engine_mode.c:86               both     else if (state->cycles >= phase->cyclesMax)
-modeUpdate         +002 cbz     engine_mode.c:157              both     if (!inputs->isMasterOn)
-modeUpdate         +006 cbnz    engine_mode.c:162              both     else if (state->mode == MODE_OFF)
-modeUpdate         +00a cbz     engine_mode.c:165              both     if (inputs->isInControl && itt->isValid)
-modeUpdate         +00e cbnz    engine_mode.c:165              both     if (inputs->isInControl && itt->isValid)
-modeUpdate         +026 beq.n   engine_mode.c:171              both     else if (state->mode == MODE_ABORT)
-modeUpdate         +02c cbnz    engine_mode.c:175              both     else if (inputs->isChannelFailed)
-modeUpdate         +030 cbz     engine_mode.c:180              both     else if (inputs->isOverspeedTripped && (state->mode != MODE_TEST))
-modeUpdate         +034 bne.n   engine_mode.c:180              both     else if (inputs->isOverspeedTripped && (state->mode != MODE_TEST))
-modeUpdate         +044 bhi.n   engine_mode.c:106              both     switch (state->mode)
-modeUpdate         +06a cbz     engine_mode.c:110              both     runStartPhase(state, itt, &testPhase, isTestPassed && (state->cycles >= (TEST_CYCLES_MAX - 1U)));
-modeUpdate         +070 bhi.n   engine_mode.c:110              both     runStartPhase(state, itt, &testPhase, isTestPassed && (state->cycles >= (TEST_CYCLES_MAX - 1U)));
-modeUpdate         +0f6 bpl.n   engine_mode.c:131              both     if (n2 < N2_FLAMEOUT)
-modeTrack          +00e beq.n   engine_mode.c:198              both     if (state->mode != MODE_LIGHT)
-modeGetCommands    +008 bhi.n   engine_mode.c:209              both     switch (state->mode)
+runStartPhase      +00a cbz     engine_mode.c:74               both     if ((!itt->isValid) || (itt->value > ITT_START_LIMIT))
+runStartPhase      +01c ble.n   engine_mode.c:74               both     if ((!itt->isValid) || (itt->value > ITT_START_LIMIT))
+runStartPhase      +02e cbnz    engine_mode.c:79               both     else if (isDone)
+runStartPhase      +034 bcc.n   engine_mode.c:84               both     else if (state->cycles >= phase->cyclesMax)
+modeUpdate         +002 cbz     engine_mode.c:155              both     if (!inputs->isMasterOn)
+modeUpdate         +006 cbnz    engine_mode.c:160              both     else if (state->mode == MODE_OFF)
+modeUpdate         +00a cbz     engine_mode.c:163              both     if (inputs->isInControl && itt->isValid)
+modeUpdate         +00e cbnz    engine_mode.c:163              both     if (inputs->isInControl && itt->isValid)
+modeUpdate         +026 beq.n   engine_mode.c:169              both     else if (state->mode == MODE_ABORT)
+modeUpdate         +02c cbnz    engine_mode.c:173              both     else if (inputs->isChannelFailed)
+modeUpdate         +030 cbz     engine_mode.c:178              both     else if (inputs->isOverspeedTripped && (state->mode != MODE_TEST))
+modeUpdate         +034 bne.n   engine_mode.c:178              both     else if (inputs->isOverspeedTripped && (state->mode != MODE_TEST))
+modeUpdate         +044 bhi.n   engine_mode.c:104              both     switch (state->mode)
+modeUpdate         +06a cbz     engine_mode.c:108              both     runStartPhase(state, itt, &testPhase, isTestPassed && (state->cycles >= (TEST_CYCLES_MAX - 1U)));
+modeUpdate         +070 bhi.n   engine_mode.c:108              both     runStartPhase(state, itt, &testPhase, isTestPassed && (state->cycles >= (TEST_CYCLES_MAX - 1U)));
+modeUpdate         +0f6 bpl.n   engine_mode.c:129              both     if (n2 < N2_FLAMEOUT)
+modeTrack          +00e beq.n   engine_mode.c:196              both     if (state->mode != MODE_LIGHT)
+modeGetCommands    +004 bhi.n   engine_mode.c:207              both     switch (mode)
+modeGetCommands    +008 bhi.n   engine_mode.c:207              both     switch (mode)
+modeGetCommands    +00a bne.n   engine_mode.c:207              both     switch (mode)
+modeGetCommands    +02e bne.n   engine_mode.c:207              both     switch (mode)
 fuelUpdate         +00c beq.n   fuel_control.c:163             both     switch (mode)
 fuelUpdate         +010 beq.n   fuel_control.c:163             both     switch (mode)
 fuelUpdate         +014 beq.w   fuel_control.c:163             both     switch (mode)
@@ -121,29 +124,27 @@ signalUpdate       +172 bne.n   signal_select.c:92             both     && isMat
 
 Jump tables (switch): address in the function, source line, targets reached
 
-modeUpdate         +046 engine_mode.c:106  5 of 5
-modeGetCommands    +00a engine_mode.c:209  4 of 4
+modeUpdate         +046 engine_mode.c:104  5 of 5
 
 Comparison results that are stored without a branch (IT blocks): address in the function, source line
 
 channelDecide      +01e ite   channel_control.c:48  isActive = (ownData->health < inputs->crossData.health);
 eecAppStep         +1ca ite   eec_app.c:104  isInControl, health == HEALTH_FAILED, isTripped, app->overspeed.isTestPassed};
-eecAppStep         +228 ite   eec_app.c:104  isInControl, health == HEALTH_FAILED, isTripped, app->overspeed.isTestPassed};
-modeUpdate         +096 ite   engine_mode.c:116  runStartPhase(state, itt, &crankPhase, n2 >= N2_LIGHT);
-modeUpdate         +0be ite   engine_mode.c:121  runStartPhase(state, itt, &lightPhase, itt->value >= (state->ittAtLight + ITT_LIGHT_RISE));
-modeUpdate         +0da ite   engine_mode.c:126  runStartPhase(state, itt, &accelPhase, n2 >= N2_RUN);
-modeGetCommands    +02e ite   engine_mode.c:223  commands.isIgnitionOn    = (n2 < N2_STARTER_CUTOUT);
+eecAppStep         +224 ite   eec_app.c:104  isInControl, health == HEALTH_FAILED, isTripped, app->overspeed.isTestPassed};
+modeUpdate         +096 ite   engine_mode.c:114  runStartPhase(state, itt, &crankPhase, n2 >= N2_LIGHT);
+modeUpdate         +0be ite   engine_mode.c:119  runStartPhase(state, itt, &lightPhase, itt->value >= (state->ittAtLight + ITT_LIGHT_RISE));
+modeUpdate         +0da ite   engine_mode.c:124  runStartPhase(state, itt, &accelPhase, n2 >= N2_RUN);
 signalUpdate       +098 ite   signal_select.c:100  state->value = ((own > cross) == limits->isHighSelected) ? own : cross;
 
-991 instructions, 0 not executed by the LLR tests
-115 conditional branches, 115 with both outcomes
+986 instructions, 0 not executed by the LLR tests
+118 conditional branches, 118 with both outcomes
 
-Longest path of one eecAppStep call, calculated from the object code: 2343 instructions
+Longest path of one eecAppStep call, calculated from the object code: 2336 instructions
 Longest path of eecAppInit: 121 instructions
 Loops: signalInit 5 x 12; signalUpdate 5 x 222; overspeedUpdate 2 x 49; interpolate 5 x 22; eecAppStep 5 x 33
 Loop limits: SENSOR_COUNT = 2, SIGNAL_COUNT = 5, SPOOL_COUNT = 2, count = 5
 
-LLR tests: 6090 calls of eecAppStep, at most 1725 instructions in one call
-HLR tests: 4636818 calls of eecAppStep, at most 1747 instructions in one call
+LLR tests: 6090 calls of eecAppStep, at most 1722 instructions in one call
+HLR tests: 4785564 calls of eecAppStep, at most 1745 instructions in one call
 
 0 findings

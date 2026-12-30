@@ -754,6 +754,36 @@ static void TC_LOOP_029(void)
     testReport("largest error of N1 with twice the largest sensor noise", errorMax, "% N1");
 }
 
+static void TC_LOOP_030(void)
+{
+    /* The engine hangs at different speeds during ACCEL: starter and ignition go on once and off once */
+    for (uint32_t i = 0U; i < 8U; i++)
+    {
+        const eecOutputs_t *outputs         = &sim.outputs[CHANNEL_A];
+        uint32_t            starterChanges  = 0U;
+        uint32_t            ignitionChanges = 0U;
+
+        simulationInit(&sim);
+        simulationRun(&sim, 200U);
+        sim.isMasterOn = true;
+        for (uint32_t n = 0U; n < 9100U; n++)
+        {
+            const bool wasStarterOn  = outputs->isStarterOn;
+            const bool wasIgnitionOn = outputs->isIgnitionOn;
+
+            if (modeOf(CHANNEL_A) == MODE_ACCEL)
+            {
+                sim.faults.drag = 1.6F + (0.2F * (float32_t)i);
+            }
+            simulationRun(&sim, 1U);
+            starterChanges += (outputs->isStarterOn != wasStarterOn) ? 1U : 0U;
+            ignitionChanges += (outputs->isIgnitionOn != wasIgnitionOn) ? 1U : 0U;
+        }
+        CHECK((modeOf(CHANNEL_A) == MODE_ABORT) && (outputs->ownData.abortReason == ABORT_HUNG));
+        CHECK((starterChanges == 2U) && (ignitionChanges == 2U));
+    }
+}
+
 void testLoop(void)
 {
     static const testCase_t cases[] = {
@@ -762,7 +792,7 @@ void testLoop(void)
         CASE(TC_LOOP_013), CASE(TC_LOOP_014), CASE(TC_LOOP_015), CASE(TC_LOOP_016), CASE(TC_LOOP_017), CASE(TC_LOOP_018),
         CASE(TC_LOOP_019), CASE(TC_LOOP_020), CASE(TC_LOOP_021), CASE(TC_LOOP_022), CASE(TC_LOOP_023), CASE(TC_LOOP_024),
         CASE(TC_LOOP_025), CASE(TC_LOOP_026), CASE(TC_LOOP_027),
-        CASE(TC_LOOP_028), CASE(TC_LOOP_029)};
+        CASE(TC_LOOP_028), CASE(TC_LOOP_029), CASE(TC_LOOP_030)};
 
     testRun(cases, COUNT_OF(cases));
 }

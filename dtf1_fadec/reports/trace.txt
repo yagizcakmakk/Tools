@@ -1,4 +1,4 @@
-Her numara (SYS, ASM, HLR, LLR, TC) tektir                                              379  OK
+Her numara (SYS, ASM, HLR, LLR, TC) tektir                                              381  OK
 Her HLR ve LLR'nin türü ve doğrulama yöntemi standartta tanımlı                         157  OK
 Her SYS en az bir HLR'ye iner                                                            23  OK
 Her HLR'nin izi var olan bir SYS'yi gösterir                                             75  OK
@@ -14,14 +14,14 @@ Her fonksiyonda en az bir LLR etiketi var, fonksiyon dışında etiket yok      
 Yöntemi Test olan her HLR'nin HLR testi var                                              73  OK
 Yöntemi Test olan her LLR'nin LLR testi var                                              82  OK
 Sağlamlık gereksinimi olan her LLR'nin R türünde testi var                               17  OK
-Her test durumu kendi düzeyinde var olan bir gereksinimi gösterir                       183  OK
-Her test durumunun prosedürü (test fonksiyonu) var ve çağrılıyor                        183  OK
-Her test fonksiyonu SVCP'de tanımlı                                                     183  OK
-Her test durumunun sonucu PASS                                                          183  OK
-SVCP'de olmayan sonuç yok                                                               183  OK
+Her test durumu kendi düzeyinde var olan bir gereksinimi gösterir                       184  OK
+Her test durumunun prosedürü (test fonksiyonu) var ve çağrılıyor                        184  OK
+Her test fonksiyonu SVCP'de tanımlı                                                     184  OK
+Her test durumunun sonucu PASS                                                          184  OK
+SVCP'de olmayan sonuç yok                                                               184  OK
 SDD bölüm 4'teki her bağlaşım için arayüz hatası denenmiş                                54  OK
 Dokümanlarda adı geçen her doküman var                                                   32  OK
-Adı geçen her problem raporu DTF1-PR'de var                                              33  OK
+Adı geçen her problem raporu DTF1-PR'de var                                              35  OK
 Dokümanlarda adı geçen her dosya var                                                     91  OK
 
 25 checks, 0 with gaps

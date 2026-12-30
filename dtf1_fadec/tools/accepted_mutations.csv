@@ -6,7 +6,7 @@ eec_util.c,float32_t result = b;,if (a < b),if (a <= b),"Both values are equal a
 eec_util.c,float32_t result = b;,if (a > b),if (a >= b),"Both values are equal at the border, so the result is the same"
 eec_util.c,const tablePoint_t *end = &table[i];,if (x > start->x),if (x >= start->x),At the start of a section the interpolation gives the end value of the section before
 engine_mode.c,"abortEngine(state, ABORT_BAD_MODE);",break;,;,Last statement of the switch
-engine_mode.c,commands.isStarterOn = (n2 < N2_STARTER_CUTOUT);,break;,;,The next case sets the same command again
+engine_mode.c,commands.isStarterOn = true;,break;,;,The next case sets a command again that is already set
 engine_mode.c,commands.isFuelValveOpen = true;,break;,;,The next case is empty
 engine_mode.c,default:,break;,;,Last statement of the switch
 fuel_control.c,state->fuelFlow = 0.0F;,break;,;,Last statement of the switch

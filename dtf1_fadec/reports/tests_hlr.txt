@@ -16,7 +16,7 @@ PASS      8 TC-HLR-015
 PASS      5 TC-HLR-016
 PASS      6 TC-HLR-017
 PASS      6 TC-HLR-018
-PASS     16 TC-HLR-019
+PASS     15 TC-HLR-019
 PASS     12 TC-HLR-020
 PASS      6 TC-HLR-021
 PASS      7 TC-HLR-022
@@ -51,8 +51,8 @@ PASS      4 TC-HLR-050
 PASS      6 TC-HLR-051
 PASS     10 TC-HLR-052
 PASS      3 TC-HLR-053
-  value: start time from master switch ON to RUN = 19.800 s
-  value: largest ITT during the start = 481.509 degC
+  value: start time from master switch ON to RUN = 19.510 s
+  value: largest ITT during the start = 481.554 degC
 PASS      5 TC-LOOP-001
   value: largest steady state error of N1 = 0.054 % N1
 PASS     11 TC-LOOP-002
@@ -115,4 +115,5 @@ PASS    122 TC-LOOP-027
 PASS      8 TC-LOOP-028
   value: largest error of N1 with twice the largest sensor noise = 0.124 % N1
 PASS     10 TC-LOOP-029
-82 test cases, 0 failed
+PASS     16 TC-LOOP-030
+83 test cases, 0 failed

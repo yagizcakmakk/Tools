@@ -112,8 +112,7 @@ This section describes global data dictionary and module function data dictionar
 | `LIGHT_CYCLES_MAX` | `define` | `(1000U)` | Constant | Longest wait for light-off: 10 s |
 | `ACCEL_CYCLES_MAX` | `define` | `(6000U)` | Constant | Longest acceleration to idle: 60 s |
 | `N2_LIGHT` | `define` | `(20.0F)` | Constant | N2 that is needed for light-off, % |
-| `N2_STARTER_CUTOUT` | `define` | `(45.0F)` | Constant | N2 at which starter and ignition are switched off, % |
-| `N2_RUN` | `define` | `(58.0F)` | Constant | N2 at which the start is complete, % |
+| `N2_RUN` | `define` | `(58.0F)` | Constant | N2 at which the start is complete, starter and ignition are switched off, % |
 | `N2_FLAMEOUT` | `define` | `(50.0F)` | Constant | N2 below which the engine does not sustain itself, % |
 | `ITT_LIGHT_RISE` | `define` | `(50.0F)` | Constant | ITT rise that shows light-off, degC |
 | `ITT_START_LIMIT` | `define` | `(600.0F)` | Constant | Largest ITT during a start, degC |
@@ -255,15 +254,14 @@ This section describes global data dictionary and module function data dictionar
 #### modeGetCommands
 
 - **Function Name:** `modeGetCommands`
-- **Function Description:** Returns the on/off commands of the current mode.
+- **Function Description:** Returns the on/off commands of a mode.
 - **Linkage:** External
 
 **Function Parameters**
 
 | Parameter Name | Parameter Type | Direction | Parameter Valid Range | Parameter Description |
 |---|---|---|---|---|
-| `state` | `const modeState_t *` | in | Not NULL | memory of the engine mode |
-| `n2` | `float32_t` | in | 0.0 .. 130.0 | selected core speed, % |
+| `mode` | `engineMode_t` | in | MODE\_OFF .. MODE\_ABORT | current engine mode |
 
 **Local Data**
 
@@ -480,7 +478,7 @@ This section describes global data dictionary and module function data dictionar
 |---|---|---|---|
 | MODE_CRANK | false | false | true |
 | MODE_LIGHT | true | true | true |
-| MODE_ACCEL | true | `n2` < 45,0 | `n2` < 45,0 |
+| MODE_ACCEL | true | true | true |
 | MODE_RUN | true | false | false |
 
 - **Applies To:** AS (DTF1-AS-0100)
