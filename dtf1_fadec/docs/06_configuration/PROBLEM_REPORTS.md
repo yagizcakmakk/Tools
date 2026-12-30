@@ -325,5 +325,5 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 - **Etkilenen veri:** DTF1-TRACE, `tools/release.py` (7221b80).
 - **Belirti:** GitHub'dan alınan temiz kopyada bütün adımlar geçti, ama iz adımı DTF1-TRACE'i değiştirdi: dokümanlarda adı geçen dosya sayısı 83 değil 91.
 - **Neden:** Konfigürasyon dizini, iz adımından sonra yazılır ve yeni dosya adları içerir. İz adımı dizinden sonra yeniden koşulmamıştı. Hiçbir iz ya da sonuç yanlış değildi.
-- **Çözüm (@@PR33@@):** `tools/release.py` dizini yazdıktan sonra iz adımını kendisi koşar. Aday 7221b80 taban çizgisi olarak kullanılmadı, BL-1.0 bu düzeltmeden sonra alındı.
+- **Çözüm (301b08b):** `tools/release.py` dizini yazdıktan sonra iz adımını kendisi koşar. Aday 7221b80 taban çizgisi olarak kullanılmadı, BL-1.0 bu düzeltmeden sonra alındı.
 - **Doğrulama:** Geri alma denemesi yeni taban çizgisiyle tekrarlandı (DTF1-SCMR bölüm 6).
