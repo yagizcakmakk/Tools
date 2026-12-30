@@ -282,7 +282,7 @@ Her testte bobin akımı, aksi yazılmadıkça komutu bir çevrim sonra izler. Y
 | TC-LOOP-027 | HLR-FUE-017, HLR-SIG-007 | N | 60 koşu: bir algılayıcı son değerinde kalır ya da aşağı ya da yukarı kayar; rastgele kol | Motor RUN'da; N1, isteği ≤ %2 aşar; N1 ≥ %20 |
 | TC-LOOP-028 | HLR-SIG-010, HLR-FUE-014, HLR-FUE-017 | N | Bir PS3 algılayıcısı rölanti değerinde takılı; kalkış isteği; iki kanal için de | %98'e ≤ 30 s; oran sınırın ≤ 1,02 katı |
 | TC-LOOP-029 | HLR-FUE-005 | R | ASM-15'teki gürültünün iki katı; rölanti, seyir, kalkış, 30 s | Arıza yok, kanal değişmez, N1 hatası ≤ %0,5 |
-| TC-LOOP-030 | HLR-MOD-001, HLR-MOD-007 | R | Motor ACCEL modunda 1,6 – 3,0 %/s'lik ek bir frenle asılı kalır (8 koşu) | ABORT (asılı kaldı); starter ve ateşleme bir kez açılır, bir kez kapanır |
+| TC-LOOP-030 | HLR-MOD-001, HLR-MOD-007 | R | Motor ACCEL modunda 1,6 – 3,0 %/s'lik ek bir frenle asılı kalır (8 koşu) | ABORT (asılı kaldı); her aç/kapa komutu bir kez açılır, bir kez kapanır |
 
 ## 5. Analizle doğrulanan gereksinimler
 
@@ -291,6 +291,7 @@ Her testte bobin akımı, aksi yazılmadıkça komutu bir çevrim sonra izler. Y
 | HLR-GEN-003 (çalışma süresi) | Gerçek işlemci kartı yok; test yalnızca örnek alır, en uzun yolu göstermez | Nesne kodundaki en uzun yol ve QEMU'da sayılan komutlar: `reports/object.txt`; değerlendirme DTF1-SVR |
 | HLR-GEN-004 (bellek) | Bellek kullanımı statiktir; bağlayıcı ve derleyici tam değeri verir | `reports/target.txt` |
 | HLR-FUE-017 ve SYS-11 (tek arızada motor çalışır kalır) | Test edilir (TC-LOOP-007 … TC-LOOP-011, TC-LOOP-026, TC-LOOP-027). Ayrıca analiz edilir, çünkü testlerdeki koşu sayısı azdır | 10 000 koşuluk arıza kampanyası: `test/analysis/fault_campaign.c`, `reports/campaign.txt` |
+| HLR-MOD-001 (aç/kapa komutları) | Test edilir (TC-HLR-019, TC-LOOP-030). Ayrıca analiz edilir, çünkü tek tek girdilerle yapılan bir test, art arda açılıp kapanan bir komutu göstermez (PR-034) | Aynı kampanya her koşuda komutların kaç kez değiştiğini de sayar |
 | HLR-CHN-007 (iki kanalın birlikte kontrolü) | Test edilir (TC-HLR-045). Ayrıca analiz edilir, çünkü rastgele yürüyüş her geçişi garanti etmez | Bütün durumların ve geçişlerin taranması: `test/analysis/channel_states.c`, `reports/channels.txt` |
 
 ## 6. Değiştirilen testler ve nedenleri

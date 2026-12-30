@@ -12,10 +12,11 @@ Faults in flight that can be detected
 4000 runs with one random fault each, every fault in every channel at least 195 times: 0 failures
 Longest time with both channels in control 0 ms, without a channel in control 10 ms
 Largest final error of N1 after a fault of a channel, the CCDL or a valve driver: 0.05 %
+An on/off command of a channel changes at most 1 time(s) in a run
 
 One sensor wrong inside of its range
 ------------------------------------
-150 runs each. The engine keeps running and N1 stays at most 2 % above the demand
+150 runs each. The engine keeps running, no on/off command changes and N1 stays at most 2 % above the demand
   N1  stays at its value  N1 at most 0.01 % above the demand, smallest N1 25.2 %
   N1  drifts up           N1 at most 0.00 % above the demand, smallest N1 24.9 %
   N1  drifts down         N1 at most 1.70 % above the demand, smallest N1 25.4 %
@@ -60,3 +61,4 @@ Faults during the start
   run 2813: sensor 1 of channel A at 121 %, abort reason 7
   run 2894: sensor 0 of channel B at 122 %, abort reason 7
 3000 starts with one random fault, every fault in every channel at least 140 times: 11 given up safely, the others reached idle. Largest ITT 485 degC, 0 failures
+An on/off command of a channel changes at most 3 times in a start

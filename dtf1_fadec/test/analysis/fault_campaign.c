@@ -3,7 +3,8 @@
  * @brief Many closed loop runs with random faults and with engines that differ from the nominal one.
  *
  * The HLR tests TC-LOOP-003, 007, 008, 023, 026 and 027 hold a small part of these runs. This program shows that their results
- * do not depend on the few chosen points. It supports HLR-FUE-006, HLR-FUE-017 and HLR-CHN-010.
+ * do not depend on the few chosen points. It supports HLR-FUE-006, HLR-FUE-017, HLR-CHN-010 and HLR-MOD-001: a threshold that is
+ * exceeded again and again must not switch a command again and again (PR-034).
  *
  * Usage: fault_campaign engine | flight | range | lever | start
  * Exit code 0: all limits were kept.
@@ -22,6 +23,7 @@ static simulation_t sim;
 static uint32_t     randomState;
 static uint32_t     failureCount;
 static uint32_t     faultRuns[9][2]; /* Runs with every kind of fault in every channel */
+static uint32_t     commandChanges;  /* Largest number of changes of one on/off command in one run */
 
 /* Pseudo random number 0 .. count - 1 (splitmix32). A simple linear generator is not enough here: seeded for every run, some
  * combinations of channel and kind of fault never came */
@@ -68,6 +70,16 @@ static void fail(uint32_t run, const char *text)
 {
     failureCount++;
     printf("  run %u failed: %s\n", (unsigned)run, text);
+}
+
+/* No on/off command changes more often than allowed */
+static void checkCommands(uint32_t run, uint32_t changesMax)
+{
+    commandChanges = (sim.statistics.commandChanges > commandChanges) ? sim.statistics.commandChanges : commandChanges;
+    if (sim.statistics.commandChanges > changesMax)
+    {
+        fail(run, "a command goes on and off");
+    }
 }
 
 static void setSensorFault(uint32_t signal, uint32_t channel, float32_t value)
@@ -207,6 +219,7 @@ static void runFlight(void)
         simulationRun(&sim, 2000U);
         bothRun = (sim.statistics.bothRun > bothRun) ? sim.statistics.bothRun : bothRun;
         noneRun = (sim.statistics.noneRun > noneRun) ? sim.statistics.noneRun : noneRun;
+        checkCommands(run, 1U); /* The shut-off valve, when the other channel takes over */
         if (!isRunning())
         {
             fail(run, "engine stopped");
@@ -229,6 +242,7 @@ static void runFlight(void)
     printf("Longest time with both channels in control %u ms, without a channel in control %u ms\n", (unsigned)(bothRun * 10U),
            (unsigned)(noneRun * 10U));
     printf("Largest final error of N1 after a fault of a channel, the CCDL or a valve driver: %.2f %%\n", (double)deviation);
+    printf("An on/off command of a channel changes at most %u time(s) in a run\n", (unsigned)commandChanges);
 }
 
 /* One sensor stays inside of its range, but is wrong. The other one is healthy, so nobody knows which one is right */
@@ -240,7 +254,8 @@ static void runRange(void)
     static const float32_t   min[]   = {0.0F, 0.0F, -60.0F, 10.0F, -2.0F};
     static const float32_t   max[]   = {130.0F, 130.0F, 1200.0F, 2500.0F, 82.0F};
 
-    printf("%u runs each. The engine keeps running and N1 stays at most 2 %% above the demand\n", (unsigned)RANGE_RUNS);
+    printf("%u runs each. The engine keeps running, no on/off command changes and N1 stays at most 2 %% above the demand\n",
+           (unsigned)RANGE_RUNS);
     for (uint32_t variant = 0U; variant < (4U * SIGNAL_COUNT); variant++)
     {
         const uint32_t  signal = variant / 4U;
@@ -283,6 +298,7 @@ static void runRange(void)
             }
             above = fmaxf(above, sim.statistics.n1Max - demandOf(tla));
             n1Min = fminf(n1Min, sim.statistics.n1Min);
+            checkCommands(run, 0U);
             if (!isRunning())
             {
                 fail(run, "engine stopped");
@@ -301,7 +317,6 @@ static void runRange(void)
     }
 }
 
-/* One fault at a random time of the start. Either the engine reaches idle or the software gives up safely */
 /* The pilot pushes the lever at take-off so hard that both TLA sensors leave their good range (excluded by ASM-16). SYS-22: the
  * thrust comes back without a restart of the engine */
 static void runLever(void)
@@ -325,6 +340,7 @@ static void runLever(void)
             last = (sim.engine.n1 < 98.0F) ? i : last;
         }
         n1Min = sim.statistics.n1Min;
+        checkCommands(run, 0U);
         printf("  %4u ms: smallest N1 %5.1f %%, back at 98 %% %.1f s after the lever\n", (unsigned)(cycles[run] * 10U), (double)n1Min,
                (double)last / 100.0);
         if (!isRunning() || (sim.outputs[0].faults != 0U) || (last > 1000U))
@@ -334,6 +350,7 @@ static void runLever(void)
     }
 }
 
+/* One fault at a random time of the start. Either the engine reaches idle or the software gives up safely */
 static void runStart(void)
 {
     uint32_t  abortCount = 0U;
@@ -363,6 +380,7 @@ static void runStart(void)
         }
         simulationRun(&sim, 9100U);
         ittMax = fmaxf(ittMax, sim.statistics.ittMax);
+        checkCommands(run, 3U); /* The coil: on and off in its test, on after an overspeed */
         if (isRunning())
         {
             if (fabsf(sim.engine.n1 - 28.0F) > 5.0F)
@@ -396,6 +414,7 @@ static void runStart(void)
     printf("%u starts with one random fault, every fault in every channel at least %u times: %u given up safely, the others reached "
            "idle. Largest ITT %.0f degC, %u failures\n",
            (unsigned)START_RUNS, (unsigned)leastRuns(), (unsigned)abortCount, (double)ittMax, (unsigned)failureCount);
+    printf("An on/off command of a channel changes at most %u times in a start\n", (unsigned)commandChanges);
 }
 
 int main(int argc, char **argv)

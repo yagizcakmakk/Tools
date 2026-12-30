@@ -211,9 +211,30 @@ void simulationClearStatistics(simulation_t *sim)
     sim->both             = 0U;
     sim->none             = 0U;
     sim->lastActive       = simulationActiveChannel(sim);
+    memset(sim->commandChanges, 0, sizeof(sim->commandChanges));
 }
 
 #define KEEP_LARGER(variable, value) (variable) = ((value) > (variable)) ? (value) : (variable)
+
+static void countCommandChanges(simulation_t *sim)
+{
+    for (uint32_t c = 0U; c < 2U; c++)
+    {
+        const eecOutputs_t *outputs                 = &sim->outputs[c];
+        const bool          commands[COMMAND_COUNT] = {outputs->isFuelValveOpen, outputs->isIgnitionOn, outputs->isStarterOn,
+                                                       outputs->isOverspeedCoilOn};
+
+        for (uint32_t k = 0U; k < COMMAND_COUNT; k++)
+        {
+            if (commands[k] != sim->lastCommands[c][k])
+            {
+                sim->lastCommands[c][k] = commands[k];
+                sim->commandChanges[c][k]++;
+            }
+            KEEP_LARGER(sim->statistics.commandChanges, sim->commandChanges[c][k]);
+        }
+    }
+}
 
 static void updateStatistics(simulation_t *sim)
 {
@@ -226,6 +247,7 @@ static void updateStatistics(simulation_t *sim)
     KEEP_LARGER(statistics->n1Max, sim->engine.n1);
     KEEP_LARGER(statistics->n2Max, sim->engine.n2);
     KEEP_LARGER(statistics->ittMax, sim->engine.itt);
+    countCommandChanges(sim);
     sim->both = (active == 3U) ? (sim->both + 1U) : 0U;
     sim->none = (active == 2U) ? (sim->none + 1U) : 0U;
     KEEP_LARGER(statistics->bothRun, sim->both);

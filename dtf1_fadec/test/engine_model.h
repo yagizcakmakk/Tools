@@ -9,6 +9,8 @@
 
 #define CHANNEL_A 0U
 #define CHANNEL_B 1U
+/* On/off commands of a channel: shut-off valve, ignition, starter, overspeed coil */
+#define COMMAND_COUNT 4U
 
 /* State of the engine */
 typedef struct
@@ -56,6 +58,7 @@ typedef struct
     uint32_t  bothRun;     /* Longest run of cycles with both channels in control */
     uint32_t  noneRun;     /* Longest run of cycles without a channel in control */
     uint32_t  changes;     /* Changes of the channel in control */
+    uint32_t  commandChanges; /* Largest number of changes of one on/off command of one channel */
 } statistics_t;
 
 typedef struct
@@ -72,6 +75,8 @@ typedef struct
     uint32_t     both;        /* Current run of cycles with both channels in control */
     uint32_t     none;        /* Current run of cycles without a channel in control */
     uint32_t     lastActive;  /* Last channel that was in control alone */
+    bool         lastCommands[2][COMMAND_COUNT];   /* On/off commands of the last cycle */
+    uint32_t     commandChanges[2][COMMAND_COUNT]; /* Changes of every on/off command */
     uint32_t     random;      /* State of the noise generator */
     float32_t    samples[SIGNAL_COUNT][2]; /* Samples of the last cycle, the other channel gets them over the CCDL (ASM-04) */
 } simulation_t;

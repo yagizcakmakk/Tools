@@ -61,7 +61,7 @@ DC-14    channel_control.c  TC-HLR-047                         isLinkOk ? inputs
 DC-14    channel_control.c  TC-HLR-003 and 19 more             (ownData->health < inputs->crossData.health) -> (ownData->health > inputs->crossData.health)
 DC-15    engine_mode.c      TC-HLR-031 and 20 more             enterMode(state, crossData->mode); -> enterMode(state, state->mode);
 DC-16    eec_app.c          TC-HLR-050                         &inputs->crossData, signals[SIGNAL_ITT].value); -> &inputs->crossData, 0.0F);
-DC-17    eec_app.c          TC-HLR-001 and 18 more             {inputs->isMasterOn, -> {true,
+DC-17    eec_app.c          TC-HLR-001 and 17 more             {inputs->isMasterOn, -> {true,
 DC-18    eec_app.c          TC-HLR-021                                                                  isInControl, health == HEALTH_FAILED, ->                                          true, health == HEALTH_FAILED,
 DC-19    eec_app.c          TC-HLR-028 and 1 more              isInControl, health == HEALTH_FAILED, isTripped, -> isInControl, false, isTripped,
 DC-20    eec_app.c          TC-HLR-001 and 40 more             modeGetCommands(app->mode.mode) -> modeGetCommands(MODE_RUN)
