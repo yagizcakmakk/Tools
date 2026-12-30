@@ -26,7 +26,7 @@ Bütün ögelerin listesi, sürümleri ve SHA-256 özetleri DTF1-SCI'dedir. Bu d
 | BL-1.3 | 9b51aeb | Teslim: bütün veriler ve kanıtlar | REV-16, KG-5 | Yazılım BL-1.2 ile aynı: DTF1-AS-0102, sürüm 1.2.0. Yerini BL-1.4 aldı |
 | BL-1.4 | 277b550 | Teslim: bütün veriler ve kanıtlar | REV-17, KG-5 | Yazılım BL-1.2 ile aynı: DTF1-AS-0102, sürüm 1.2.0. Yerini BL-1.5 aldı |
 | BL-1.5 | 7b45794 | Teslim: bütün veriler ve kanıtlar | REV-18, REV-19, KG-5 | DTF1-AS-0103, sürüm 1.3.0. Yerini BL-1.6 aldı |
-| **BL-1.6** | Özeti taban çizgisinden sonra yazılır | Teslim: bütün veriler ve kanıtlar | REV-20, KG-5 | Yazılım BL-1.5 ile aynı: DTF1-AS-0103, sürüm 1.3.0 |
+| **BL-1.6** | 8d49971 | Teslim: bütün veriler ve kanıtlar | REV-20, KG-5 | Yazılım BL-1.5 ile aynı: DTF1-AS-0103, sürüm 1.3.0 |
 
 Taban çizgileri Git'te işleme özetiyle tanımlıdır, ayrı etiket konmadı.
 
@@ -89,6 +89,7 @@ BL-1.0'da 33 rapor vardı, 28'i kapalıydı; BL-1.1'de 35 ve 30, BL-1.2'de 36 ve
 | 8cd7e55 | 07:22 | İki arızayla yükselen itki, bilinen sınır olarak yazıldı | PR-041 |
 | 2218e4e | 07:23 | BL-1.6 adayı | – |
 | 7e7e4bc | 07:24 | Aynı sınırın rölantideki hali | PR-041 |
+| 8d49971 | 07:24 | BL-1.6 | – |
 
 ## 5. Değişiklik denetimi
 
@@ -105,7 +106,7 @@ BL-1.0'da 33 rapor vardı, 28'i kapalıydı; BL-1.1'de 35 ve 30, BL-1.2'de 36 ve
 |---|---|
 | Depo | GitHub, `yagizcakmakk/special`, dal `claude/project-thread-u07xfb`, klasör `dtf1_fadec/` |
 | İkinci kopya | Yok (PR-022) |
-| Geri alma denemesi | 7b45794 (BL-1.5), GitHub'dan boş bir klasöre alındı. 96 dosyanın özeti tuttu, yeniden yapılan kitaplık teslim edilenle bayt bayt aynı çıktı, hata ekleme dahil 17 doğrulama adımının hepsi geçti ve hiçbir dosyayı değiştirmedi. BL-1.3 ve BL-1.4 aynı denemeden, BL-1.0, BL-1.1 ve BL-1.2 ise bunun hata ekleme dışındaki adımlarından geçmişti; BL-1.0'dan önceki adayda (7221b80) deneme PR-033'ü bulmuştu |
+| Geri alma denemesi | 8d49971 (BL-1.6), GitHub'dan boş bir klasöre alındı. 96 dosyanın özeti tuttu, yeniden yapılan kitaplık teslim edilenle bayt bayt aynı çıktı, hata ekleme dışındaki 16 doğrulama adımının hepsi geçti ve hiçbir dosyayı değiştirmedi. Yazılımı ve testleri aynı olan BL-1.5, hata ekleme dahil 17 adımın hepsinden geçmişti; BL-1.3 ve BL-1.4 de 17 adımdan, BL-1.0, BL-1.1 ve BL-1.2 16 adımdan geçmişti. BL-1.0'dan önceki adayda (7221b80) deneme PR-033'ü bulmuştu |
 | Teslim edilen dosya | `delivery/libdtf1_as.a`, özeti DTF1-SCI bölüm 2'de |
 
 ## 7. Yükleme denetimi
