@@ -85,9 +85,10 @@ typedef enum
 /** Health of a channel. A smaller value is better */
 typedef enum
 {
-    HEALTH_GOOD     = 0, /**< No fault that affects control */
-    HEALTH_DEGRADED = 1, /**< Able to control, but less redundant than a good channel */
-    HEALTH_FAILED   = 2  /**< Not able to control the engine */
+    HEALTH_GOOD        = 0, /**< No fault that affects control */
+    HEALTH_DEGRADED    = 1, /**< Able to control, but less redundant than a good channel */
+    HEALTH_VALVE_FAULT = 2, /**< The fuel flow keeps its last value, better than an engine without control */
+    HEALTH_FAILED      = 3  /**< Not able to control the engine */
 } channelHealth_t;
 
 /** Data that the channels exchange over the CCDL in every cycle */

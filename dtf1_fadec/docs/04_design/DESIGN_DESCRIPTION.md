@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-SDD | 1.3 | 2026-12-30 | 11.10 | CC1 |
+| DTF1-SDD | 1.4 | 2026-12-30 | 11.10 | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -66,7 +66,7 @@ Oklar çağrı yönüdür. Çağrı yalnızca yukarıdan aşağıya gider, aynı
 flowchart TD
     S1["1. signalUpdate: 10 örnek → 5 sinyal"] --> S2["2. overspeedUpdate: ham N1, N2 → aşırı devir isteği"]
     S2 --> S3["3. collectFaults: arıza sözcüğü"]
-    S3 --> S4["4. channelFindHealth: GOOD, DEGRADED, FAILED"]
+    S3 --> S4["4. channelFindHealth: GOOD, DEGRADED, VALVE_FAULT, FAILED"]
     S4 --> S5["5. channelDecide: kontrolde mi?"]
     S5 --> S6{"Yedek ve karşı kanalı izliyor mu?"}
     S6 -- "evet" --> S7["6a. modeTrack: karşı kanalın modu ve nedeni"]
@@ -190,7 +190,7 @@ Sınamanın görmediği: solenoidin mekanik kısmı ve yakıtın gerçekten kesi
 
 - Aynı sağlıkta kontrol el değiştirmez (HLR-CHN-004). Sıkışan bir yakıt valfini iki kanal da görür; kontrol sürekli gidip gelseydi motor her geçişte bozulurdu.
 - "CCDL sağlam" iki yönü birden ister (`isReceiving`). Tek yönlü kopmada bir kanal hattı sağlam, diğeri kopuk sanar ve iki kanal birden kontrolde kalabilirdi.
-- Bu kararlar iki kanal için birlikte, ulaşılabilen 96 durumun ve 3456 geçişin hepsinde denetlendi (`test/analysis/channel_states.c`, sonuç: `reports/channels.txt`). CCDL sağlamken iki kanal hiçbir zaman birlikte kontrolde değildir. Her arıza ve her değişim altında birlikte kontrol en çok 3, kontrolsüzlük en çok 2 çevrim sürer.
+- Bu kararlar iki kanal için birlikte, ulaşılabilen 187 durumun ve 11 968 geçişin hepsinde denetlendi (`test/analysis/channel_states.c`, sonuç: `reports/channels.txt`). CCDL sağlamken iki kanal hiçbir zaman birlikte kontrolde değildir. Her arıza ve her değişim altında birlikte kontrol en çok 3, kontrolsüzlük en çok 2 çevrim sürer.
 
 ### 5.4 Mod makinesi
 
@@ -296,6 +296,7 @@ Gereksinimlerin bir bölümü, prototipte ya da arıza taramasında görülen bi
 | 19 | Gaz kolu durdurucunun ötesine itilirse iki motorun itkisi birden düşer | Eclipse 500 olayının incelenmesi (DTF1-RES bölüm 4) | ASM-16, sınır bölüm 8.2'de | PR-030 |
 | 20 | N2 %45 çevresinde asılı kalan çalıştırmada starter ve ateşleme 60 s içinde 2 242 kez açılıp kapandı | BL-1.0'ın yeniden okunması, ardından kapalı çevrim denemesi | HLR-MOD-001 (Tablo M-1), ASM-17 | PR-034 |
 | 21 | Çalışırken kapatılıp hemen yeniden açılan motor tutuştu, ama 10 s sonra "alev yok" diye durduruldu; starter %73'le dönen çekirdeğe devreye girdi | BL-1.1'in yeniden okunması, ardından kapalı çevrim denemesi | HLR-MOD-003, ASM-17 | PR-036 |
+| 22 | Bir kanalda algılayıcı, ardından kontroldeki diğer kanalda yakıt valfi arızası olunca kontrol değişmedi, itki gaz koluna yanıt vermedi | İki arızanın birlikte denenmesi (12 000 rastgele koşu) | SYS-11, HLR-CHN-001 (Tablo C-1) | PR-039 |
 
 ## 8. Sistem sürecine geri bildirim
 
@@ -312,7 +313,7 @@ Sistem güvenlik süreci bu gereksinimlerin arıza durumlarına etkisini değerl
 | HLR-FUE-018 | Yavaşlamada N1 isteğin en çok %1 altına iner | Alev sönme sınırına uzaklığı korur |
 | HLR-CHN-004 | Aynı sağlıkta kontrol el değiştirmez | Sürekli geçişi önler |
 | HLR-CHN-009 | Yedek kanal, izleyecek kanal yokken kendi moduyla sürer | Kontrol devrinde motor durmaz |
-| HLR-CHN-011 | Valf arızası OFF'a kadar saklanır | Kanal o uçuşta DEGRADED kalır |
+| HLR-CHN-011 | Valf arızası OFF'a kadar saklanır | Kanal o uçuşta VALVE_FAULT kalır, kontrolü yalnızca diğer kanal FAILED olursa geri alır |
 | HLR-CHN-012 | Devralan kanalda aşama süresi baştan başlar | Çalıştırma en çok bir aşama kadar uzar, ITT sınırı geçerlidir |
 | HLR-CHN-014 | Yedek kanal, izleyecek kanal yokken son yakıt değerini korur; anlamsız değeri sınırlar | Çift arızada kısa süreli itki değişimi (8.2, 9) |
 
@@ -340,12 +341,12 @@ Sistem güvenlik süreci bu gereksinimlerin arıza durumlarına etkisini değerl
 
 | Kaynak | Sınır (HLR-GEN-003, 004) | Bu sürüm | Yöntem |
 |---|---|---|---|
-| Program belleği | 16 384 bayt | 3 116 bayt | `arm-none-eabi-size` |
+| Program belleği | 16 384 bayt | 3 124 bayt | `arm-none-eabi-size` |
 | Veri belleği (kanal başına) | 1 024 bayt | 356 bayt | Yapıların boyu: durum 232, girdi 100, çıktı 24 |
 | Yığın | 1 024 bayt | 192 bayt | `-fstack-usage` ve çağrı ağacı |
-| Süre | 50 µs | en çok 2 336 komut, yaklaşık 7 µs (**tahmin**) | Nesne kodundan hesaplanan en uzun yol |
+| Süre | 50 µs | en çok 2 338 komut, yaklaşık 7 µs (**tahmin**) | Nesne kodundan hesaplanan en uzun yol |
 
-Süre tahmini komut başına ortalama 3 işlemci çevrimi ve 996 MHz varsayar: 2 336 × 3 / 996 MHz = 7,0 µs. Kartta ölçülmedi (açık). Testlerde görülen en büyük değer 1 745 komuttur. Döngülerin hepsi sabit sınırlıdır; en uzun yol bu sınırlarla hesaplanır (`reports/object.txt`).
+Süre tahmini komut başına ortalama 3 işlemci çevrimi ve 996 MHz varsayar: 2 338 × 3 / 996 MHz = 7,0 µs. Kartta ölçülmedi (açık). Testlerde görülen en büyük değer 1 747 komuttur. Döngülerin hepsi sabit sınırlıdır; en uzun yol bu sınırlarla hesaplanır (`reports/object.txt`).
 
 ## 10. Mimariyle karşılanan üst seviye gereksinimler
 

@@ -6,8 +6,10 @@
 
 /** Faults of HEALTH_FAILED: platform, N1 lost, N2 lost */
 #define FAILED_FAULTS (0x00400C00U)
-/** Faults of HEALTH_DEGRADED: fuel valve, own sensors */
-#define DEGRADED_FAULTS (0x00800155U)
+/** Fault of HEALTH_VALVE_FAULT: fuel valve */
+#define VALVE_FAULT (0x00800000U)
+/** Faults of HEALTH_DEGRADED: own sensors. The other channel sends the samples of its sensors, so this channel can still control */
+#define DEGRADED_FAULTS (0x00000155U)
 
 channelHealth_t channelFindHealth(uint32_t faults)
 {
@@ -17,6 +19,10 @@ channelHealth_t channelFindHealth(uint32_t faults)
     if ((faults & FAILED_FAULTS) != 0U)
     {
         health = HEALTH_FAILED;
+    }
+    else if ((faults & VALVE_FAULT) != 0U)
+    {
+        health = HEALTH_VALVE_FAULT;
     }
     else if ((faults & DEGRADED_FAULTS) != 0U)
     {

@@ -796,7 +796,7 @@ static void TC_HLR_030(void)
     for (uint32_t i = 0U; i < 9U; i++)
     {
         goToCruise();
-        in.crossData.health = HEALTH_DEGRADED; /* This channel stays in control */
+        in.crossData.health = HEALTH_VALVE_FAULT; /* This channel stays in control */
         if (i < SIGNAL_COUNT)
         {
             in.sensors[i][SENSOR_OWN].isValid = false;
@@ -1046,9 +1046,12 @@ static void TC_HLR_040(void)
         CHECK(out.ownData.health == HEALTH_DEGRADED);
     }
     goToCruise();
+    in.sensors[SIGNAL_TLA][SENSOR_OWN].isValid = false;
+    step(5U);
+    CHECK(out.ownData.health == HEALTH_DEGRADED);
     in.isFuelValveOk = false;
     step(1U);
-    CHECK(out.ownData.health == HEALTH_DEGRADED);
+    CHECK(out.ownData.health == HEALTH_VALVE_FAULT);
     in.isPlatformOk = false;
     step(1U);
     CHECK(out.ownData.health == HEALTH_FAILED);
@@ -1066,7 +1069,7 @@ static void TC_HLR_041(void)
     step(1U);
     in.isFuelValveOk = true;
     step(1000U);
-    CHECK((out.faults == BIT(23U)) && (out.ownData.health == HEALTH_DEGRADED));
+    CHECK((out.faults == BIT(23U)) && (out.ownData.health == HEALTH_VALVE_FAULT));
     in.isMasterOn = false;
     step(2U);
     CHECK(out.faults == 0U);
@@ -1149,7 +1152,8 @@ static bool isActive(const pair_t *pair, uint32_t channel)
     return pair->data[channel].isInControl;
 }
 
-/* One cycle of both channels. input: health of A (0 .. 2), health of B, reception of A, reception of B */
+/* One cycle of both channels. input: health of A (0 HEALTH_GOOD, 1 HEALTH_VALVE_FAULT, 2 HEALTH_FAILED), health of B, reception of A,
+ * reception of B. HEALTH_DEGRADED needs a faulty sensor, which stays faulty, so it cannot change in every cycle */
 static void stepPair(pair_t *pair, uint32_t input)
 {
     const uint32_t health[2]      = {input % 3U, (input / 3U) % 3U};
@@ -1158,7 +1162,7 @@ static void stepPair(pair_t *pair, uint32_t input)
 
     for (uint32_t c = 0U; c < 2U; c++)
     {
-        /* The fuel valve stands for HEALTH_DEGRADED, the platform for HEALTH_FAILED. In MODE_OFF neither is stored */
+        /* In MODE_OFF neither of the two faults is stored */
         in.isFuelValveOk    = (health[c] != 1U);
         in.isPlatformOk     = (health[c] != 2U);
         in.isCrossDataValid = isReceiving[c];
@@ -1169,6 +1173,12 @@ static void stepPair(pair_t *pair, uint32_t input)
     }
     pair->data[0] = data[0];
     pair->data[1] = data[1];
+}
+
+/* Number of the health in stepPair() */
+static uint32_t healthNumber(channelHealth_t health)
+{
+    return (health == HEALTH_GOOD) ? 0U : ((health == HEALTH_VALVE_FAULT) ? 1U : 2U);
 }
 
 static void TC_HLR_045(void)
@@ -1221,7 +1231,7 @@ static void TC_HLR_045(void)
             noneRunMax = (noneRun[c] > noneRunMax) ? noneRun[c] : noneRunMax;
             isFailedOff = isFailedOff && !(isFailed && isActive(&pair, c));
         }
-        state = (uint32_t)pair.data[0].health + (3U * (uint32_t)pair.data[1].health) + (isActive(&pair, 0U) ? 9U : 0U)
+        state = healthNumber(pair.data[0].health) + (3U * healthNumber(pair.data[1].health)) + (isActive(&pair, 0U) ? 9U : 0U)
                 + (isActive(&pair, 1U) ? 18U : 0U) + (pair.data[0].isReceiving ? 36U : 0U) + (pair.data[1].isReceiving ? 72U : 0U);
         stateCount += isSeen[state] ? 0U : 1U;
         isSeen[state] = true;
@@ -1230,7 +1240,8 @@ static void TC_HLR_045(void)
     CHECK(isFailedOff);
     CHECK(bothRunMax <= 3U);
     CHECK(noneRunMax <= 2U);
-    /* 96 states can be reached (test/analysis/channel_states.c), the random walk has to visit all of them */
+    /* 96 states can be reached without HEALTH_DEGRADED, the random walk has to visit all of them. test/analysis/channel_states.c
+     * checks all states with all four values of the health */
     CHECK(stateCount == 96U);
 }
 

@@ -24,10 +24,10 @@ static void TC_CHANNEL_001(void)
     for (uint32_t bit = 0U; bit < 24U; bit++)
     {
         const bool isFailed   = (bit == 10U) || (bit == 11U) || (bit == 22U);
-        const bool isDegraded = ((bit <= 8U) && ((bit % 2U) == 0U)) || (bit == 23U);
+        const bool isDegraded = (bit <= 8U) && ((bit % 2U) == 0U);
+        const channelHealth_t health = isFailed ? HEALTH_FAILED : (isDegraded ? HEALTH_DEGRADED : HEALTH_GOOD);
 
-        CHECK(channelFindHealth((uint32_t)1U << bit)
-              == (isFailed ? HEALTH_FAILED : (isDegraded ? HEALTH_DEGRADED : HEALTH_GOOD)));
+        CHECK(channelFindHealth((uint32_t)1U << bit) == ((bit == 23U) ? HEALTH_VALVE_FAULT : health));
     }
 }
 
@@ -36,13 +36,16 @@ static void TC_CHANNEL_002(void)
     /* HEALTH_FAILED wins */
     CHECK(channelFindHealth(0x00800555U) == HEALTH_FAILED);
     CHECK(channelFindHealth(0x00C00000U) == HEALTH_FAILED);
+    /* The fuel valve is worse than all own sensors together */
+    CHECK(channelFindHealth(0x00800155U) == HEALTH_VALVE_FAULT);
+    CHECK(channelFindHealth(0x00000155U) == HEALTH_DEGRADED);
     /* All bits without influence */
     CHECK(channelFindHealth(0x003FF2AAU) == HEALTH_GOOD);
 }
 
 static void TC_CHANNEL_003(void)
 {
-    for (uint32_t i = 0U; i < 48U; i++)
+    for (uint32_t i = 0U; i < 64U; i++)
     {
         const bool            isLinkOk = (i & 1U) != 0U;
         const bool            isOwn    = (i & 2U) != 0U;
@@ -79,6 +82,9 @@ static void TC_CHANNEL_005(void)
         CHECK(decide(isA, true, HEALTH_GOOD, HEALTH_FAILED, isOwn, isOther));
         CHECK(decide(isA, true, HEALTH_DEGRADED, HEALTH_FAILED, isOwn, isOther));
         CHECK(!decide(isA, true, HEALTH_DEGRADED, HEALTH_GOOD, isOwn, isOther));
+        CHECK(decide(isA, true, HEALTH_DEGRADED, HEALTH_VALVE_FAULT, isOwn, isOther));
+        CHECK(decide(isA, true, HEALTH_VALVE_FAULT, HEALTH_FAILED, isOwn, isOther));
+        CHECK(!decide(isA, true, HEALTH_VALVE_FAULT, HEALTH_DEGRADED, isOwn, isOther));
     }
 }
 
@@ -93,14 +99,16 @@ static void TC_CHANNEL_006(void)
     CHECK(!decide(false, true, HEALTH_GOOD, HEALTH_GOOD, false, true));
     CHECK(decide(false, true, HEALTH_GOOD, HEALTH_GOOD, true, false));
     CHECK(!decide(false, true, HEALTH_DEGRADED, HEALTH_DEGRADED, true, true));
+    CHECK(decide(false, true, HEALTH_VALVE_FAULT, HEALTH_VALVE_FAULT, true, false));
+    CHECK(!decide(true, true, HEALTH_VALVE_FAULT, HEALTH_VALVE_FAULT, false, true));
 }
 
 static void TC_CHANNEL_007(void)
 {
     /* CCDL not in order: the wired discrete counts, the health of the other channel is not known */
-    static const channelHealth_t healths[] = {HEALTH_GOOD, HEALTH_DEGRADED, HEALTH_FAILED};
+    static const channelHealth_t healths[] = {HEALTH_GOOD, HEALTH_DEGRADED, HEALTH_VALVE_FAULT, HEALTH_FAILED};
 
-    for (uint32_t i = 0U; i < 3U; i++)
+    for (uint32_t i = 0U; i < 4U; i++)
     {
         CHECK(decide(true, false, HEALTH_DEGRADED, healths[i], false, false));
         CHECK(!decide(true, false, HEALTH_DEGRADED, healths[i], false, true));

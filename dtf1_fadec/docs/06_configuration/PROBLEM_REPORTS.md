@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-PR | 1.4 | 2026-12-30 | 11.17 | CC2 |
+| DTF1-PR | 1.5 | 2026-12-30 | 11.17 | CC2 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -52,13 +52,15 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 | PR-036 | Kapatılıp hemen yeniden açılan motor tutuşuyor, ama 10 s sonra durduruluyor | Functional | BL-1.1'in yeniden okunması (REV-14) | Kapalı |
 | PR-037 | Kampanya, sağlam motorda pilotun kullanımını denemiyor | Life-cycle data | PR-036'nın nedeninin incelenmesi (REV-16) | Kapalı |
 | PR-038 | Uçuşta yeniden çalıştırmayı engelleyen algılayıcı arızası işletme kısıtlarında yok | Life-cycle data | Arıza ile rastgele kullanımın birlikte denenmesi (REV-17) | Kapalı |
+| PR-039 | Bir kanalda algılayıcı, sonra diğerinde yakıt valfi arızası olunca itki gaz koluna yanıt vermiyor | Significant | İki arızanın birlikte denenmesi (REV-18) | Kapalı |
+| PR-040 | Bu dokümandaki sınıf sayıları PR-036'dan beri eski | Life-cycle data | PR-039'un yazılması | Kapalı |
 
 | Sınıf | Toplam | Açık |
 |---|---|---|
-| Significant | 4 | 0 |
-| Functional | 4 | 0 |
+| Significant | 5 | 0 |
+| Functional | 5 | 0 |
 | Process | 9 | 5 |
-| Life-cycle data | 18 | 0 |
+| Life-cycle data | 21 | 0 |
 
 ## 2. Raporlar
 
@@ -374,3 +376,20 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 - **Neden:** Sınırlar, yerde duran motor düşünülerek yazılmıştı. Kampanya bir arıza ile yeniden çalıştırmayı birlikte denemiyordu.
 - **Çözüm (d374fd1):** İki sınır ve işletme kısıtları tamamlandı, kampanyaya `both` bölümü eklendi. Yazılım değiştirilmedi: hangi algılayıcının doğru olduğu bilinemez, yanlış bir N2 ile çalıştırma yakıtı duran motora verebilir. Uçuşta yeniden çalıştırma güvenlik analizinde zorunlu görülürse HLR-MOD-003 ve HLR-OSP-002 değişmelidir (PR-021).
 - **Doğrulama:** 10 000 çalıştırmada çalışan motor hiç durmadı. Başlamayan ve kesilen bütün son çalıştırmalar sınır 6 ya da 7 ile açıklandı.
+
+### PR-039 Bir kanalda algılayıcı, sonra diğerinde yakıt valfi arızası olunca itki gaz koluna yanıt vermiyor
+
+- **Etkilenen veri:** DTF1-SYS (SYS-11), DTF1-SRD (Tablo C-1), `source/channel_control.c`, `source/eec_types.h` (277b550, BL-1.4).
+- **Belirti:** A kanalının bir algılayıcısı arızalanınca kontrol B'ye geçiyor. Ardından B'nin yakıt valfi sürücüsü de arızalanırsa kontrol B'de kalıyor. Valf sürülemediği için yakıt değişmiyor: gaz kolu 60 dereceden 20, 78 ve 0 dereceye götürüldüğünde N1 %88'de kaldı. Yakıt düşükken donarsa motor sönüyor. Oysa A, eksik örneği B'den alarak motoru kontrol edebilirdi.
+- **Neden:** Tablo C-1, algılayıcı arızası ile yakıt valfi arızasını aynı derecede (DEGRADED) sayıyordu. Sağlıklar eşitse kontrol değişmez (HLR-CHN-004). Sistem gereksinimi yalnızca tek arızayı anlatıyordu, testler de öyleydi.
+- **Etki analizi (DTF1-TRACE):** SYS-11 → HLR-CHN-001 → LLR-CHANNEL-001 → `channelFindHealth` → TC-CHANNEL-001, 002, TC-HLR-040, 041. Sınıfı *Significant*: iki arıza gerekir ve ana anahtar motoru yine kapatır, ama ilk arıza (tek algılayıcı) uçuşta fark edilmeden taşınabilir ve sonuç FC-3 ya da FC-4'tür.
+- **Çözüm (PR-039'un işlemesi):** Yakıt valfi arızası, DEGRADED ile FAILED arasında ayrı bir derece oldu (VALVE_FAULT). SYS-11'e bu durum yazıldı.
+- **Doğrulama:** TC-LOOP-032 beş sinyali ve iki kanalı dener, BL-1.4'ün koduyla başarısız olur. İki kanalın bütün durumları dört dereceyle yeniden tarandı. Algılayıcı ile yakıt valfinin birlikte arızalandığı 1 644 rastgele koşunun 5'inde motor duruyordu, şimdi hiçbirinde durmuyor.
+
+### PR-040 Bu dokümandaki sınıf sayıları PR-036'dan beri eski
+
+- **Etkilenen veri:** DTF1-PR bölüm 1, ikinci tablo (400c24d, 9b51aeb, 277b550).
+- **Belirti:** Tablo 35 raporu sayıyordu, liste ise 36, 37 ve 38 rapor içeriyordu. DTF1-SCMR ve DTF1-SAS'taki sayılar doğruydu.
+- **Neden:** Tablo elle yazılır ve hiçbir betik denetlemiyordu.
+- **Çözüm (PR-039'un işlemesi):** Sayılar düzeltildi. `tools/release.py --check` artık DTF1-PR ve DTF1-SCMR'deki sayıları rapor listesiyle karşılaştırır.
+- **Doğrulama:** Yeni denetim, eski tabloyla başarısız olur.

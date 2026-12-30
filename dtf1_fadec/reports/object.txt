@@ -3,19 +3,20 @@ The code of the objects with and without debug information is the same.
 
 Conditional branches: address in the function, source line, outcomes in the LLR tests on QEMU
 
-channelFindHealth  +004 bne.n   channel_control.c:17           both     if ((faults & FAILED_FAULTS) != 0U)
-channelFindHealth  +00a bne.n   channel_control.c:21           both     else if ((faults & DEGRADED_FAULTS) != 0U)
-channelDecide      +006 cbz     channel_control.c:35           both     const bool isLinkOk = inputs->isCrossDataValid && inputs->crossData.isReceiving; /* CCDL works in both directions @range false, true */
-channelDecide      +00c cbz     channel_control.c:35           both     const bool isLinkOk = inputs->isCrossDataValid && inputs->crossData.isReceiving; /* CCDL works in both directions @range false, true */
-channelDecide      +010 beq.n   channel_control.c:40           both     if (health == HEALTH_FAILED)
-channelDecide      +01a beq.n   channel_control.c:45           both     else if (isLinkOk && (ownData->health != inputs->crossData.health))
-channelDecide      +028 beq.n   channel_control.c:40           both     if (health == HEALTH_FAILED)
-channelDecide      +02e cbz     channel_control.c:50           both     else if (isChannelA)
-channelDecide      +034 beq.n   channel_control.c:53           both     isActive = ownData->isInControl || (!isOtherActive);
-channelDecide      +036 cbnz    channel_control.c:53           both     isActive = ownData->isInControl || (!isOtherActive);
-channelDecide      +05c bne.n   channel_control.c:50           both     else if (isChannelA)
-channelDecide      +062 bne.n   channel_control.c:58           both     isActive = ownData->isInControl && (!isOtherActive);
-channelDecide      +066 beq.n   channel_control.c:58           both     isActive = ownData->isInControl && (!isOtherActive);
+channelFindHealth  +004 bne.n   channel_control.c:19           both     if ((faults & FAILED_FAULTS) != 0U)
+channelFindHealth  +00a bne.n   channel_control.c:23           both     else if ((faults & VALVE_FAULT) != 0U)
+channelFindHealth  +012 bne.n   channel_control.c:27           both     else if ((faults & DEGRADED_FAULTS) != 0U)
+channelDecide      +006 cbz     channel_control.c:41           both     const bool isLinkOk = inputs->isCrossDataValid && inputs->crossData.isReceiving; /* CCDL works in both directions @range false, true */
+channelDecide      +00c cbz     channel_control.c:41           both     const bool isLinkOk = inputs->isCrossDataValid && inputs->crossData.isReceiving; /* CCDL works in both directions @range false, true */
+channelDecide      +010 beq.n   channel_control.c:46           both     if (health == HEALTH_FAILED)
+channelDecide      +01a beq.n   channel_control.c:51           both     else if (isLinkOk && (ownData->health != inputs->crossData.health))
+channelDecide      +028 beq.n   channel_control.c:46           both     if (health == HEALTH_FAILED)
+channelDecide      +02e cbz     channel_control.c:56           both     else if (isChannelA)
+channelDecide      +034 beq.n   channel_control.c:59           both     isActive = ownData->isInControl || (!isOtherActive);
+channelDecide      +036 cbnz    channel_control.c:59           both     isActive = ownData->isInControl || (!isOtherActive);
+channelDecide      +05c bne.n   channel_control.c:56           both     else if (isChannelA)
+channelDecide      +062 bne.n   channel_control.c:64           both     isActive = ownData->isInControl && (!isOtherActive);
+channelDecide      +066 beq.n   channel_control.c:64           both     isActive = ownData->isInControl && (!isOtherActive);
 eecAppStep         +036 bls.n   eec_app.c:31                   both     && (!app->overspeed.isTestPassed);
 eecAppStep         +03c cbnz    eec_app.c:31                   both     && (!app->overspeed.isTestPassed);
 eecAppStep         +042 cbnz    eec_app.c:39                   both     if (!inputs->isFuelValveOk)
@@ -130,7 +131,7 @@ modeUpdate         +06a engine_mode.c:108  5 of 5
 
 Comparison results that are stored without a branch (IT blocks): address in the function, source line
 
-channelDecide      +01e ite   channel_control.c:48  isActive = (ownData->health < inputs->crossData.health);
+channelDecide      +01e ite   channel_control.c:54  isActive = (ownData->health < inputs->crossData.health);
 eecAppStep         +1ca ite   eec_app.c:104  isInControl, health == HEALTH_FAILED, isTripped, app->overspeed.isTestPassed};
 eecAppStep         +224 ite   eec_app.c:104  isInControl, health == HEALTH_FAILED, isTripped, app->overspeed.isTestPassed};
 modeUpdate         +0ba ite   engine_mode.c:118  runStartPhase(state, itt, &crankPhase, n2 >= N2_LIGHT);
@@ -138,15 +139,15 @@ modeUpdate         +0e2 ite   engine_mode.c:123  runStartPhase(state, itt, &ligh
 modeUpdate         +0fe ite   engine_mode.c:128  runStartPhase(state, itt, &accelPhase, n2 >= N2_RUN);
 signalUpdate       +098 ite   signal_select.c:100  state->value = ((own > cross) == limits->isHighSelected) ? own : cross;
 
-996 instructions, 0 not executed by the LLR tests
-120 conditional branches, 120 with both outcomes
+1000 instructions, 0 not executed by the LLR tests
+121 conditional branches, 121 with both outcomes
 
-Longest path of one eecAppStep call, calculated from the object code: 2336 instructions
+Longest path of one eecAppStep call, calculated from the object code: 2338 instructions
 Longest path of eecAppInit: 121 instructions
 Loops: signalInit 5 x 12; signalUpdate 5 x 222; overspeedUpdate 2 x 49; interpolate 5 x 22; eecAppStep 5 x 33
 Loop limits: SENSOR_COUNT = 2, SIGNAL_COUNT = 5, SPOOL_COUNT = 2, count = 5
 
 LLR tests: 6090 calls of eecAppStep, at most 1722 instructions in one call
-HLR tests: 5531738 calls of eecAppStep, at most 1745 instructions in one call
+HLR tests: 5747743 calls of eecAppStep, at most 1747 instructions in one call
 
 0 findings

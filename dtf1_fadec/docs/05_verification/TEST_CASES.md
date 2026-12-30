@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-SVCP | 1.4 | 2026-12-30 | 11.13 | CC1 |
+| DTF1-SVCP | 1.5 | 2026-12-30 | 11.13 | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -148,13 +148,13 @@ Kullanılmaması gereken bilgi kaynağı (CCDL ya da kablolu bit) her durumda te
 
 | Test durumu | Gereksinim | Tür | Girdiler | Beklenen sonuç |
 |---|---|---|---|---|
-| TC-CHANNEL-001 | LLR-CHANNEL-001 | N | Arıza yok; 24 bitin her biri tek başına | 10, 11, 22 FAILED; 0, 2, 4, 6, 8, 23 DEGRADED; diğerleri GOOD |
-| TC-CHANNEL-002 | LLR-CHANNEL-001 | N | FAILED ve DEGRADED bitleri birlikte; etkisiz bütün bitler | FAILED; GOOD |
-| TC-CHANNEL-003 | LLR-CHANNEL-003 | N | Sağlık FAILED, diğer girdilerin 48 birleşimi | Kontrolde değil |
+| TC-CHANNEL-001 | LLR-CHANNEL-001 | N | Arıza yok; 24 bitin her biri tek başına | 10, 11, 22 FAILED; 23 VALVE_FAULT; 0, 2, 4, 6, 8 DEGRADED; diğerleri GOOD |
+| TC-CHANNEL-002 | LLR-CHANNEL-001 | N | FAILED ile diğer bitler; yakıt valfi ile kendi algılayıcılarının hepsi; yalnızca bu algılayıcılar; etkisiz bütün bitler | FAILED; VALVE_FAULT; DEGRADED; GOOD |
+| TC-CHANNEL-003 | LLR-CHANNEL-003 | N | Sağlık FAILED, diğer girdilerin 64 birleşimi | Kontrolde değil |
 | TC-CHANNEL-004 | LLR-CHANNEL-003, LLR-CHANNEL-004 | N | Önceki çevrimin sağlığı GOOD, bu çevrimin GOOD ve FAILED | Kontrolde; kontrolde değil |
-| TC-CHANNEL-005 | LLR-CHANNEL-004 | N | CCDL sağlam, sağlıklar farklı: 4 çift, kontrol bilgilerinin ve kanalın 8 birleşimi | Sağlığı iyi olan kontrolde |
+| TC-CHANNEL-005 | LLR-CHANNEL-004 | N | CCDL sağlam, sağlıklar farklı: 7 çift, kontrol bilgilerinin ve kanalın 8 birleşimi | Sağlığı iyi olan kontrolde |
 | TC-CHANNEL-006 | LLR-CHANNEL-005, LLR-CHANNEL-006 | N | CCDL sağlam, sağlıklar aynı: iki kanal için dört kontrol birleşimi | A: kontroldeyse ya da kimse yoksa; B: kontroldeyse ve A değilse |
-| TC-CHANNEL-007 | LLR-CHANNEL-002, LLR-CHANNEL-005, LLR-CHANNEL-007 | N | CCDL yok; iki kanal, karşı sağlığın üç değeri, dört kontrol birleşimi | A: kontroldeyse ya da karşı yoksa; B: yalnızca karşı yoksa. Karşı sağlık etkisiz |
+| TC-CHANNEL-007 | LLR-CHANNEL-002, LLR-CHANNEL-005, LLR-CHANNEL-007 | N | CCDL yok; iki kanal, karşı sağlığın dört değeri, dört kontrol birleşimi | A: kontroldeyse ya da karşı yoksa; B: yalnızca karşı yoksa. Karşı sağlık etkisiz |
 | TC-CHANNEL-008 | LLR-CHANNEL-002, LLR-CHANNEL-007 | R | Tek yönlü hat: bu kanal alıyor, karşı kanal alamıyor; kendi sağlığı daha iyi | Daha iyi sağlık kontrol vermez, kablolu bit geçerlidir |
 
 ### 3.7 eec_app (`test/test_app.c`)
@@ -232,7 +232,7 @@ Her testte bobin akımı, aksi yazılmadıkça komutu bir çevrim sonra izler. Y
 | TC-HLR-037 | HLR-FUE-013 | N | RUN; ITT kayıp (son değer 1000), TLA 78; N1 84 ve 86; TLA 50, N1 79 | N1 %85'e göre kontrol edilir; küçük istek normal; ITT sınırı etkisiz |
 | TC-HLR-038 | HLR-FUE-014, HLR-SIG-010 | N | RUN; PS3 kayıp: iki algılayıcı geçersiz ya da 51 kPa farklı; istek %100 | Artış 1 kg/h; yakıt PS3 sınırının üstüne çıkar; küçük artış ve azalma etkilenmez |
 | TC-HLR-039 | HLR-FUE-015 | N | RUN; TLA kayıp; N1 29 ve 27 | Yakıt azalır; artar: istek %28 |
-| TC-HLR-040 | HLR-CHN-001 | N | Seyir; her sinyalde karşı, kendi, iki algılayıcı arızalı; yakıt valfi; platform; CCDL | Tablo C-1: GOOD, DEGRADED; N1 ve N2 kaybında ve platform arızasında FAILED |
+| TC-HLR-040 | HLR-CHN-001 | N | Seyir; her sinyalde karşı, kendi, iki algılayıcı arızalı; kendi TLA algılayıcısı, sonra yakıt valfi, sonra platform; CCDL | Tablo C-1: GOOD, DEGRADED; valfte VALVE_FAULT; N1 ve N2 kaybında ve platform arızasında FAILED |
 | TC-HLR-041 | HLR-CHN-011 | N | Seyir; yakıt valfi arızası 1 çevrim, sonra 1000 çevrim yok; OFF | Arıza OFF'a kadar kalır |
 | TC-HLR-042 | HLR-CHN-008, HLR-CHN-009, HLR-CHN-014, HLR-STA-002 | R | Yedek kanal: karşı mod ACCEL, yakıt 77, NaN, 1000; sonra CCDL kesilir | Mod ve yakıt (77, 0, 600) izlenir; komutlar kapalı; CCDL yokken kendi modu RUN ve son yakıt |
 | TC-HLR-043 | HLR-STA-004 | N | Seyir; CCDL sağlam, sonra kesik | Gönderilen sağlık, mod, yakıt, kontrol ve alım bilgisi doğru; alım bilgisi false olur |
@@ -284,6 +284,7 @@ Her testte bobin akımı, aksi yazılmadıkça komutu bir çevrim sonra izler. Y
 | TC-LOOP-029 | HLR-FUE-005 | R | ASM-15'teki gürültünün iki katı; rölanti, seyir, kalkış, 30 s | Arıza yok, kanal değişmez, N1 hatası ≤ %0,5 |
 | TC-LOOP-030 | HLR-MOD-001, HLR-MOD-007 | R | Motor ACCEL modunda 1,6 – 3,0 %/s'lik ek bir frenle asılı kalır (8 koşu) | ABORT (asılı kaldı); her aç/kapa komutu bir kez açılır, bir kez kapanır |
 | TC-LOOP-031 | HLR-MOD-003, HLR-MOD-006 | R | Ana anahtar 10 ms – 10 s kapatılıp açılır: beş gaz kolu açısında çalışan motorda (35 koşu), çalıştırmanın üç anında (21 koşu). Çalışan motorda iki kanal aynı anda yeniden başlar (5 koşu) | 25 s içinde RUN, ABORT yok; starter N2 > %50 iken devreye girmez |
+| TC-LOOP-032 | HLR-CHN-001, HLR-CHN-003, HLR-CHN-010 | R | 60 derecede seyir; bir kanalın bir algılayıcısı, 5 s sonra diğer kanalın yakıt valfi sürücüsü arızalanır (5 sinyal, 2 kanal); 20 s sonra kol 20 dereceye çekilir | Algılayıcısı arızalı kanal devralır, tek kanal değişimi, N1 en çok %1 değişir; ardından N1 kolu izler: %50 ±1 |
 
 ## 5. Analizle doğrulanan gereksinimler
 
@@ -319,6 +320,9 @@ SVP 5.4'e göre bir testin beklenen sonucu yalnızca gereksinim değiştiğinde 
 | TC-LOOP-030 | Yeni | Tablo M-1 değişti (PR-034) |
 | TC-MODE-003, TC-HLR-021 | ITT ve N2 sınırları da denenir | HLR-MOD-003 ve LLR-MODE-003 değişti (PR-036) |
 | TC-LOOP-031 | Yeni | HLR-MOD-003 değişti (PR-036) |
+| TC-LOOP-032 | Yeni | Tablo C-1 değişti (PR-039) |
+| TC-CHANNEL-001 – 003, 005 – 007, TC-HLR-040, 041 | Beklenen değer ve yeni sağlık değeri | Tablo C-1 değişti (PR-039) |
+| TC-HLR-030, TC-HLR-045 | Ön koşul: karşı kanalın sağlığı; rastgele yürüyüşte yakıt valfinin yeri | Yakıt valfi arızası artık ayrı bir derecedir (PR-039) |
 
 Eksik ya da zayıf bulunan ve güçlendirilen testler (gereksinim aynı kaldı, denetim eklendi):
 

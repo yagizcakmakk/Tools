@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-SRD | 1.2 | 2026-12-30 | 11.9 | CC1 |
+| DTF1-SRD | 1.3 | 2026-12-30 | 11.9 | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -156,10 +156,11 @@ Bu bölüm kontroldeki kanal içindir. Yedek kanalın yakıt komutu HLR-CHN-014 
 | Sağlık | Koşul |
 |---|---|
 | FAILED | Platform sağlam değil ya da N1 kaybolmuş ya da N2 kaybolmuş |
-| DEGRADED | FAILED değil ve (kanalın kendi algılayıcılarından biri arızalı ya da yakıt valfi arızası var) |
+| VALVE_FAULT | FAILED değil ve yakıt valfi arızası var |
+| DEGRADED | Yukarıdakiler değil ve kanalın kendi algılayıcılarından biri arızalı |
 | GOOD | Diğer bütün durumlar |
 
-Sağlık sıralaması: GOOD, DEGRADED'dan; DEGRADED, FAILED'dan iyidir.
+Sağlık sıralaması iyiden kötüye GOOD, DEGRADED, VALVE_FAULT, FAILED'dır. Yakıt valfi arızası algılayıcı arızasından kötüdür: eksik örnek karşı kanaldan alınabilir, ama sürülemeyen valfte yakıt son değerinde kalır (PR-039).
 
 *CCDL sağlam*: bu kanalın aldığı veri geçerlidir ve karşı kanal da bu kanalın verisini aldığını bildirmektedir. Hat tek yönde bile kopsa iki kanal da CCDL'i sağlam saymaz.
 

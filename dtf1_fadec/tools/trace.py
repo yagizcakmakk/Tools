@@ -208,7 +208,7 @@ def render(checks, system, hlrs, llrs, code, cases, results, functions, parents,
     joined = lambda items: ', '.join(items) if items else '–'
     where = lambda name: joined(['`%s`' % f for _, f in tags(name)])
     out = ['# DTF-1 EEC Uygulama Yazılımı: İz Verisi', '',
-           '| Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |', '|---|---|---|---|---|', '| DTF1-TRACE | 1.2 | 2026-12-30 | 11.21 | CC1 |', '',
+           '| Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |', '|---|---|---|---|---|', '| DTF1-TRACE | 1.3 | 2026-12-30 | 11.21 | CC1 |', '',
            '| Hazırlayan | Bağımsız gözden geçirme | Onay |', '|---|---|---|',
            '| `tools/trace.py` (Claude\'un yazdığı betik) | Yapılmadı (açık) | Yapılmadı (açık) |', '',
            'Bu doküman elle değiştirilmez. `python3 tools/verify.py trace` onu gereksinim dokümanlarından, koddaki LLR etiketlerinden, SVCP\'den '

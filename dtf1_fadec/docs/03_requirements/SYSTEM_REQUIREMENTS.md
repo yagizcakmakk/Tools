@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-SYS | 1.3 | 2026-12-30 | 2.2.1, 11.9 girdisi | CC1 |
+| DTF1-SYS | 1.4 | 2026-12-30 | 2.2.1, 11.9 girdisi | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -72,7 +72,7 @@ AMC 20-3B'den alınan hedefler: LOTC oranı en çok 1/100 000 uçuş saati; elek
 | SYS-08 | Ana anahtar kapatıldığında yakıt, motorun her durumunda, en geç 50 ms içinde kesilecektir. | E | FC-4 | CS-E 510(g) |
 | SYS-09 | N1 %107'yi ya da N2 %106'yı aştığında yakıt, normal kontrolden bağımsız bir koruma tarafından en geç 50 ms içinde kesilecektir. Tek bir hız algılayıcısının yanlış yüksek değeri çalışan motoru durdurmayacak, sinyali kesilmiş bir algılayıcı korumayı engellemeyecektir. | E | FC-1 | AMC 20-3B |
 | SYS-10 | Her kanalın aşırı devir koruması her motor çalıştırmasında sınanacaktır. Motoru çalıştıran kanalın sınaması başarısızsa motor çalıştırılmayacak, yedek kanalınki başarısızsa bu bildirilecektir. | E | FC-1 | 14 CFR 33.28(f) |
-| SYS-11 | Bir algılayıcının saptanabilen arızası (sinyal yok, aralık dışı değer, sıçrama) ya da bir kanalın, bir yakıt valfi sürücüsünün veya kanallar arası hattın tek arızası motoru durdurmayacak ve N1'i %1'den fazla değiştirmeyecektir. | E | FC-3 | 14 CFR 33.28(d), AMC 20-3B |
+| SYS-11 | Bir algılayıcının saptanabilen arızası (sinyal yok, aralık dışı değer, sıçrama) ya da bir kanalın, bir yakıt valfi sürücüsünün veya kanallar arası hattın tek arızası motoru durdurmayacak ve N1'i %1'den fazla değiştirmeyecektir. Bir kanalın yakıt valfi arızası, diğer kanal valfi sürebiliyor ve N1 ile N2'yi ölçebiliyorsa, itki kontrolünü durdurmayacaktır. | E | FC-3 | 14 CFR 33.28(d), AMC 20-3B |
 | SYS-12 | N1 ya da N2'nin iki algılayıcısı da kaybolduğunda yakıt en geç 150 ms içinde kesilecektir. | E | FC-1, FC-4 | Chinook 1989 |
 | SYS-13 | ITT ölçümü kaybolduğunda N1 en çok %85'e sınırlanacaktır. | E | FC-5 | AMC 20-3B |
 | SYS-14 | PS3 ölçümü kaybolduğunda itki kontrolü bütün aralıkta sürecek, hızlanma oran sınırının (SYS-04) altında kalacak kadar yavaşlatılacaktır. | E | FC-3 | AMC 20-3B |

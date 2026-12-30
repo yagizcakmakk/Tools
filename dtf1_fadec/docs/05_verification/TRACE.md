@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-TRACE | 1.2 | 2026-12-30 | 11.21 | CC1 |
+| DTF1-TRACE | 1.3 | 2026-12-30 | 11.21 | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -14,7 +14,7 @@ Bu doküman elle değiştirilmez. `python3 tools/verify.py trace` onu gereksinim
 
 | Denetim | Sayı | Sonuç |
 |---|---|---|
-| Her numara (SYS, ASM, HLR, LLR, TC) tektir | 382 | Boşluk yok |
+| Her numara (SYS, ASM, HLR, LLR, TC) tektir | 383 | Boşluk yok |
 | Her HLR ve LLR'nin türü ve doğrulama yöntemi standartta tanımlı | 157 | Boşluk yok |
 | Her SYS en az bir HLR'ye iner | 23 | Boşluk yok |
 | Her HLR'nin izi var olan bir SYS'yi gösterir | 75 | Boşluk yok |
@@ -23,21 +23,21 @@ Bu doküman elle değiştirilmez. `python3 tools/verify.py trace` onu gereksinim
 | Her LLR var olan bir HLR'yi gösterir ya da türetilmiştir | 82 | Boşluk yok |
 | Türetilmiş LLR'lerin gerekçesi yazılı | 0 | Boşluk yok |
 | LLR başlığı, numarası ve modülü birbirini tutar, numaralar atlamaz | 82 | Boşluk yok |
-| LLR metnindeki her kod adı kaynak kodda var (DES-STD-44) | 263 | Boşluk yok |
+| LLR metnindeki her kod adı kaynak kodda var (DES-STD-44) | 264 | Boşluk yok |
 | Her LLR kendi modülünün kodunda etiketli | 82 | Boşluk yok |
 | Koddaki her etiket var olan bir LLR'dir | 104 | Boşluk yok |
 | Her fonksiyonda en az bir LLR etiketi var, fonksiyon dışında etiket yok | 35 | Boşluk yok |
 | Yöntemi Test olan her HLR'nin HLR testi var | 73 | Boşluk yok |
 | Yöntemi Test olan her LLR'nin LLR testi var | 82 | Boşluk yok |
 | Sağlamlık gereksinimi olan her LLR'nin R türünde testi var | 17 | Boşluk yok |
-| Her test durumu kendi düzeyinde var olan bir gereksinimi gösterir | 185 | Boşluk yok |
-| Her test durumunun prosedürü (test fonksiyonu) var ve çağrılıyor | 185 | Boşluk yok |
-| Her test fonksiyonu SVCP'de tanımlı | 185 | Boşluk yok |
-| Her test durumunun sonucu PASS | 185 | Boşluk yok |
-| SVCP'de olmayan sonuç yok | 185 | Boşluk yok |
+| Her test durumu kendi düzeyinde var olan bir gereksinimi gösterir | 186 | Boşluk yok |
+| Her test durumunun prosedürü (test fonksiyonu) var ve çağrılıyor | 186 | Boşluk yok |
+| Her test fonksiyonu SVCP'de tanımlı | 186 | Boşluk yok |
+| Her test durumunun sonucu PASS | 186 | Boşluk yok |
+| SVCP'de olmayan sonuç yok | 186 | Boşluk yok |
 | SDD bölüm 4'teki her bağlaşım için arayüz hatası denenmiş | 54 | Boşluk yok |
 | Dokümanlarda adı geçen her doküman var | 32 | Boşluk yok |
-| Adı geçen her problem raporu DTF1-PR'de var | 38 | Boşluk yok |
+| Adı geçen her problem raporu DTF1-PR'de var | 40 | Boşluk yok |
 | Dokümanlarda adı geçen her dosya var | 91 | Boşluk yok |
 
 ## 2. Sistem gereksinimi – HLR
@@ -130,16 +130,16 @@ Bu doküman elle değiştirilmez. `python3 tools/verify.py trace` onu gereksinim
 | HLR-FUE-016 |  | SYS-23 | LLR-COMMON-011, LLR-FUEL-015 | TC-HLR-049 |
 | HLR-FUE-017 |  | SYS-23 | LLR-FUEL-015 | TC-LOOP-027, TC-LOOP-028 |
 | HLR-FUE-018 | E | SYS-01, SYS-17 | LLR-FUEL-008, LLR-FUEL-009 | TC-LOOP-003 |
-| HLR-CHN-001 |  | SYS-11, SYS-12, SYS-16 | LLR-CHANNEL-001 | TC-HLR-040 |
+| HLR-CHN-001 |  | SYS-11, SYS-12, SYS-16 | LLR-CHANNEL-001 | TC-HLR-040, TC-LOOP-032 |
 | HLR-CHN-002 |  | SYS-12, SYS-16 | LLR-CHANNEL-003 | TC-HLR-011, TC-HLR-045, TC-LOOP-012 |
-| HLR-CHN-003 |  | SYS-11, SYS-16 | LLR-CHANNEL-004 | TC-HLR-003, TC-HLR-046, TC-LOOP-008 |
+| HLR-CHN-003 |  | SYS-11, SYS-16 | LLR-CHANNEL-004 | TC-HLR-003, TC-HLR-046, TC-LOOP-008, TC-LOOP-032 |
 | HLR-CHN-004 | E | SYS-16 | LLR-CHANNEL-005, LLR-CHANNEL-006 | TC-HLR-046, TC-HLR-047, TC-LOOP-008, TC-LOOP-011, TC-LOOP-022 |
 | HLR-CHN-005 |  | SYS-16 | LLR-CHANNEL-005, LLR-CHANNEL-006 | TC-HLR-003, TC-HLR-045, TC-HLR-047, TC-LOOP-022 |
 | HLR-CHN-006 |  | SYS-11, SYS-16 | LLR-CHANNEL-002 | TC-HLR-047, TC-LOOP-009, TC-LOOP-010, TC-LOOP-024 |
 | HLR-CHN-007 |  | SYS-16 | LLR-CHANNEL-002, LLR-CHANNEL-007 | TC-HLR-045, TC-LOOP-009, TC-LOOP-010, TC-LOOP-024, TC-LOOP-026 |
 | HLR-CHN-008 |  | SYS-11, SYS-16 | LLR-APP-006, LLR-MODE-015, LLR-MODE-016 | TC-HLR-042, TC-HLR-050, TC-HLR-051, TC-HLR-053, TC-LOOP-008, TC-LOOP-022, TC-LOOP-023 |
 | HLR-CHN-009 | E | SYS-11, SYS-18 | LLR-APP-005 | TC-HLR-042, TC-LOOP-024 |
-| HLR-CHN-010 |  | SYS-11 | LLR-FUEL-013 | TC-LOOP-007, TC-LOOP-008, TC-LOOP-009, TC-LOOP-023, TC-LOOP-026 |
+| HLR-CHN-010 |  | SYS-11 | LLR-FUEL-013 | TC-LOOP-007, TC-LOOP-008, TC-LOOP-009, TC-LOOP-023, TC-LOOP-026, TC-LOOP-032 |
 | HLR-CHN-011 | E | SYS-11 | LLR-APP-003 | TC-HLR-041, TC-LOOP-008, TC-LOOP-011 |
 | HLR-CHN-012 | E | SYS-07 | LLR-MODE-015 | TC-HLR-048, TC-LOOP-023 |
 | HLR-CHN-013 |  | SYS-11, SYS-16 | LLR-CHANNEL-005, LLR-CHANNEL-007 | TC-HLR-047, TC-LOOP-009, TC-LOOP-010, TC-LOOP-024, TC-LOOP-025 |
@@ -366,12 +366,12 @@ Sonuçlar `reports/tests_llr.txt` ve `reports/tests_hlr.txt` dosyalarından okun
 | TC-FUEL-021 | LLR-FUEL-015 | `test_fuel.c` | 4 | PASS |
 | TC-FUEL-022 | LLR-FUEL-015, LLR-FUEL-010, LLR-FUEL-011 | `test_fuel.c` | 2 | PASS |
 | TC-CHANNEL-001 | LLR-CHANNEL-001 | `test_channel.c` | 25 | PASS |
-| TC-CHANNEL-002 | LLR-CHANNEL-001 | `test_channel.c` | 3 | PASS |
-| TC-CHANNEL-003 | LLR-CHANNEL-003 | `test_channel.c` | 48 | PASS |
+| TC-CHANNEL-002 | LLR-CHANNEL-001 | `test_channel.c` | 5 | PASS |
+| TC-CHANNEL-003 | LLR-CHANNEL-003 | `test_channel.c` | 64 | PASS |
 | TC-CHANNEL-004 | LLR-CHANNEL-003, LLR-CHANNEL-004 | `test_channel.c` | 2 | PASS |
-| TC-CHANNEL-005 | LLR-CHANNEL-004 | `test_channel.c` | 32 | PASS |
-| TC-CHANNEL-006 | LLR-CHANNEL-005, LLR-CHANNEL-006 | `test_channel.c` | 8 | PASS |
-| TC-CHANNEL-007 | LLR-CHANNEL-002, LLR-CHANNEL-005, LLR-CHANNEL-007 | `test_channel.c` | 24 | PASS |
+| TC-CHANNEL-005 | LLR-CHANNEL-004 | `test_channel.c` | 56 | PASS |
+| TC-CHANNEL-006 | LLR-CHANNEL-005, LLR-CHANNEL-006 | `test_channel.c` | 10 | PASS |
+| TC-CHANNEL-007 | LLR-CHANNEL-002, LLR-CHANNEL-005, LLR-CHANNEL-007 | `test_channel.c` | 32 | PASS |
 | TC-CHANNEL-008 | LLR-CHANNEL-002, LLR-CHANNEL-007 | `test_channel.c` | 4 | PASS |
 | TC-APP-001 | LLR-APP-001 | `test_app.c` | 18 | PASS |
 | TC-APP-002 | LLR-APP-002 | `test_app.c` | 6 | PASS |
@@ -423,7 +423,7 @@ Sonuçlar `reports/tests_llr.txt` ve `reports/tests_hlr.txt` dosyalarından okun
 | TC-HLR-037 | HLR-FUE-013 | `test_hlr.c` | 5 | PASS |
 | TC-HLR-038 | HLR-FUE-014, HLR-SIG-010 | `test_hlr.c` | 14 | PASS |
 | TC-HLR-039 | HLR-FUE-015 | `test_hlr.c` | 4 | PASS |
-| TC-HLR-040 | HLR-CHN-001 | `test_hlr.c` | 47 | PASS |
+| TC-HLR-040 | HLR-CHN-001 | `test_hlr.c` | 48 | PASS |
 | TC-HLR-041 | HLR-CHN-011 | `test_hlr.c` | 4 | PASS |
 | TC-HLR-042 | HLR-CHN-008, HLR-CHN-009, HLR-CHN-014, HLR-STA-002 | `test_hlr.c` | 8 | PASS |
 | TC-HLR-043 | HLR-STA-004 | `test_hlr.c` | 6 | PASS |
@@ -468,3 +468,4 @@ Sonuçlar `reports/tests_llr.txt` ve `reports/tests_hlr.txt` dosyalarından okun
 | TC-LOOP-029 | HLR-FUE-005 | `test_loop.c` | 10 | PASS |
 | TC-LOOP-030 | HLR-MOD-001, HLR-MOD-007 | `test_loop.c` | 16 | PASS |
 | TC-LOOP-031 | HLR-MOD-003, HLR-MOD-006 | `test_loop.c` | 61 | PASS |
+| TC-LOOP-032 | HLR-CHN-001, HLR-CHN-003, HLR-CHN-010 | `test_loop.c` | 90 | PASS |

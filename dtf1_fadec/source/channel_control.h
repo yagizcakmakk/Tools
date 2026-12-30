@@ -10,7 +10,7 @@
 /**
  * @brief Derives the health of this channel from its fault word.
  * @param[in] faults fault word, see FAULT_BIT_x @range 0 .. 0x00FFFFFF
- * @return HEALTH_GOOD, HEALTH_DEGRADED or HEALTH_FAILED
+ * @return HEALTH_GOOD, HEALTH_DEGRADED, HEALTH_VALVE_FAULT or HEALTH_FAILED
  */
 channelHealth_t channelFindHealth(uint32_t faults);
 

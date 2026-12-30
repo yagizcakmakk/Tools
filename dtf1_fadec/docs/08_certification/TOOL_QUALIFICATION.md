@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-TQ | 1.2 | 2026-12-30 | 12.2 | CC2 |
+| DTF1-TQ | 1.3 | 2026-12-30 | 12.2 | CC2 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -54,8 +54,8 @@ TQL-5'in özü, aracın bulması gereken hatayı bulduğunu kendi ortamında gö
 
 | Araç | Kanıt | Kayıt |
 |---|---|---|
-| Test çatısı | Kaynağa 672 hata eklendi. 648'inde en az bir test başarısız oldu, kalan 24'ünün davranışı değiştirmediği gösterildi | `reports/faults.txt` |
-| QEMU | 185 testin çıktısı, iki derleyicinin bilgisayardaki çıktısıyla birebir aynı | `reports/qemu.txt` |
+| Test çatısı | Kaynağa 675 hata eklendi. 651'inde en az bir test başarısız oldu, kalan 24'ünün davranışı değiştirmediği gösterildi | `reports/faults.txt` |
+| QEMU | 186 testin çıktısı, iki derleyicinin bilgisayardaki çıktısıyla birebir aynı | `reports/qemu.txt` |
 | Kapsama araçları | Birbirinden bağımsız iki araç aynı sonuca ulaştı. Üçüncü bir ölçüm (nesne kodu dallanmaları) aynı sonucu verdi | `reports/coverage.txt`, `reports/object.txt` |
 | `tools/object_code.py` | Geliştirme sırasında tek yönlü dallanmaları buldu (PR-010). Listedeki her satır elle denetlenebilir | `reports/object.txt` |
 | MISRA araçları | İki farklı araç, farklı bulgular; açıklanmayan her bulgu adımı durdurur | `reports/static.txt` |

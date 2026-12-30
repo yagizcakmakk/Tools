@@ -11,8 +11,9 @@
 
 #include "channel_control.h"
 
-#define STATE_COUNT 144U
-#define INPUT_COUNT 36U
+#define HEALTH_COUNT 4U
+#define STATE_COUNT 256U /* (4 x HEALTH_COUNT)^2 */
+#define INPUT_COUNT 64U  /* 4 x HEALTH_COUNT^2 */
 #define NO_LIMIT 1000U
 
 typedef struct
@@ -28,10 +29,10 @@ static state_t decode(unsigned number)
 
     for (unsigned c = 0U; c < 2U; c++)
     {
-        state.health[c]      = (channelHealth_t)(number % 3U);
-        state.isInControl[c] = ((number / 3U) % 2U) != 0U;
-        state.isReceiving[c] = ((number / 6U) % 2U) != 0U;
-        number /= 12U;
+        state.health[c]      = (channelHealth_t)(number % HEALTH_COUNT);
+        state.isInControl[c] = ((number / HEALTH_COUNT) % 2U) != 0U;
+        state.isReceiving[c] = ((number / (2U * HEALTH_COUNT)) % 2U) != 0U;
+        number /= 4U * HEALTH_COUNT;
     }
     return state;
 }
@@ -42,8 +43,8 @@ static unsigned encode(const state_t *state)
 
     for (unsigned c = 2U; c-- > 0U;)
     {
-        number = (number * 12U) + (6U * (state->isReceiving[c] ? 1U : 0U)) + (3U * (state->isInControl[c] ? 1U : 0U))
-                 + (unsigned)state->health[c];
+        number = (number * 4U * HEALTH_COUNT) + (2U * HEALTH_COUNT * (state->isReceiving[c] ? 1U : 0U))
+                 + (HEALTH_COUNT * (state->isInControl[c] ? 1U : 0U)) + (unsigned)state->health[c];
     }
     return number;
 }
@@ -65,7 +66,7 @@ static unsigned next(unsigned number, unsigned input)
         inputs.isCrossDataValid = isReceiving;
         inputs.crossData        = (channelData_t){last.health[other], MODE_RUN, 0.0F, last.isInControl[other], last.isReceiving[other], ABORT_NONE};
         inputs.isCrossInControl = last.isInControl[other];
-        new.health[c]           = (channelHealth_t)((c == 0U) ? ((input / 4U) % 3U) : (input / 12U));
+        new.health[c]           = (channelHealth_t)((c == 0U) ? ((input / 4U) % HEALTH_COUNT) : (input / (4U * HEALTH_COUNT)));
         new.isReceiving[c]      = isReceiving;
         new.isInControl[c]      = channelDecide(&ownData, new.health[c], c == 0U, &inputs);
     }
@@ -141,12 +142,12 @@ static bool isConstant(unsigned state, unsigned input)
 
 static bool isGoodA(unsigned state, unsigned input)
 {
-    return (decode(state).health[0] != HEALTH_FAILED) && (((input / 4U) % 3U) != (unsigned)HEALTH_FAILED);
+    return (decode(state).health[0] != HEALTH_FAILED) && (((input / 4U) % HEALTH_COUNT) != (unsigned)HEALTH_FAILED);
 }
 
 static bool isGoodB(unsigned state, unsigned input)
 {
-    return (decode(state).health[1] != HEALTH_FAILED) && ((input / 12U) != (unsigned)HEALTH_FAILED);
+    return (decode(state).health[1] != HEALTH_FAILED) && ((input / (4U * HEALTH_COUNT)) != (unsigned)HEALTH_FAILED);
 }
 
 int main(void)

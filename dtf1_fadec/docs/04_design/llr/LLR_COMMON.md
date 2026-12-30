@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-LLR-COMMON | 1.2 | 2026-12-30 | 11.10 | CC1 |
+| DTF1-LLR-COMMON | 1.3 | 2026-12-30 | 11.10 | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -104,7 +104,8 @@ This section describes module specific types to be used for software coding proc
 |---|---|---|---|
 | `HEALTH_GOOD` | `enumerator` | 0 | No fault that affects control |
 | `HEALTH_DEGRADED` | `enumerator` | 1 | Able to control, but less redundant than a good channel |
-| `HEALTH_FAILED` | `enumerator` | 2 | Not able to control the engine |
+| `HEALTH_VALVE_FAULT` | `enumerator` | 2 | The fuel flow keeps its last value, better than an engine without control |
+| `HEALTH_FAILED` | `enumerator` | 3 | Not able to control the engine |
 
 ### channelData\_t
 
@@ -361,7 +362,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-COMMON-001`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** `isInRange`, `min <= value` ve `value <= max` koşullarının ikisi de sağlanıyorsa true, aksi halde false döndürür. `value` NaN ise sonuç false olur.
-- **Applies To:** AS (DTF1-AS-0102)
+- **Applies To:** AS (DTF1-AS-0103)
 - **Is Derived:** NO
 - **Rationale / Justification:** IEEE 754 karşılaştırmaları NaN için her zaman yanlıştır. Karşılaştırma yönü bu yüzden önemlidir.
 - **Is Robustness:** YES
@@ -373,7 +374,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-COMMON-002`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** `clampValue`, `value` değerini [`min`, `max`] aralığına sınırlar: `value > max` ise `max`, `value < min` ise `min`, aksi halde `value` döndürür.
-- **Applies To:** AS (DTF1-AS-0102)
+- **Applies To:** AS (DTF1-AS-0103)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -385,7 +386,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-COMMON-003`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** `clampValue`, `value` NaN ise `min` döndürür.
-- **Applies To:** AS (DTF1-AS-0102)
+- **Applies To:** AS (DTF1-AS-0103)
 - **Is Derived:** NO
 - **Rationale / Justification:** NaN yakıt hesabında bir kez yer alırsa sonraki bütün çevrimlere yayılır. En küçük değer en az yakıt demektir.
 - **Is Robustness:** YES
@@ -397,7 +398,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-COMMON-004`
 - **Requirement Type:** Functional
 - **Requirement Description:** `minValue`, `a` ve `b` değerlerinden küçük olanı döndürür.
-- **Applies To:** AS (DTF1-AS-0102)
+- **Applies To:** AS (DTF1-AS-0103)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -409,7 +410,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-COMMON-005`
 - **Requirement Type:** Functional
 - **Requirement Description:** `interpolate`, `x` tablonun ilk ve son noktası arasındaysa komşu iki nokta arasında doğrusal enterpolasyon yapar: `y = y1 + (x - x1) / (x2 - x1) * (y2 - y1)`. Tam nokta üzerinde o noktanın `y` değerini verir.
-- **Applies To:** AS (DTF1-AS-0102)
+- **Applies To:** AS (DTF1-AS-0103)
 - **Is Derived:** NO
 - **Rationale / Justification:** Tablolarda `x` kesin artandır, bu yüzden bölen sıfır olamaz.
 - **Is Robustness:** NO
@@ -421,7 +422,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-COMMON-006`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** `interpolate`, `x` ilk noktanın altındaysa ya da NaN ise ilk noktanın, son noktanın üstündeyse son noktanın `y` değerini döndürür.
-- **Applies To:** AS (DTF1-AS-0102)
+- **Applies To:** AS (DTF1-AS-0103)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** YES
@@ -433,7 +434,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-COMMON-007`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** `faultCounterUpdate`, `isFaulty` true ise `count` değerini 20 artırır; sonuç 100'ü aşamaz.
-- **Applies To:** AS (DTF1-AS-0102)
+- **Applies To:** AS (DTF1-AS-0103)
 - **Is Derived:** NO
 - **Rationale / Justification:** Art arda 5 hatalı çevrim 100 eder. Bir hatalı çevrim 20 iyi çevrime denktir.
 - **Is Robustness:** NO
@@ -445,7 +446,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-COMMON-008`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** `count` 100'e ulaştığı çağrıda `isConfirmed` true olur.
-- **Applies To:** AS (DTF1-AS-0102)
+- **Applies To:** AS (DTF1-AS-0103)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -457,7 +458,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-COMMON-009`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** `faultCounterUpdate`, `isFaulty` false ise `count` değerini 1 azaltır; sonuç 0'ın altına inemez.
-- **Applies To:** AS (DTF1-AS-0102)
+- **Applies To:** AS (DTF1-AS-0103)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -469,7 +470,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-COMMON-010`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** `isFaulty` false iken `count` 0 olduğunda `isConfirmed` false olur. `count` 0 ile 100 arasındayken `isConfirmed` değişmez.
-- **Applies To:** AS (DTF1-AS-0102)
+- **Applies To:** AS (DTF1-AS-0103)
 - **Is Derived:** NO
 - **Rationale / Justification:** 100'den 0'a inmek 100 iyi çevrim (1 s) sürer.
 - **Is Robustness:** NO
@@ -481,7 +482,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-COMMON-011`
 - **Requirement Type:** Functional
 - **Requirement Description:** `maxValue`, `a` ve `b` değerlerinden büyük olanı döndürür.
-- **Applies To:** AS (DTF1-AS-0102)
+- **Applies To:** AS (DTF1-AS-0103)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO

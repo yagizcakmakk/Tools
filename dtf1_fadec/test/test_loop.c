@@ -843,6 +843,29 @@ static void TC_LOOP_031(void)
     testReport("longest time from master switch ON to RUN with a hot or fast engine", (float32_t)longest / 100.0F, "s");
 }
 
+static void TC_LOOP_032(void)
+{
+    /* First a sensor of one channel is faulty, then the valve driver of the other one. The channel with the faulty sensor gets its sample
+     * over the CCDL and takes over, the thrust still follows the lever */
+    for (uint32_t i = 0U; i < (2U * SIGNAL_COUNT); i++)
+    {
+        const uint32_t channel = i % 2U;
+
+        CHECK(simulationStartEngine(&sim, 60.0F));
+        setSensorFault(i / 2U, channel, NAN);
+        simulationRun(&sim, SECONDS(5.0F));
+        CHECK(simulationActiveChannel(&sim) == (1U - channel));
+        simulationClearStatistics(&sim);
+        sim.faults.isValveDriverFaulty[1U - channel] = true;
+        checkUndisturbed(88.0F, 1U);
+        CHECK(simulationActiveChannel(&sim) == channel);
+        simulationMoveLever(&sim, 20.0F, 50U);
+        simulationRun(&sim, SECONDS(20.0F));
+        CHECK_NEAR(sim.engine.n1, 50.0F, 1.0F);
+        CHECK(isRunning());
+    }
+}
+
 void testLoop(void)
 {
     static const testCase_t cases[] = {
@@ -851,7 +874,8 @@ void testLoop(void)
         CASE(TC_LOOP_013), CASE(TC_LOOP_014), CASE(TC_LOOP_015), CASE(TC_LOOP_016), CASE(TC_LOOP_017), CASE(TC_LOOP_018),
         CASE(TC_LOOP_019), CASE(TC_LOOP_020), CASE(TC_LOOP_021), CASE(TC_LOOP_022), CASE(TC_LOOP_023), CASE(TC_LOOP_024),
         CASE(TC_LOOP_025), CASE(TC_LOOP_026), CASE(TC_LOOP_027),
-        CASE(TC_LOOP_028), CASE(TC_LOOP_029), CASE(TC_LOOP_030), CASE(TC_LOOP_031)};
+        CASE(TC_LOOP_028), CASE(TC_LOOP_029), CASE(TC_LOOP_030), CASE(TC_LOOP_031),
+        CASE(TC_LOOP_032)};
 
     testRun(cases, COUNT_OF(cases));
 }

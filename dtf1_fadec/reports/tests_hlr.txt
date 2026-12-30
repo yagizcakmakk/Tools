@@ -37,7 +37,7 @@ PASS     10 TC-HLR-036
 PASS      5 TC-HLR-037
 PASS     14 TC-HLR-038
 PASS      4 TC-HLR-039
-PASS     47 TC-HLR-040
+PASS     48 TC-HLR-040
 PASS      4 TC-HLR-041
 PASS      8 TC-HLR-042
 PASS      6 TC-HLR-043
@@ -118,4 +118,5 @@ PASS     10 TC-LOOP-029
 PASS     16 TC-LOOP-030
   value: longest time from master switch ON to RUN with a hot or fast engine = 19.230 s
 PASS     61 TC-LOOP-031
-84 test cases, 0 failed
+PASS     90 TC-LOOP-032
+85 test cases, 0 failed

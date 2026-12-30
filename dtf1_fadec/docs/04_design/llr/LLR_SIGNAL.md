@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-LLR-SIGNAL | 1.2 | 2026-12-30 | 11.10 | CC1 |
+| DTF1-LLR-SIGNAL | 1.3 | 2026-12-30 | 11.10 | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -228,7 +228,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-SIGNAL-001`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** `signalInit`, bütün algılayıcıları arızalı duruma getirir (`count` = 100, `isConfirmed` = true). `lastSample`, `value` ve uyuşmazlık sayacı 0, uyuşmazlık `isConfirmed` false olur.
-- **Applies To:** AS (DTF1-AS-0102)
+- **Applies To:** AS (DTF1-AS-0103)
 - **Is Derived:** NO
 - **Rationale / Justification:** Kanal yeniden başladığında algılayıcıların sağlam olduğu bilinmez.
 - **Is Robustness:** NO
@@ -240,7 +240,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-SIGNAL-002`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** Bir örnek, `isValid` true ve `value` sinyalin [`min`, `max`] aralığındaysa **makul** sayılır. Sınırlar `signalLimits` tablosundadır (DTF1-SRD Tablo S-1).
-- **Applies To:** AS (DTF1-AS-0102)
+- **Applies To:** AS (DTF1-AS-0103)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** YES
@@ -252,7 +252,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-SIGNAL-003`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** Yeniden değerlendirme yoksa (LLR-SIGNAL-004) bir örnek şu üç koşulun hepsi sağlanınca kabul edilir: örnek makuldür, algılayıcının arızası kesinleşmemiştir, `value` ile `lastSample` arasındaki fark `stepMax`'ı aşmaz. Kabul edilen her örnek `lastSample` olur.
-- **Applies To:** AS (DTF1-AS-0102)
+- **Applies To:** AS (DTF1-AS-0103)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** YES
@@ -264,7 +264,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-SIGNAL-004`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** Şu iki durumda **yeniden değerlendirme** yapılır ve makul her örnek, `lastSample` ve kesinleşmiş arıza dikkate alınmadan kabul edilir: (a) `isEngineOff` true; (b) çevrimin başında iki algılayıcının da arızası kesinleşmiş, iki örnek de makul ve aralarındaki fark `tolerance`'ı aşmıyor.
-- **Applies To:** AS (DTF1-AS-0102)
+- **Applies To:** AS (DTF1-AS-0103)
 - **Is Derived:** NO
 - **Rationale / Justification:** (b) koşulu çevrimin başındaki durumla bir kez hesaplanır. Böylece iki algılayıcı aynı çevrimde sağlam olur.
 - **Is Robustness:** YES
@@ -276,7 +276,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-SIGNAL-005`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** Her çevrimde her algılayıcının arıza sayacı bir kez güncellenir; kabul edilmeyen örnek hatalı çevrim sayılır. Örnek, kabul edilmişse ve güncellemeden sonra algılayıcının arızası kesin değilse **kullanılabilir**.
-- **Applies To:** AS (DTF1-AS-0102)
+- **Applies To:** AS (DTF1-AS-0103)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -288,7 +288,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-SIGNAL-006`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** İki örnek de kullanılabilirse `state->value`, `isHighSelected` true ise büyük, false ise küçük örnek olur.
-- **Applies To:** AS (DTF1-AS-0102)
+- **Applies To:** AS (DTF1-AS-0103)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -300,7 +300,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-SIGNAL-007`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** Yalnızca bir örnek kullanılabilirse `state->value` o örnek olur.
-- **Applies To:** AS (DTF1-AS-0102)
+- **Applies To:** AS (DTF1-AS-0103)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -312,7 +312,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-SIGNAL-008`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** Hiçbir örnek kullanılamazsa `state->value` değişmez.
-- **Applies To:** AS (DTF1-AS-0102)
+- **Applies To:** AS (DTF1-AS-0103)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** YES
@@ -324,7 +324,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-SIGNAL-009`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** `signal->value`, `state->value` değeridir. `signal->isValid` şu iki durumda false, diğer bütün durumlarda true olur: iki algılayıcının arızası da kesin ya da `isLostOnDisagreement` true ve uyuşmazlık kesin.
-- **Applies To:** AS (DTF1-AS-0102)
+- **Applies To:** AS (DTF1-AS-0103)
 - **Is Derived:** NO
 - **Rationale / Justification:** `isLostOnDisagreement` yalnızca PS3 için true'dur. Takılı kalan bir PS3 algılayıcısı, küçük olan seçildiği için hızlanmayı tümüyle engellerdi.
 - **Is Robustness:** NO
@@ -336,7 +336,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-SIGNAL-010`
 - **Requirement Type:** Functional
 - **Requirement Description:** Uyuşmazlık sayacı her çevrimde bir kez güncellenir. İki örnek de kullanılabilir ve aralarındaki fark `tolerance`'tan büyükse hatalı çevrim, aksi halde iyi çevrim sayılır.
-- **Applies To:** AS (DTF1-AS-0102)
+- **Applies To:** AS (DTF1-AS-0103)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -348,7 +348,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-SIGNAL-011`
 - **Requirement Type:** Functional
 - **Requirement Description:** `signalUpdate`, LLR-SIGNAL-002 ile 010 arasını beş sinyalin her birine, `signalLimits` tablosundaki kendi satırıyla ayrı ayrı uygular.
-- **Applies To:** AS (DTF1-AS-0102)
+- **Applies To:** AS (DTF1-AS-0103)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO

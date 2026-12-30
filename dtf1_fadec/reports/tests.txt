@@ -1,5 +1,5 @@
 LLR tests: 101 test cases, 0 failed
-HLR tests: 84 test cases, 0 failed
+HLR tests: 85 test cases, 0 failed
 
 gcc: -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
 clang: -O2

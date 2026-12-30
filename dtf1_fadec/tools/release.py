@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the delivery and its configuration index.
+"""Writes the delivery and its configuration index, and checks the numbers of problem reports.
 
 Usage: python3 tools/release.py [--check]      --check: change nothing, fail if something is out of date
 Needs build/target/libdtf1_as.a (step "target" of tools/verify.py). Writes
@@ -59,6 +59,22 @@ def tables():
     return '\n'.join(lines)
 
 
+def wrong_counts():
+    """Classes whose numbers of problem reports in DTF1-PR or DTF1-SCMR do not agree with the list of the reports."""
+    reports = (ROOT / 'docs' / '06_configuration' / 'PROBLEM_REPORTS.md').read_text(encoding='utf-8')
+    records = (ROOT / 'docs' / '06_configuration' / 'CM_RECORDS.md').read_text(encoding='utf-8')
+    rows = [[cell.strip() for cell in line.split('|')[1:-1]] for line in reports.splitlines() if re.match(r'\| PR-\d+ \|', line)]
+    wrong = []
+    for name in sorted({row[2] for row in rows}):
+        count = sum(row[2] == name for row in rows)
+        still_open = sum(row[2] == name and row[4] != 'Kapalı' for row in rows)
+        if '| %s | %d | %d |' % (name, count, still_open) not in reports:
+            wrong.append('DTF1-PR: ' + name)
+        if not re.search(r'\| %s \| %d \| %d \| %d\b' % (name, count, count - still_open, still_open), records):
+            wrong.append('DTF1-SCMR: ' + name)
+    return wrong
+
+
 def main():
     is_check = '--check' in sys.argv
     wrong = []
@@ -82,7 +98,9 @@ def main():
     for name in wrong:
         print('%s %s' % (name, 'is out of date' if is_check else 'updated'))
     print('Configuration index: %s' % ('out of date, run tools/release.py' if is_check and wrong else 'OK'))
-    return 1 if is_check and wrong else 0
+    counts = wrong_counts()
+    print('Numbers of problem reports: %s' % (', '.join(counts) + ' wrong' if counts else 'OK'))
+    return 1 if (is_check and wrong) or counts else 0
 
 
 if __name__ == '__main__':
