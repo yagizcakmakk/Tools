@@ -33,7 +33,7 @@
 | REV-10 | KL-2 – KL-5 | PR-027, PR-028 ve PR-030 ile değişen ögeler | 358468f | Bulgu yok | Kapandı |
 | REV-11 | KL-6 | Sonuçlar ve teslim | 725f46b | PR-031 | Kapandı (725f46b) |
 
-Gözden geçirme dışındaki etkinliklerin (rastgele arıza taraması, kapsama, hata ekme, nesne kodu analizi) bulduğu sorunlar PR-002 – PR-013 ve PR-025'tir. PR-030'u araştırma, PR-032'yi teslim paketinin denenmesi buldu. Kalite denetiminin bulguları DTF1-SQAR'dedir.
+Gözden geçirme dışındaki etkinliklerin (rastgele arıza taraması, kapsama, hata ekme, nesne kodu analizi) bulduğu sorunlar PR-002 – PR-013 ve PR-025'tir. PR-030'u araştırma, PR-032 ve PR-033'ü teslim paketinin ve geri almanın denenmesi buldu. Kalite denetiminin bulguları DTF1-SQAR'dedir.
 
 ## 3. KL-1: plan ve standartlar (REV-02)
 

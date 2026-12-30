@@ -46,13 +46,14 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 | PR-030 | Gaz kolunun sonuna kuvvetle itilmesi iki motorun itkisini birden düşürebilir | Significant | Araştırma: Eclipse 500 olayı | Kapalı |
 | PR-031 | DTF1-SVR ve DTF1-SDD'de eski bir ölçüm kaldı | Life-cycle data | KL-6 gözden geçirmesi | Kapalı |
 | PR-032 | Doğrulama betiği Git deposu dışındaki bir kopyada duruyor | Life-cycle data | Teslim paketinin denenmesi | Kapalı |
+| PR-033 | Taban çizgisi adayında DTF1-TRACE'in bir sayısı eski | Life-cycle data | Geri alma denemesi | Kapalı |
 
 | Sınıf | Toplam | Açık |
 |---|---|---|
 | Significant | 4 | 0 |
 | Functional | 3 | 0 |
 | Process | 9 | 5 |
-| Life-cycle data | 16 | 0 |
+| Life-cycle data | 17 | 0 |
 
 ## 2. Raporlar
 
@@ -318,3 +319,11 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 - **Neden:** Bu adım MISRA aracını Git geçmişinden okur. Betik yalnızca deponun içinde denenmişti.
 - **Çözüm (a6bd3c5):** Git'e bağlı iki adım (`static`, `release`) nedeni yazar ve "FAILED" verir, diğer adımlar koşar.
 - **Doğrulama:** Git'siz bir kopyada kalan 15 adım geçti; raporları depodakilerle aynı.
+
+### PR-033 Taban çizgisi adayında DTF1-TRACE'in bir sayısı eski
+
+- **Etkilenen veri:** DTF1-TRACE, `tools/release.py` (7221b80).
+- **Belirti:** GitHub'dan alınan temiz kopyada bütün adımlar geçti, ama iz adımı DTF1-TRACE'i değiştirdi: dokümanlarda adı geçen dosya sayısı 83 değil 91.
+- **Neden:** Konfigürasyon dizini, iz adımından sonra yazılır ve yeni dosya adları içerir. İz adımı dizinden sonra yeniden koşulmamıştı. Hiçbir iz ya da sonuç yanlış değildi.
+- **Çözüm (@@PR33@@):** `tools/release.py` dizini yazdıktan sonra iz adımını kendisi koşar. Aday 7221b80 taban çizgisi olarak kullanılmadı, BL-1.0 bu düzeltmeden sonra alındı.
+- **Doğrulama:** Geri alma denemesi yeni taban çizgisiyle tekrarlandı (DTF1-SCMR bölüm 6).

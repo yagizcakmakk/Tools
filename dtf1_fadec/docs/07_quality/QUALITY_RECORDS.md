@@ -98,7 +98,7 @@ Sorular DTF1-SQAP bölüm 4'tedir.
 | 2 | HLR'den koda ve test sonucuna iz tamam | Evet. 25 denetim, boşluk yok (`reports/trace.txt`). İz betiğinin kendisi 25 hata ile sınandı (`reports/tracetest.txt`) |
 | 3 | Nesne kodu arşivlenen kaynaktan yeniden üretildi | Evet. Depodan alınan ayrı bir kopyada, DTF1-SECI'deki araçlarla yapıldı; SHA-256 özeti teslim edilenle aynı |
 | 4 | Testler bu nesne koduyla koştu | Evet, QEMU'da. Gerçek kartta koşmadı (PR-019) |
-| 5 | Problem raporları kapalı ya da sınıflandırılmış | Evet. 32 raporun 27'si kapalı, açık 5'i *Process* sınıfında. *Significant* sınıfında açık rapor yok |
+| 5 | Problem raporları kapalı ya da sınıflandırılmış | Evet. 33 raporun 28'i kapalı, açık 5'i *Process* sınıfında. *Significant* sınıfında açık rapor yok |
 | 6 | Sapmalar kaydedilmiş ve açıklanmış | Evet. PR-001, PR-023 ve PR-029, DTF1-SAS bölüm 5'te |
 | 7 | Önceki açık konular yeniden değerlendirildi | Evet. PR-018 – PR-022 hâlâ açık; etkileri ve gerekçeleri DTF1-SAS bölüm 9.1'de |
 

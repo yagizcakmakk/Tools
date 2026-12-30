@@ -31,8 +31,8 @@ Taban çizgileri Git'te işleme özetiyle tanımlıdır, ayrı etiket konmadı.
 | Significant | 4 | 4 | 0 |
 | Functional | 3 | 3 | 0 |
 | Process | 9 | 4 | 5 (PR-018 – PR-022) |
-| Life-cycle data | 16 | 16 | 0 |
-| **Toplam** | **32** | **27** | **5** |
+| Life-cycle data | 17 | 17 | 0 |
+| **Toplam** | **33** | **28** | **5** |
 
 Problem raporu kaydı 39c9a6a'da başladı; önceki taban çizgilerinde rapor sayısı yoktur (PR-023). Açık raporların etkisi ve gerekçesi DTF1-SAS bölüm 9'dadır.
 

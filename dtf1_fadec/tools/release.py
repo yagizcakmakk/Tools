@@ -5,6 +5,7 @@ Usage: python3 tools/release.py [--check]      --check: change nothing, fail if 
 Needs build/target/libdtf1_as.a (step "target" of tools/verify.py). Writes
   delivery/libdtf1_as.a                      the delivered object code
   docs/06_configuration/CONFIGURATION_INDEX.md  the tables between the two "release" markers (DTF1-SCI)
+  docs/05_verification/TRACE.md              step "trace" of tools/verify.py, after the index
   docs/06_configuration/SHA256SUMS           the SHA-256 values of all configuration items, for "sha256sum -c"
 """
 import hashlib
@@ -72,6 +73,9 @@ def main():
     put(LIBRARY, BUILT.read_bytes())
     old = INDEX.read_text(encoding='utf-8')
     put(INDEX, (old.split(BEGIN)[0] + BEGIN + '\n\n' + tables() + '\n\n' + END + old.split(END)[1]).encode())
+    if not is_check:
+        # The trace document counts the files that the index names, so it has to follow the index
+        subprocess.run([sys.executable, 'tools/verify.py', 'trace'], cwd=ROOT, stdout=subprocess.DEVNULL, check=True)
     files = items()
     put(SUMS, ''.join('%s  %s\n' % (digest(ROOT / f), f) for f in files).encode())
     print('%d configuration items, library %s' % (len(files), digest(LIBRARY)))
