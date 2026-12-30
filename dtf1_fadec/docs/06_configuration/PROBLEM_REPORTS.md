@@ -344,5 +344,5 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 - **Etkilenen veri:** DTF1-SYS bölüm 1, DTF1-PSAC bölüm 2, DTF1-SDD bölüm 8.2, DTF1-SAS bölüm 9.2 (60d545e, BL-1.0).
 - **Belirti:** İtki ve yakıt tabloları yalnızca deniz seviyesi içindir; sönen motor otomatik yakılmaz; açık takılan yakıt valfine karşı ayrı bir koruma yoktur. Dokümanlar bunları söylemiyordu, okuyan yazılımı eksiksiz bir motor kontrolü sanabilirdi.
 - **Neden:** Kapsam yalnızca var olan işlevlerle anlatılmıştı.
-- **Çözüm (PR-035'in işlemesi):** DTF1-SYS bölüm 1.1 eksik işlevleri ve sonuçlarını listeler. DTF1-PSAC, DTF1-SDD ve DTF1-SAS oraya bağlanır.
+- **Çözüm (5f16df7):** DTF1-SYS bölüm 1.1 eksik işlevleri ve sonuçlarını listeler. DTF1-PSAC, DTF1-SDD ve DTF1-SAS oraya bağlanır.
 - **Doğrulama:** Liste, CFM56-5A'nın eğitim dokümanındaki işlevlerle, AC 33.28-3 ile ve Beechjet 400A olayıyla karşılaştırıldı (DTF1-RES bölüm 3 ve 4).
