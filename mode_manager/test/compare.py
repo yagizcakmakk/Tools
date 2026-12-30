@@ -143,7 +143,7 @@ def main():
                 ids, _ = failed(name, folder)
                 caught[name] += bool(ids)
                 cells.append(short(ids) or "**yakalamadı**")
-            rows.append("| %d | %s | %s | %s | %s |" % (number, group, text, *cells))
+            rows.append("| %d | %s | %s | %s | %s |" % (number, group, text.replace("|", "\\|"), *cells))
         _, stored = coverage("pseudocode", base / ("error%d" % len(ERRORS)), base / ("error%d" % len(ERRORS)))
         print("Kodlama hatası: %d hatadan textual %d, pseudokod %d yakaladı" % (
             len(ERRORS), caught["textual"], caught["pseudocode"]))
