@@ -21,7 +21,7 @@
 | KG-5 | Yazılım uygunluk gözden geçirmesi, 1.0.0 | 725f46b | 7 sorunun hepsi olumlu, beş konu açık | Yeni bulgu yok |
 | KG-5 | Aynı gözden geçirme, 1.1.0 | 5f16df7 | 7 sorunun hepsi olumlu, aynı beş konu açık | Yeni bulgu yok |
 | KG-5 | Aynı gözden geçirme, 1.2.0 | ec9db5d | 7 sorunun hepsi olumlu, aynı beş konu açık | Yeni bulgu yok |
-| KG-5 | Aynı gözden geçirme, 1.2.0'ın BL-1.3'teki verileri | PR-037'nin işlemesi | 7 sorunun hepsi olumlu, aynı beş konu açık | Yeni bulgu yok |
+| KG-5 | Aynı gözden geçirme, 1.2.0'ın BL-1.3'teki verileri | 7299d92 | 7 sorunun hepsi olumlu, aynı beş konu açık | Yeni bulgu yok |
 
 Bütün denetimler 2026-12-30 tarihindedir.
 

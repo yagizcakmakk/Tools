@@ -19,7 +19,7 @@ Bütün ögelerin listesi, sürümleri ve SHA-256 özetleri DTF1-SCI'dedir. Bu d
 | BL-PLAN | a27de1a | 5 plan, 3 standart | REV-02 | Gözden geçirme sonradır (PR-029). Sonraki değişiklikler: PR-022, 024, 028, 030, 034 – 037 |
 | BL-REQ | bab8e57 | DTF1-SYS, DTF1-SRD | REV-03, REV-04 | Sonraki değişiklikler: PR-002 – 005, 011, 013 – 016, 025, 027, 028, 030, 034 – 037 |
 | BL-DES | e031930 | DTF1-SDD, 7 LLR dokümanı (LLR'ler 713ce5b) | REV-05, REV-06 | SDD koddan sonradır (PR-001). Sonraki değişiklikler: PR-014, 016, 027, 028, 030, 031, 034 – 036 |
-| BL-CODE | 713ce5b | `source/` | REV-07, REV-08 | BL-1.0'daki hali c591147, BL-1.1'deki hali f72170d, BL-1.2'deki hali ec9db5d'dir |
+| BL-CODE | 713ce5b | `source/` | REV-07, REV-08 | BL-1.0'daki hali c591147, BL-1.1'deki hali f72170d, BL-1.2 ve BL-1.3'teki hali ec9db5d'dir |
 | BL-1.0 | 60d545e | Teslim: bütün veriler ve kanıtlar | REV-11, KG-5 | DTF1-AS-0100, sürüm 1.0.0. Yerini BL-1.1 aldı |
 | BL-1.1 | b4586e2 | Teslim: bütün veriler ve kanıtlar | REV-12, REV-13, KG-5 | DTF1-AS-0101, sürüm 1.1.0. Yerini BL-1.2 aldı |
 | BL-1.2 | 400c24d | Teslim: bütün veriler ve kanıtlar | REV-14, REV-15, KG-5 | DTF1-AS-0102, sürüm 1.2.0. Yerini BL-1.3 aldı |
@@ -74,6 +74,7 @@ BL-1.0'da 33 rapor vardı, 28'i kapalıydı; BL-1.1'de 35 ve 30, BL-1.2'de 36 ve
 | ec9db5d | 06:32 | Çalıştırma, motor soğuyup yavaşlayınca başlar | PR-036 |
 | 400c24d | 06:32 | BL-1.2 | – |
 | 5b02c69 | 06:35 | BL-1.2'nin kayıtları | – |
+| 7299d92 | 06:41 | Kampanyada arızasız motorun rastgele kullanımı | PR-037 |
 
 ## 5. Değişiklik denetimi
 
