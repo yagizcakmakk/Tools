@@ -43,7 +43,7 @@ Her iş ürünü bu dokümanın Ek A'sındaki denetim listesiyle gözden geçiri
 | Bellek | Nesne kodu bölümlerinin boyu | `arm-none-eabi-size` | HLR-GEN-004 |
 | Çalışma süresi | Nesne kodundaki en uzun yolun komut sayısı ve komut başına süre varsayımı; karşılaştırma için QEMU'da sayılan komutlar | `tools/object_code.py`, QEMU `-icount` | HLR-GEN-003 (tahmin) |
 | İki kanalın kararı | İki kanalın bütün durumları ve arıza geçişleri | `test/analysis/channel_states.c` | HLR-CHN-007 |
-| Arıza kampanyası | 10 000 kapalı çevrim koşusu, her birinde rastgele bir arıza; ayrıca tepkisi ve valfi farklı motorlar | `test/analysis/fault_campaign.c` | Motor çalışır kalır (SYS-11, 23), HLR-CHN-007, HLR-FUE-007 ve HLR-FUE-017 her koşuda sağlanır; çalıştırma ya rölantide ya ABORT modunda biter |
+| Arıza kampanyası | 10 000 kapalı çevrim koşusu, her birinde rastgele bir arıza; ayrıca tepkisi ve valfi farklı motorlar ile ölçülen aralığın ötesine itilen gaz kolu | `test/analysis/fault_campaign.c` | Motor çalışır kalır (SYS-11, 23), HLR-CHN-007, HLR-FUE-007 ve HLR-FUE-017 her koşuda sağlanır; çalıştırma ya rölantide ya ABORT modunda biter |
 | Nesne kodu | Bölüm 6.6 | objdump, `tools/object_code.py` | Kaynağa bağlanamayan dallanma yok |
 | Derleyicinin bilinen hataları | Kaynak, aynı serinin sonraki düzeltmeleri içeren derleyicisiyle de derlenir, iki nesne kodu karşılaştırılır | arm-linux-gnueabihf-gcc-13, `tools/verify.py compiler` | Komutlar ve sabitler aynı |
 | İz | İki yönlü | `tools/trace.py` | Eksik yok |

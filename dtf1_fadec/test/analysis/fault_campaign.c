@@ -5,7 +5,7 @@
  * The HLR tests TC-LOOP-003, 007, 008, 023, 026 and 027 hold a small part of these runs. This program shows that their results
  * do not depend on the few chosen points. It supports HLR-FUE-006, HLR-FUE-017 and HLR-CHN-010.
  *
- * Usage: fault_campaign engine | flight | range | start
+ * Usage: fault_campaign engine | flight | range | lever | start
  * Exit code 0: all limits were kept.
  */
 #include <math.h>
@@ -302,6 +302,38 @@ static void runRange(void)
 }
 
 /* One fault at a random time of the start. Either the engine reaches idle or the software gives up safely */
+/* The pilot pushes the lever at take-off so hard that both TLA sensors leave their good range (excluded by ASM-16). SYS-22: the
+ * thrust comes back without a restart of the engine */
+static void runLever(void)
+{
+    static const uint32_t cycles[] = {4U, 5U, 10U, 100U, 500U}; /* A sensor is faulty from the 5th bad sample on */
+
+    printf("Take-off, both TLA sensors at 83 degrees (good range up to 82), then back at 78 degrees\n");
+    for (uint32_t run = 0U; run < (sizeof(cycles) / sizeof(cycles[0])); run++)
+    {
+        float32_t n1Min;
+        uint32_t  last = 0U; /* Last cycle below 98 % after the lever is back */
+
+        (void)simulationStartEngine(&sim, 78.0F);
+        simulationClearStatistics(&sim);
+        sim.tla = 83.0F;
+        simulationRun(&sim, cycles[run]);
+        sim.tla = 78.0F;
+        for (uint32_t i = 1U; i <= 2000U; i++)
+        {
+            simulationRun(&sim, 1U);
+            last = (sim.engine.n1 < 98.0F) ? i : last;
+        }
+        n1Min = sim.statistics.n1Min;
+        printf("  %4u ms: smallest N1 %5.1f %%, back at 98 %% %.1f s after the lever\n", (unsigned)(cycles[run] * 10U), (double)n1Min,
+               (double)last / 100.0);
+        if (!isRunning() || (sim.outputs[0].faults != 0U) || (last > 1000U))
+        {
+            fail(run, "thrust does not come back");
+        }
+    }
+}
+
 static void runStart(void)
 {
     uint32_t  abortCount = 0U;
@@ -382,13 +414,17 @@ int main(int argc, char **argv)
     {
         runRange();
     }
+    else if (strcmp(part, "lever") == 0)
+    {
+        runLever();
+    }
     else if (strcmp(part, "start") == 0)
     {
         runStart();
     }
     else
     {
-        printf("Usage: fault_campaign engine | flight | range | start\n");
+        printf("Usage: fault_campaign engine | flight | range | lever | start\n");
         failureCount = 1U;
     }
     return (failureCount == 0U) ? 0 : 1;

@@ -37,6 +37,15 @@ One sensor wrong inside of its range
   TLA drifts down         N1 at most 0.01 % above the demand, smallest N1 28.0 %
   TLA jumps               N1 at most 0.01 % above the demand, smallest N1 28.0 %
 
+Thrust lever pushed beyond its measured range
+---------------------------------------------
+Take-off, both TLA sensors at 83 degrees (good range up to 82), then back at 78 degrees
+    40 ms: smallest N1  99.9 %, back at 98 % 0.0 s after the lever
+    50 ms: smallest N1  73.1 %, back at 98 % 3.1 s after the lever
+   100 ms: smallest N1  71.9 %, back at 98 % 3.2 s after the lever
+  1000 ms: smallest N1  52.3 %, back at 98 % 4.1 s after the lever
+  5000 ms: smallest N1  28.1 %, back at 98 % 5.1 s after the lever
+
 Faults during the start
 -----------------------
   run 496: sensor 0 of channel B at 121 %, abort reason 7

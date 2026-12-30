@@ -240,7 +240,8 @@ def step_campaign():
     run(['gcc', *TEST_WARNINGS, '-O2', *INCLUDE, 'test/analysis/fault_campaign.c', 'test/engine_model.c', *SOURCES, '-lm',
          '-o', out / 'campaign'])
     parts = {'engine': 'Engines and fuel valves that differ from the nominal ones', 'flight': 'Faults in flight that can be detected',
-             'range': 'One sensor wrong inside of its range', 'start': 'Faults during the start'}
+             'range': 'One sensor wrong inside of its range', 'lever': 'Thrust lever pushed beyond its measured range',
+             'start': 'Faults during the start'}
     texts = parallel([(run, [out / 'campaign', p]) for p in parts])
     return '\n'.join('%s\n%s\n%s' % (title, '-' * len(title), text) for title, text in zip(parts.values(), texts))
 

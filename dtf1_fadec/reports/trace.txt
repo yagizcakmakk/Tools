@@ -1,6 +1,6 @@
 /usr/local/bin/python3 tools/trace.py
 exit code 1
-Her numara (SYS, ASM, HLR, LLR, TC) tektir                                              378  OK
+Her numara (SYS, ASM, HLR, LLR, TC) tektir                                              379  OK
 Her HLR ve LLR'nin türü ve doğrulama yöntemi standartta tanımlı                         157  OK
 Her SYS en az bir HLR'ye iner                                                            23  OK
 Her HLR'nin izi var olan bir SYS'yi gösterir                                             75  OK
@@ -22,9 +22,9 @@ Her test fonksiyonu SVCP'de tanımlı                                           
 Her test durumunun sonucu PASS                                                          183  OK
 SVCP'de olmayan sonuç yok                                                               183  OK
 SDD bölüm 4'teki her bağlaşım için arayüz hatası denenmiş                                54  OK
-Dokümanlarda adı geçen her doküman var                                                   32  GAP: DTF1-CM, DTF1-RES, DTF1-REV, DTF1-SAS, DTF1-SCMR, DTF1-SQAR, DTF1-TQ
-Adı geçen her problem raporu DTF1-PR'de var                                              28  OK
-Dokümanlarda adı geçen her dosya var                                                     75  OK
+Dokümanlarda adı geçen her doküman var                                                   32  GAP: DTF1-RES
+Adı geçen her problem raporu DTF1-PR'de var                                              30  OK
+Dokümanlarda adı geçen her dosya var                                                     83  GAP: TOOL_QUALIFICATION.md: reports/tracetest.txt
 
-25 checks, 1 with gaps
+25 checks, 2 with gaps
 

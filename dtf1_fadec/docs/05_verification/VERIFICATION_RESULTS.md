@@ -94,6 +94,7 @@ SYS-09'un payı 1,6 ms'dir. OS çıktıyı ancak çevrim sonunda yazarsa sınır
 | Aralığının içinde yanlış okuyan tek algılayıcı | 3 000 | Motor her koşuda çalışır kaldı. N1, isteği en çok %1,70 aştı (sınır %2). En düşük N1 %23,4 |
 | Çalıştırma sırasında tek arıza | 3 000 | 2 989 koşu rölantiye ulaştı, 11'i güvenle vazgeçti. ITT en çok 485 °C |
 | Tepkisi 0,7 – 1,4 kat, valfi iki kat yavaş motorlar | 6 | Salınım yok, istek en çok %0,34 aşıldı. Anma tepkisinde hızlanma 4,2 – 4,3 s, %30 yavaş motorda 5,0 – 5,2 s |
+| Kalkışta gaz kolu ölçülen aralığın ötesinde (ASM-16 bunu dışlar) | 5 | Motor çalışır kaldı. 50 ms'lik aşmada N1 %73,1'e, 5 s'lik aşmada %28,1'e indi; kol geri geldikten en geç 5,1 s sonra yeniden %98 |
 
 Vazgeçilen 11 çalıştırmanın hepsinde tek bir hız algılayıcısı, gerçek hız %20'nin altındayken aşırı devir değeri verdi. Bu bilinen bir sınırdır (DTF1-SDD 8.2, madde 6).
 

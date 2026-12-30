@@ -30,10 +30,10 @@
 | REV-07 | KL-4 | `source/`, 7 modül, 15 dosya, birinci tur | e031930 | PR-016, PR-017 | Kapandı (39c9a6a) |
 | REV-08 | KL-4 | `source/`, ikinci tur | 39c9a6a | Bulgu yok | Kapandı |
 | REV-09 | KL-5 | DTF1-SVCP, `test/` | e031930, 39c9a6a | PR-017, PR-026 ve aşağıdaki kampanya bulgusu | Kapandı (39c9a6a, 4707027) |
-| REV-10 | KL-2 – KL-5 | PR-027 ve PR-028 ile değişen ögeler | c591147 | Bulgu yok | Kapandı |
+| REV-10 | KL-2 – KL-5 | PR-027, PR-028 ve PR-030 ile değişen ögeler | @@PR30@@ | Bulgu yok | Kapandı |
 | REV-11 | KL-6 | Sonuçlar ve teslim | BL-1.0 | Bölüm 8 | Bölüm 8 |
 
-Gözden geçirme dışındaki etkinliklerin (rastgele arıza taraması, kapsama, hata ekme, nesne kodu analizi) bulduğu sorunlar PR-002 – PR-013 ve PR-025'tir. Kalite denetiminin bulguları DTF1-SQAR'dedir.
+Gözden geçirme dışındaki etkinliklerin (rastgele arıza taraması, kapsama, hata ekme, nesne kodu analizi) bulduğu sorunlar PR-002 – PR-013 ve PR-025'tir. PR-030'u araştırma buldu. Kalite denetiminin bulguları DTF1-SQAR'dedir.
 
 ## 3. KL-1: plan ve standartlar (REV-02)
 
@@ -145,4 +145,4 @@ Zaman sınırlıysa şu sırayla bakılması önerilir; en çok hata bu konulard
 1. Yazılmamış gereksinimler: aralığının içinde yanlış okuyan algılayıcı, yedek kanalın davranışı, iki arıza birden (DTF1-SDD 8.2).
 2. Kanal kararı (`channelDecide`) ve kontrol devrinin süreleri.
 3. Aşırı devir koruması ile yakıt kontrolünün aynı işlemciyi paylaşması (PR-021).
-4. OS varsayımları ASM-01 – ASM-15: yazılımın doğruluğu bunlara dayanır ve hiçbiri donanımda gösterilmedi.
+4. OS varsayımları ASM-01 – ASM-16: yazılımın doğruluğu bunlara dayanır ve hiçbiri donanımda gösterilmedi.

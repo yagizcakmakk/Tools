@@ -14,7 +14,7 @@ Bu doküman elle değiştirilmez. `python3 tools/verify.py trace` onu gereksinim
 
 | Denetim | Sayı | Sonuç |
 |---|---|---|
-| Her numara (SYS, ASM, HLR, LLR, TC) tektir | 378 | Boşluk yok |
+| Her numara (SYS, ASM, HLR, LLR, TC) tektir | 379 | Boşluk yok |
 | Her HLR ve LLR'nin türü ve doğrulama yöntemi standartta tanımlı | 157 | Boşluk yok |
 | Her SYS en az bir HLR'ye iner | 23 | Boşluk yok |
 | Her HLR'nin izi var olan bir SYS'yi gösterir | 75 | Boşluk yok |
@@ -36,9 +36,9 @@ Bu doküman elle değiştirilmez. `python3 tools/verify.py trace` onu gereksinim
 | Her test durumunun sonucu PASS | 183 | Boşluk yok |
 | SVCP'de olmayan sonuç yok | 183 | Boşluk yok |
 | SDD bölüm 4'teki her bağlaşım için arayüz hatası denenmiş | 54 | Boşluk yok |
-| Dokümanlarda adı geçen her doküman var | 32 | **Boşluk:** DTF1-CM, DTF1-RES, DTF1-SAS, DTF1-SCMR, DTF1-SQAR, DTF1-TQ |
-| Adı geçen her problem raporu DTF1-PR'de var | 28 | Boşluk yok |
-| Dokümanlarda adı geçen her dosya var | 76 | Boşluk yok |
+| Dokümanlarda adı geçen her doküman var | 32 | **Boşluk:** DTF1-RES |
+| Adı geçen her problem raporu DTF1-PR'de var | 30 | Boşluk yok |
+| Dokümanlarda adı geçen her dosya var | 83 | **Boşluk:** TOOL_QUALIFICATION.md: reports/tracetest.txt |
 
 ## 2. Sistem gereksinimi – HLR
 

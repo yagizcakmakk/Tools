@@ -123,6 +123,7 @@ Yazılımın doğruluğu bu maddelere dayanır. Gerçek projede her biri OS'in y
 | ASM-13 | Kanal kimliği (A ya da B) kablolamadan okunur, iki kanal aynı kimliği alamaz. | Donanım |
 | ASM-14 | FPU IEEE 754 kurallarıyla, en yakına yuvarlama kipinde çalışır, kesme (trap) üretmez. | OS |
 | ASM-15 | Sağlam bir algılayıcının örneğindeki gürültü en çok şu kadardır: N1 ve N2 okunan değerin ±%0,1'i, ITT ±2 °C, PS3 ±5 kPa, TLA ±0,05 derece. | Donanım, OS |
+| ASM-16 | Gaz kolunun mekanik durdurucuları, pilotun uygulayabileceği en büyük kuvvette de ölçülen açıyı -2 ile 82 derece arasında tutar. | Uçak |
 
 ## 6. Yazılımdan sisteme geri bildirim
 

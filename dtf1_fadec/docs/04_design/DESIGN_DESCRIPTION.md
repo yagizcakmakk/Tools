@@ -291,6 +291,7 @@ Gereksinimlerin bir bölümü, prototipte ya da arıza taramasında görülen bi
 | 16 | Koruma sınaması yalnızca bir milin karşılaştırması çalışsa da geçiyordu | Hata ekme | HLR-OSP-006 | PR-011 |
 | 17 | N2 ve ITT tam sınırda tutuluyordu, kontrol hatası için pay yoktu | Gözden geçirme | HLR-FUE-007, 008 | PR-014 |
 | 18 | Yedek kanal, karşı kanalın yaptığı çalıştırmadan sonra kendi eski durdurma nedenini bildiriyordu | Gözden geçirme | HLR-CHN-008 | PR-016 |
+| 19 | Gaz kolu durdurucunun ötesine itilirse iki motorun itkisi birden düşer | Eclipse 500 olayının incelenmesi (DTF1-RES bölüm 4) | ASM-16, sınır bölüm 8.2'de | PR-030 |
 
 ## 8. Sistem sürecine geri bildirim
 
@@ -328,6 +329,7 @@ Sistem güvenlik süreci bu gereksinimlerin arıza durumlarına etkisini değerl
 13. ITT 600 °C'nin üzerindeyken başlatılan çalıştırma sıcak çalıştırma nedeniyle hemen kesilir. Yüksek itkiden kapatılan motor, birkaç saniye soğuduktan sonra yeniden çalıştırılabilir.
 14. LIGHT modunda yeniden başlayan kanal, hemen ardından kontrolü devralırsa (çift arıza) yakıtın açıldığı andaki sıcaklığı bilmez; sıcak motorda alev almamayı 10 s yerine en geç 60 s'de fark eder.
 15. 5 s'lik hızlanma süresi (HLR-FUE-006) anma motoru için gösterildi. Tepkisi %30 yavaş olan bir motor bu süreyi aşabilir (5.5).
+16. Gaz kolu ölçülen aralığın (82 derece) ötesine itilirse iki motorun itkisi birden rölantiye doğru iner. Kol aralığa döndükten 3 – 5 s sonra itki kendiliğinden geri gelir (`reports/campaign.txt`). ASM-16 bunu dışlar.
 
 ## 9. Kaynak bütçesi
 
