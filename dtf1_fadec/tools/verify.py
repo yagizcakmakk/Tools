@@ -34,6 +34,9 @@ TEST_WARNINGS = '-std=c99 -pedantic -Wall -Wextra -Wconversion -Wshadow -Wmissin
 INCLUDE = ['-Isource', '-Itest']
 ARM = 'arm-none-eabi-'
 LIBRARY = 'libdtf1_as.a'
+# Compiler of the same series with the corrections up to 2024-09-04 and the options that give it the settings of arm-none-eabi-gcc
+NEWER = 'arm-linux-gnueabihf-gcc-13'
+NEWER_OPTIONS = '-ffreestanding -fshort-enums -fno-pie -fno-stack-protector -fno-asynchronous-unwind-tables'.split()
 MISRACHECK_COMMIT = '7703e5a'  # Branch claude/project-thread-raovh2 of this repository
 QEMU = ('qemu-system-arm -M mps2-an500 -nographic -monitor none -serial none').split()
 LEVELS = ('llr', 'hlr')
@@ -296,6 +299,30 @@ def build_library(out, extra=()):
     return hashlib.sha256((out / LIBRARY).read_bytes()).hexdigest()
 
 
+def step_compiler():
+    """Known errors of the compiler: a newer compiler of the same series, which contains their corrections, gives the same object code."""
+    out = fresh('compiler')
+    builds = {'delivery': [ARM + 'gcc', *WARNINGS, *TARGET], 'newer': [NEWER, *WARNINGS, *TARGET, *NEWER_OPTIONS]}
+    lines = [run([c[0], '--version']).splitlines()[0] for c in builds.values()]
+    lines += ['Extra options of the second compiler: ' + ' '.join(NEWER_OPTIONS), '', '%-20s %6s %10s %12s' % ('Object', 'code', 'constants', 'relocations')]
+    is_ok = True
+    for source in SOURCES:
+        parts = {}
+        for name, command in builds.items():
+            o = out / ('%s_%s.o' % (pathlib.Path(source).stem, name))
+            run([*command, '-c', source, '-o', o])
+            sections = [bytes.fromhex(''.join(re.findall(r'^ [0-9a-f]+ ((?:[0-9a-f]+ ){1,4})', run([ARM + 'objdump', '-s', '-j', s, o], check=False), re.M))
+                                      .replace(' ', '')) for s in ('.text', '.rodata')]
+            records = re.search(r'\[\.text\]:\n.*\n((?:.+\n)*)', run([ARM + 'objdump', '-r', o]))
+            parts[name] = [*sections, records.group(1).splitlines() if records else []]
+        is_same = parts['delivery'] == parts['newer'] and len(parts['newer'][0]) > 0
+        is_ok = is_ok and is_same
+        lines.append('%-20s %6d %10d %12d  %s' % (pathlib.Path(source).stem + '.o', *[len(p) for p in parts['delivery']], 'same' if is_same else 'DIFFERENT'))
+    if not is_ok:
+        raise Failed('\n'.join(lines))
+    return '\n'.join(lines) + '\n'
+
+
 def stack_of(objects, out):
     """Largest stack use of every function with everything that it calls."""
     own, calls = {}, {}
@@ -397,17 +424,23 @@ def step_release():
     return run([sys.executable, 'tools/release.py', '--check'])
 
 
+def step_tracetest():
+    """Every check of tools/trace.py finds a defect that is put into a copy (DTF1-TQ)."""
+    return run([sys.executable, 'tools/trace_test.py'])
+
+
 def step_faults():
     return run([sys.executable, 'tools/mutate.py'], timeout=3600)
 
 
 STEPS = {'environment': step_environment, 'documents': step_documents, 'compile': step_compile, 'static': step_static,
-         'metrics': step_metrics, 'tests': step_tests, 'channels': step_channels, 'target': step_target, 'campaign': step_campaign,
-         'coverage': step_coverage, 'qemu': step_qemu, 'object': step_object, 'trace': step_trace, 'faults': step_faults,
-         'release': step_release}
+         'metrics': step_metrics, 'tests': step_tests, 'channels': step_channels, 'target': step_target, 'compiler': step_compiler,
+         'campaign': step_campaign, 'coverage': step_coverage, 'qemu': step_qemu, 'object': step_object, 'trace': step_trace,
+         'tracetest': step_tracetest, 'faults': step_faults, 'release': step_release}
 # Steps of one group run at the same time, the groups one after the other
-GROUPS = [['environment', 'documents', 'compile', 'static', 'metrics', 'tests', 'channels', 'target'], ['campaign', 'coverage', 'qemu', 'object'],
-          ['trace', 'faults'], ['release']]
+GROUPS = [['environment', 'documents', 'compile', 'static', 'metrics', 'tests', 'channels', 'target', 'compiler'],
+          ['campaign', 'coverage', 'qemu', 'object'],
+          ['trace', 'faults'], ['tracetest'], ['release']]
 
 
 def main():

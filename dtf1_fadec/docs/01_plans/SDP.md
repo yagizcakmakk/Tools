@@ -123,4 +123,4 @@ Betik iki yönde de eksik bulursa hata koduyla biter. Matris DTF1-TRACE olarak �
 ## 7. Yazılım gereksinimlerinin, kodun ve ortamın sınırları
 
 - Tek duyarlıklı kayan nokta (IEEE 754) kullanılır. Sabit noktaya göre daha az kod ve ölçek hatası riski vardır. NaN ve sonsuz değerler yalnızca girişte olabilir ve orada elenir.
-- Derleyici hataları için arm-none-eabi-gcc'nin bilinen sorun listesi izlenir. Bu projede bu inceleme yapılmadı (açık).
+- Derleyicinin bilinen hatalarının nesne koduna etkisi incelenir: kaynak, aynı serinin sonraki düzeltmeleri içeren derleyicisiyle de derlenir ve iki nesne kodu karşılaştırılır (DTF1-SVP bölüm 4). Bu karşılaştırma, henüz düzeltilmemiş hataları göstermez; onların listesi bu projede incelenmedi (açık).

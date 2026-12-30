@@ -33,6 +33,7 @@ Bütün sonuçlar aynı sürümden, `python3 tools/verify.py --faults` ile üret
 | Aynı testler, teslim edilen kitaplıkla, QEMU | 183 test durumu, 0 hata, çıktı bilgisayardakiyle birebir aynı | `reports/qemu.txt` |
 | Yapısal kapsama | Satır, karar ve MC/DC %100 | `reports/coverage.txt` |
 | Nesne kodu | Kaynağa bağlanamayan dallanma yok | `reports/object.txt` |
+| Derleyicinin bilinen hataları | Düzeltmeleri içeren derleyici aynı nesne kodunu üretti | `reports/compiler.txt` |
 | İki kanalın bütün durumları | 96 durum, 3 456 geçiş, sınırlar aşılmıyor | `reports/channels.txt` |
 | Arıza kampanyası | 10 000 koşu, 0 başarısızlık | `reports/campaign.txt` |
 | Eklenen hatalar | 84 arayüz hatasının hepsi, 589 küçük hatanın 565'i bulundu; kalan 24'ü davranışı değiştirmiyor | `reports/faults.txt` |
@@ -128,7 +129,7 @@ Beklenen ile alınan sonuç arasında açıklanmamış fark yoktur. Geliştirme 
 
 ### 5.1 Gereksinim kapsaması
 
-82 LLR'nin hepsi LLR testiyle, 75 HLR'nin 73'ü HLR testiyle doğrulandı. HLR-GEN-003 ve HLR-GEN-004 analizle doğrulanır (bölüm 3.1, 3.2). Sağlamlık davranışı tanımlayan 16 LLR'nin hepsinin sağlamlık testi vardır.
+82 LLR'nin hepsi LLR testiyle, 75 HLR'nin 73'ü HLR testiyle doğrulandı. HLR-GEN-003 ve HLR-GEN-004 analizle doğrulanır (bölüm 3.1, 3.2). Sağlamlık davranışı tanımlayan 17 LLR'nin hepsinin sağlamlık testi vardır.
 
 ### 5.2 Yapısal kapsama
 
@@ -164,6 +165,8 @@ Gerekçeler `tools/accepted_mutations.csv` dosyasındadır.
 - İki `switch` tablosunun bütün hedeflerine gidildi.
 - 8 karşılaştırma sonucu dallanma olmadan saklanır (IT bloğu); bunlar kaynakta da karar değil atamadır.
 - Derleyicinin eklediği kitaplık çağrısı, sıfırlama döngüsü ya da denetim yoktur.
+
+**Derleyicinin bilinen hataları.** Teslimde kullanılan derleyici GCC 13.2.1'in 2023-10-09 tarihli halidir. Aynı serinin 13.3.0 paketi, 2024-09-04'e kadar yapılan yaklaşık 450 düzeltmeyi içerir; bunların 140'ı C dilini, ortak iyileştirme aşamalarını ya da Arm hedefini ilgilendirir ([paketin değişiklik kaydı](https://changelogs.ubuntu.com/changelogs/pool/main/g/gcc-13/gcc-13_13.3.0-6ubuntu2~24.04.2/changelog)). Kaynak bu derleyiciyle de derlendi: yedi nesne dosyasında komutlar, sabitler ve bağlama kayıtları birebir aynı çıktı (`reports/compiler.txt`). Yani bu tarihe kadar düzeltilmiş hiçbir hata teslim edilen koda yansımamıştır. Daha sonra düzeltilen ve hâlâ açık olan hatalar incelenmedi (PR-022).
 
 ## 7. Hangi hedef hangi ortamda karşılandı
 

@@ -35,19 +35,20 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 | PR-019 | Yazılım gerçek EEC kartında çalıştırılmadı | Process | Süreç denetimi (KG-2) | **Açık** |
 | PR-020 | Araçlar nitelendirilmedi | Process | Süreç denetimi (KG-2) | **Açık** |
 | PR-021 | Sistem güvenlik değerlendirmesi yapılmadı | Process | KL-2 gözden geçirmesi | **Açık** |
-| PR-022 | Arşivin ikinci kopyası, arşivlenmiş araçlar ve derleyici hata listesinin incelemesi yok | Process | Süreç denetimi (KG-2) | **Açık** |
+| PR-022 | Arşivin ikinci kopyası ve arşivlenmiş araçlar yok, derleyici hatalarının incelemesi eksik | Process | Süreç denetimi (KG-2) | **Açık** |
 | PR-023 | İşlemeler problem raporu numarası taşımıyor | Process | Süreç denetimi (KG-2) | Kapalı |
 | PR-024 | Planlarda ve standartlarda eksikler | Life-cycle data | KL-1 gözden geçirmesi | Kapalı |
 | PR-025 | Varsayımlar girdi ve çıktı gecikmesini söylemiyor | Life-cycle data | DTF1-SVR'nin süre bütçesi | Kapalı |
 | PR-026 | Test modeli karşı kanalın algılayıcılarını gecikmesiz veriyor | Life-cycle data | DTF1-SVR'nin süre bütçesi | Kapalı |
 | PR-027 | Gereksinimler iyileşme süresini, yedek kanalın sınamasını ve bir önceliği tam söylemiyor | Life-cycle data | KL-2 ve KL-3, ikinci tur | Kapalı |
 | PR-028 | Dört HLR birden çok davranış içeriyor, küçük standart aykırılıkları | Life-cycle data | Süreç denetimi (KG-3) | Kapalı |
+| PR-029 | Taban çizgileri gözden geçirme kayıtlarından önce alındı | Process | Süreç denetimi (KG-4) | Kapalı |
 
 | Sınıf | Toplam | Açık |
 |---|---|---|
 | Significant | 3 | 0 |
 | Functional | 3 | 0 |
-| Process | 8 | 5 |
+| Process | 9 | 5 |
 | Life-cycle data | 14 | 0 |
 
 ## 2. Raporlar
@@ -194,7 +195,7 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 ### PR-018 Bağımsız doğrulama ve kalite denetimi yok
 
 - **Etkilenen veri:** Bütün yaşam döngüsü verileri.
-- **Belirti:** Tablo A-3 – A-10'da bağımsızlık isteyen 30 hedef vardır. Gereksinimi, tasarımı, kodu, testleri ve denetimleri aynı yapay zekâ yaptı.
+- **Belirti:** Tablo A-3 – A-9'da bağımsızlık isteyen 30 hedef vardır. Gereksinimi, tasarımı, kodu, testleri ve denetimleri aynı yapay zekâ yaptı.
 - **Etkisi:** Aynı yanlış anlama hem kodda hem testte olabilir ve bulunmaz.
 - **Kapanması için:** DTF1-SVP Ek A'daki listelerle bir insanın bağımsız gözden geçirmesi ve bağımsız bir kalite sorumlusunun KG-1 – KG-5 denetimleri.
 
@@ -218,12 +219,12 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 - **Belirti:** Türetilmiş gereksinimlerin arıza durumlarına etkisi, LOTC ve aşırı devir oranları ve ortak işlemcideki korumanın yeterliliği sistem düzeyinde değerlendirilmedi.
 - **Kapanması için:** ARP4754B ve ARP4761A'ya göre güvenlik analizi.
 
-### PR-022 Arşivin ikinci kopyası, arşivlenmiş araçlar ve derleyici hata listesinin incelemesi yok
+### PR-022 Arşivin ikinci kopyası ve arşivlenmiş araçlar yok, derleyici hatalarının incelemesi eksik
 
 - **Etkilenen veri:** DTF1-SCMR, DTF1-SECI, DTF1-SDP bölüm 7.
-- **Belirti:** Depo yalnızca GitHub'dadır. Araçların sürümü kayıtlı, kendileri arşivlenmedi. arm-none-eabi-gcc 13.2'nin bilinen hata listesi incelenmedi.
-- **Etkisi:** Yapımın yıllar sonra tekrarlanması dış kaynaklara bağlıdır. Bilinen bir derleyici hatası gözden kaçabilir; nesne kodu testleri ve QEMU karşılaştırması bu riski azaltır.
-- **Kapanması için:** İkinci arşiv, araç paketlerinin saklanması, hata listesinin kullanılan seçeneklerle karşılaştırılması.
+- **Belirti:** Depo yalnızca GitHub'dadır. Araçların sürümü kayıtlı, kendileri arşivlenmedi. arm-none-eabi-gcc 13.2.1'in 2024-09-04'ten sonra düzeltilen ve hâlâ açık olan hataları incelenmedi.
+- **Etkisi:** Yapımın yıllar sonra tekrarlanması dış kaynaklara bağlıdır. Bilinen bir derleyici hatası gözden kaçabilir. Risk azaltıldı: o tarihe kadarki bütün düzeltmeleri içeren derleyici aynı nesne kodunu üretti (`reports/compiler.txt`), testler teslim edilen nesne koduyla QEMU'da geçti.
+- **Kapanması için:** İkinci arşiv, araç paketlerinin saklanması, kalan hata listesinin kullanılan seçeneklerle karşılaştırılması.
 
 ### PR-023 İşlemeler problem raporu numarası taşımıyor
 
@@ -279,5 +280,14 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
   - `channelDecide` içindeki `bool` değişkenin adı `is` ile başlamıyordu, kod standardının kısaltma listesi eksikti.
   - LLR-SIGNAL-008 geçersiz girdiyi ele alıyor ama sağlamlık gereksinimi olarak işaretli değildi.
   - PR-024 – 027'de çözümün işleme özeti yoktu.
-- **Çözüm:** HLR'ler bölündü: HLR-CHN-013 (CCDL yokken karar), HLR-CHN-014 (yedek kanalın yakıtı, sınırlarıyla), HLR-FUE-018 (yavaşlama). İzler ve listeler düzeltildi. LLR-COMMON-003 artık türetilmiş değil, HLR-CHN-014'e izlenir.
+- **Çözüm (c591147):** HLR'ler bölündü: HLR-CHN-013 (CCDL yokken karar), HLR-CHN-014 (yedek kanalın yakıtı, sınırlarıyla), HLR-FUE-018 (yavaşlama). İzler ve listeler düzeltildi. LLR-COMMON-003 artık türetilmiş değil, HLR-CHN-014'e izlenir.
 - **Doğrulama:** İz denetiminde boşluk yok, bütün testler geçti. Nesne kodu değişmedi (SHA-256 aynı).
+
+### PR-029 Taban çizgileri gözden geçirme kayıtlarından önce alındı
+
+- **Etkilenen veri:** BL-PLAN (a27de1a), BL-REQ (bab8e57), BL-DES (e031930), BL-CODE (713ce5b).
+- **Belirti:** DTF1-SCMP bölüm 4'e göre bir taban çizgisi, ilgili gözden geçirme bittikten sonra alınır. KL-1 – KL-4 kayıtları bu işlemelerden sonradır (DTF1-REV bölüm 2).
+- **Neden:** Bütün proje tek bir gecede yapıldı; gözden geçirmeler, her aşamanın sonunda değil geliştirme bittikten sonra toplu yapıldı.
+- **Etkisi:** Erken bulunabilecek hatalar geç bulundu (PR-014 – PR-017, PR-024, PR-027). Teslim edilen sürüme etkisi yoktur, çünkü her gözden geçirme bu işlemelerden sonraki sürümle yapıldı ve bulguları teslimden önce kapandı.
+- **Çözüm:** Sıra geriye dönük düzeltilemez. BL-1.0 bütün gözden geçirmelerden ve son tam doğrulamadan sonra alınır.
+- **Doğrulama:** DTF1-REV bölüm 2, DTF1-SCMR bölüm 2. Sapma DTF1-SAS'ta açıklanır.

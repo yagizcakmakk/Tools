@@ -1,0 +1,148 @@
+# DTF-1 EEC Uygulama Yazılımı: Gözden Geçirme Kayıtları
+
+| Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
+|---|---|---|---|---|
+| DTF1-REV | 1.0 | 2026-12-30 | 11.14 | CC2 |
+
+| Hazırlayan | Bağımsız gözden geçirme | Onay |
+|---|---|---|
+| Claude (yapay zekâ) | Yapılmadı (açık) | Yapılmadı (açık) |
+
+> **Bağımsızlık yoktur.** Gözden geçiren, iş ürünlerini yazan yapay zekânın kendisidir (PR-018). Bu kayıtlar bağımsız gözden geçirmenin yerine geçmez; onu yapacak kişiye neyin, hangi soruyla ve hangi sonuçla incelendiğini gösterir.
+
+## 1. Yöntem
+
+- Sorular DTF1-SVP Ek A'daki denetim listeleridir. Bu dokümandaki soru numaraları oradaki sırayı izler.
+- Her iş ürünü baştan sona okundu. Gereksinimler, LLR'ler ve kod iki kez okundu; ikinci okuma, ilk turun bulguları düzeltildikten sonra yapıldı.
+- Düzeltme gerektiren her bulgu problem raporu oldu. Raporun içeriği DTF1-PR'dedir, burada yalnızca numarası vardır.
+- Bütün gözden geçirmeler 2026-12-30 tarihindedir.
+
+## 2. Özet
+
+| Kayıt | Liste | İncelenen | Sürüm | Bulgular | Durum |
+|---|---|---|---|---|---|
+| REV-01 | – | Prototip (gereksinimlerden önce) | 73316ed | 11 tasarım sorunu, DTF1-SDD bölüm 7 | Gereksinimlere işlendi |
+| REV-02 | KL-1 | 5 plan, 3 standart | 39c9a6a | PR-024 | Kapandı (4707027) |
+| REV-03 | KL-2 | DTF1-SYS, DTF1-SRD, birinci tur | e031930 | PR-014, PR-015 | Kapandı (39c9a6a) |
+| REV-04 | KL-2 | DTF1-SYS, DTF1-SRD, ikinci tur | 39c9a6a | PR-027 | Kapandı (4707027) |
+| REV-05 | KL-3 | DTF1-SDD, 7 LLR dokümanı, birinci tur | e031930 | PR-021 (açık), SDD 8.2 madde 12 | Sınır yazıldı |
+| REV-06 | KL-3 | DTF1-SDD, 7 LLR dokümanı, ikinci tur | 39c9a6a | PR-027 | Kapandı (4707027) |
+| REV-07 | KL-4 | `source/`, 7 modül, 15 dosya, birinci tur | e031930 | PR-016, PR-017 | Kapandı (39c9a6a) |
+| REV-08 | KL-4 | `source/`, ikinci tur | 39c9a6a | Bulgu yok | Kapandı |
+| REV-09 | KL-5 | DTF1-SVCP, `test/` | e031930, 39c9a6a | PR-017, PR-026 ve aşağıdaki kampanya bulgusu | Kapandı (39c9a6a, 4707027) |
+| REV-10 | KL-2 – KL-5 | PR-027 ve PR-028 ile değişen ögeler | c591147 | Bulgu yok | Kapandı |
+| REV-11 | KL-6 | Sonuçlar ve teslim | BL-1.0 | Bölüm 8 | Bölüm 8 |
+
+Gözden geçirme dışındaki etkinliklerin (rastgele arıza taraması, kapsama, hata ekme, nesne kodu analizi) bulduğu sorunlar PR-002 – PR-013 ve PR-025'tir. Kalite denetiminin bulguları DTF1-SQAR'dedir.
+
+## 3. KL-1: plan ve standartlar (REV-02)
+
+| Soru | Sonuç | Dayanak |
+|---|---|---|
+| 1. DO-178C 11.1 – 11.8'in istediği bölümler | Beş eksik bulundu, eklendi | PR-024. PSAC'ın veri listesi, SVP'nin bölümleme satırı, SCMP'nin kayıt ve tedarikçi bölümü, SQAP'nin geçiş kriteri |
+| 2. Planların birbiriyle tutarlılığı | Araç, dosya ve doküman adları aynı | `tools/trace.py` dokümanlarda geçen her dosya ve doküman adının var olduğunu her koşuda denetler |
+| 3. Kuralların denetlenebilirliği | Her kuralın denetleyeni yazılı; iki kuralın denetimi yalnızca kâğıt üzerindeydi | PR-024: numara tekliği ve satır uzunluğu artık betikle ölçülür |
+
+## 4. KL-2: üst seviye gereksinimler (REV-03, REV-04, REV-10)
+
+| Soru | Sonuç | Dayanak |
+|---|---|---|
+| 1. İz ya da türetilmiş ve gerekçeli | Uygun: 75 HLR'nin hepsi SYS'ye izlenir, 10'u türetilmiş ve gerekçelidir | DTF1-TRACE bölüm 1 |
+| 2. SYS'nin söylediği her şey var, sayılar aynı | İlk turda N2 ve ITT sınırları SYS-03'ten gevşekti (PR-014). İkinci turda SYS-10'un kanalı belirsizdi (PR-027) | Aşağıdaki karşılaştırma |
+| 3. Tetikleyici, sonuç, süre, tolerans | Beş metin belirsiz ya da çelişkiliydi (PR-015), iyileşme süresinin tanımı eksikti (PR-027) | HLR-SIG-013 |
+| 4. Çelişki ve öncelik | Mod önceliğinde HLR-MOD-014 eksikti (PR-027) | DTF1-SRD bölüm 5, 6, 7'deki öncelik cümleleri |
+| 5. Hedef işlemci | Uygun: tek duyarlıklı kayan nokta, tahmini süre sınırın %14'ü | DTF1-SVR 3.1, 3.2 |
+| 6. DTF1-STD-REQ | Dört HLR birden çok davranış içeriyordu (PR-028) | REQ-STD-17; bölündüler |
+| 7. Algoritmalar | Uygun: sıfıra bölme ve taşma yok, NaN girişte elenir | DTF1-SDD bölüm 6; altı farklı motor tepkisinde salınım yok (`reports/campaign.txt`) |
+
+**Sayıların karşılaştırılması.** Her SYS sınırı, onu karşılayan HLR'nin sınırından gevşek ya da ona eşit olmalıdır.
+
+| SYS | Sistem gereksinimi | HLR | Yazılım gereksinimi |
+|---|---|---|---|
+| SYS-01 | N1 ±%1 | HLR-FUE-005 | ±%0,5 |
+| SYS-02 | 5 s'de %98, aşma en çok %1 | HLR-FUE-006 | Aynı |
+| SYS-03 | N2 %101 ve %102, ITT 860 °C ve 885 °C, çalıştırmada 600 °C | HLR-FUE-007, 008, HLR-MOD-008 | Aynı |
+| SYS-05 | 50 – 600 kg/h | HLR-FUE-011 | Aynı |
+| SYS-06 | 91 s; kontrol devrinde en çok 60 s uzama | HLR-MOD-004 – 007, HLR-CHN-012 | 0,5 + 20 + 10 + 60 = 90,5 s; en uzun aşama 60 s |
+| SYS-08 | 50 ms | HLR-MOD-002, HLR-GEN-001 | Aynı çevrim; bütçe 36,2 ms |
+| SYS-09 | N1 %107, N2 %106, 50 ms | HLR-OSP-001 | Aynı sınırlar, 3 çevrim; bütçe 48,4 ms |
+| SYS-11 | N1 değişimi en çok %1 | HLR-CHN-010 | Aynı |
+| SYS-12 | 150 ms | HLR-SIG-004, HLR-CHN-002 | 5 çevrim; bütçe 144,7 ms |
+| SYS-13 | N1 en çok %85 | HLR-FUE-013 | Aynı |
+| SYS-14 | Oran sınırının altında kalacak kadar yavaş | HLR-FUE-014 | Çevrim başına en çok 1 kg/h; ölçülen oran sınırın 0,75 katı |
+| SYS-15 | Rölanti | HLR-FUE-015 | N1 isteği %28 |
+| SYS-16 | 50 ms | HLR-CHN-007 | 30 ms ve 20 ms |
+| SYS-17 | N2 %50'nin altı | HLR-MOD-009 | Aynı |
+| SYS-21 | 10 ms, 50 µs, 16 KB, 1 KB, 1 KB | HLR-GEN-001, 003, 004 | Aynı |
+| SYS-23 | N1 en çok %2 fazla | HLR-FUE-017 | Aynı |
+
+SYS-04, 07, 10, 18, 19, 20 ve 22 sayı içermez ya da sayısı HLR'de tanımlanır; içerikleri karşılaştırıldı, fark yoktur.
+
+## 5. KL-3: mimari ve alt seviye gereksinimler (REV-05, REV-06, REV-10)
+
+| Soru | Sonuç | Dayanak |
+|---|---|---|
+| 1. HLR'yi eksiksiz karşılama, fazladan davranış | Fazladan iki davranış bulundu: iyileşme sayacı (PR-027) ve alınan yakıtın sınırlanması (PR-028). İkisine de HLR yazıldı | HLR-SIG-013, HLR-CHN-014 |
+| 2. Koda çevrilebilecek açıklık | Uygun: her sayı, karşılaştırma yönü ve öncelik LLR'dedir | LLR-MODE-018, LLR-FUEL-009 öncelik ve sırayı verir |
+| 3. Veri sözlüğü | Uygun: LLR metnindeki 261 kod adının hepsi kaynak kodda vardır, sözlük koddan üretilir | DTF1-TRACE bölüm 1, `reports/documents.txt` |
+| 4. Mimari, veri ve kontrol akışı | Uygun. Aşırı devir koruması aynı işlemci ve yazılımı paylaşır; bunun yeterliliği sistem analizinin konusudur (PR-021) | DTF1-SDD bölüm 2 – 4, 8.2; çağrı yönü `reports/metrics.txt` |
+| 5. Algoritma ve sınır davranışı | Uygun | DTF1-SDD bölüm 6'daki her işlem için aralık |
+| 6. DTF1-STD-DES | LLR-SIGNAL-008'in sağlamlık işareti eksikti (PR-028) | DES-STD-105 |
+| 7. Türetilmiş LLR | Yok. LLR-COMMON-003, HLR-CHN-014 yazılınca türetilmiş olmaktan çıktı | DTF1-SDD 8.1 |
+
+| Modül | LLR | Kapanan bulgular |
+|---|---|---|
+| COMMON | 11 | PR-027 (007, 009), PR-028 (003) |
+| SIGNAL | 11 | PR-003 (009), PR-028 (008) |
+| OVERSPEED | 9 | PR-011 (007) |
+| MODE | 18 | PR-009 (yapı), PR-016 (015) |
+| FUEL | 15 | PR-002 (015), PR-004 (008, 009), PR-014 (008) |
+| CHANNEL | 7 | – |
+| APP | 11 | PR-016 (001, 011) |
+
+## 6. KL-4: kaynak kod (REV-07, REV-08, REV-10)
+
+| Soru | Sonuç | Dayanak |
+|---|---|---|
+| 1. LLR'ye uygunluk, fazlalık | Yedek kanal eski durdurma nedenini bildiriyordu (PR-016). Fazla kod yok | Her fonksiyon LLR'leriyle yan yana okundu; eklenen 589 hatadan davranışı değiştirenlerin hepsini testler buldu |
+| 2. Mimari | Uygun: çağrılar yalnızca SDD bölüm 2'deki yönde, veri sahipliği tabloda yazıldığı gibi | `reports/metrics.txt`, DTF1-SDD bölüm 4 |
+| 3. LLR etiketleri | Üç yardımcı fonksiyonda etiket yoktu (PR-017) | DTF1-TRACE bölüm 1 |
+| 4. DTF1-STD-CODE | Bir satır uzundu (PR-024), bir değişken adı kurala uymuyordu (PR-028) | `reports/static.txt`: açıklanmamış bulgu yok |
+| 5. Başlatma, sıfıra bölme, taşma, NaN, dizi sınırı, dönüşüm | Uygun | İki analizcide 0 bulgu; testler adres ve tanımsız davranış denetimiyle koştu |
+| 6. Yorumlar | Uygun | Aralık yorumları veri sözlüğüne üretilir ve DTF1-SDD bölüm 6 ile karşılaştırıldı |
+
+| Dosya | Fonksiyon | En büyük karmaşıklık | İkinci turda bulgu |
+|---|---|---|---|
+| `channel_control.c` | 2 | 10 | Yok |
+| `eec_app.c` | 4 | 7 | Yok |
+| `eec_util.c` | 6 | 4 | Yok |
+| `engine_mode.c` | 8 | 9 | Yok |
+| `fuel_control.c` | 7 | 4 | Yok |
+| `overspeed.c` | 3 | 13 | Yok |
+| `signal_select.c` | 5 | 14 | Yok |
+
+`channel_control.c` içindeki ad sorunu iki turda da görülmedi, kalite denetimi buldu. Bu, aynı kişinin ikinci okumasının bağımsız bir gözün yerini tutmadığına somut bir örnektir.
+
+## 7. KL-5: test durumları ve prosedürler (REV-09, REV-10)
+
+| Soru | Sonuç | Dayanak |
+|---|---|---|
+| 1. Beklenen sonuç gereksinimden mi | Bir test, HLR'de yazmayan bir davranışı bekliyordu (PR-028). HLR-CHN-014 ile giderildi | Beklenen değerler testte sayı olarak durur, koddaki sabitlere başvurulmaz |
+| 2. Sınır değerleri ve sağlamlık | Uygun: 17 sağlamlık LLR'sinin hepsinin R türünde testi var | DTF1-TRACE bölüm 1 |
+| 3. Test kodu ile test durumu | Üç açıklama testin yaptığından farklıydı (PR-017); model karşı örnekleri gecikmesiz veriyordu (PR-026) | DTF1-SVCP satırları test fonksiyonlarıyla yan yana okundu |
+| 4. Test başarısız olabilir mi | Uygun: eklenen hatalardan davranışı değiştirenlerin hepsi bulundu | `reports/faults.txt` |
+
+**Kampanya bulgusu.** Arıza kampanyasının ilk sürümünde rastgele sayı üreteci her koşuda yeniden başlatılıyordu ve bazı birleşimleri (A kanalı ile donan algılayıcı, B kanalı ile sıçrayan algılayıcı) hiç üretmiyordu. Program depoya girmeden düzeltildi. Artık her arıza türünün ve kanalın kaç kez denendiğini yazar; hiçbiri 195'in altında değildir.
+
+## 8. KL-6: sonuçlar ve teslim (REV-11)
+
+@@KL6@@
+
+## 9. Bağımsız gözden geçirene öneri
+
+Zaman sınırlıysa şu sırayla bakılması önerilir; en çok hata bu konularda bulundu:
+
+1. Yazılmamış gereksinimler: aralığının içinde yanlış okuyan algılayıcı, yedek kanalın davranışı, iki arıza birden (DTF1-SDD 8.2).
+2. Kanal kararı (`channelDecide`) ve kontrol devrinin süreleri.
+3. Aşırı devir koruması ile yakıt kontrolünün aynı işlemciyi paylaşması (PR-021).
+4. OS varsayımları ASM-01 – ASM-15: yazılımın doğruluğu bunlara dayanır ve hiçbiri donanımda gösterilmedi.

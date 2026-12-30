@@ -9,3 +9,4 @@ gcc-14                       14.2.0-4ubuntu2~24.04.2      as in DTF1-SECI
 cppcheck                     2.13.0-2ubuntu3              as in DTF1-SECI
 qemu-system-arm              1:8.2.2+ds-0ubuntu1.20       as in DTF1-SECI
 libnewlib-arm-none-eabi      4.4.0.20231231-2             as in DTF1-SECI
+gcc-13-arm-linux-gnueabihf   13.3.0-6ubuntu2~24.04.2cross1 as in DTF1-SECI

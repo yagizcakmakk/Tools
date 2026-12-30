@@ -51,6 +51,7 @@ Betikler aynı deponun iki aracını da çağırır:
 | `cppcheck` | `2.13.0-2ubuntu3` | MISRA C:2012 taraması |
 | `qemu-system-arm` | `1:8.2.2+ds-0ubuntu1.20` | Teslim edilen kitaplığı Cortex-M7 komut kümesinde çalıştırma |
 | `libnewlib-arm-none-eabi` | `4.4.0.20231231-2` | Hedefteki test programının `printf` ve matematik kitaplığı, teslim edilmez |
+| `gcc-13-arm-linux-gnueabihf` | `13.3.0-6ubuntu2~24.04.2cross1` | Aynı derleyici serisinin düzeltilmiş hali; yalnızca nesne kodunu karşılaştırmak için, teslimde kullanılmaz |
 
 ## 5. Test ortamı
 
@@ -70,7 +71,7 @@ Yoktur. Gereken seviyeler DTF1-TQ'dadır (PR-020).
 ## 7. Ortamı kurma
 
 ```sh
-sudo apt-get install gcc-arm-none-eabi libnewlib-arm-none-eabi gcc-14 clang-18 llvm-18 cppcheck qemu-system-arm git
+sudo apt-get install gcc-arm-none-eabi libnewlib-arm-none-eabi gcc-13-arm-linux-gnueabihf gcc-14 clang-18 llvm-18 cppcheck qemu-system-arm git
 python3 tools/verify.py environment
 ```
 

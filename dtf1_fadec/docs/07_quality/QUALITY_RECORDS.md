@@ -1,0 +1,93 @@
+# DTF-1 EEC Uygulama Yazılımı: Kalite Güvence Kayıtları
+
+| Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
+|---|---|---|---|---|
+| DTF1-SQAR | 1.0 | 2026-12-30 | 11.19 | CC2 |
+
+| Hazırlayan | Bağımsız gözden geçirme | Onay |
+|---|---|---|
+| Claude (yapay zekâ) | Yapılmadı (açık) | Yapılmadı (açık) |
+
+> **Bu denetimler bağımsız değildir.** Denetleyen, yazılımı geliştiren yapay zekânın kendisidir. Tablo A-9'un beş hedefi bu yüzden açıktır (PR-018). Kayıtlar, bağımsız kalite sorumlusunun hangi örneği nasıl inceleyeceğini göstermek için tutuldu.
+
+## 1. Özet
+
+| No | Faaliyet | Kapsam | Sonuç | Bulgular |
+|---|---|---|---|---|
+| KG-1 | Planların ve standartların bütünlüğü | 5 plan, 3 standart (39c9a6a) | Eksikler giderildi | PR-024 |
+| KG-2 | Süreçlerin planlara uygunluğu | Her süreçten örnek (39c9a6a – c591147) | Beş konu açık | PR-018, 019, 020, 022, 023 |
+| KG-3 | Standartlara uygunluk | Rastgele 6 HLR, 6 LLR, 2 kod dosyası (4707027) | Bulgular giderildi | PR-028 |
+| KG-4 | Geçiş kriterleri | Altı süreç | İki sapma | PR-001, PR-029 |
+| KG-5 | Yazılım uygunluk gözden geçirmesi | BL-1.0 | Bölüm 6 | Bölüm 6 |
+
+Bütün denetimler 2026-12-30 tarihindedir.
+
+**Örneklerin seçimi.** Denetleyen kendi işini denetlediği için örnekleri kendisi seçmedi. Python'un `random.Random('DTF1-SQAR')` üreteci, numaraların dokümanlardaki sıralı listesinden seçti; aynı liste ve aynı tohumla aynı örnekler çıkar.
+
+| Tür | Listedeki sayı | Seçilen |
+|---|---|---|
+| HLR | 72 | HLR-CHN-001, HLR-CHN-009, HLR-MOD-004, HLR-SIG-003, HLR-SIG-006, HLR-SIG-012 |
+| LLR | 82 | LLR-CHANNEL-004, LLR-FUEL-011, LLR-MODE-010, LLR-OVERSPEED-004, LLR-SIGNAL-009, LLR-SIGNAL-011 |
+| Kod dosyası | 7 | `channel_control.c`, `fuel_control.c` |
+| Test durumu | 183 | TC-APP-011, TC-FUEL-012, TC-HLR-049, TC-HLR-052, TC-LOOP-025, TC-SIGNAL-016 |
+| Problem raporu | 27 | PR-011, PR-017, PR-024, PR-026 |
+
+## 2. KG-1: planlar ve standartlar
+
+Planların DO-178C 11.1 – 11.8'e göre içeriği ve birbiriyle tutarlılığı DTF1-REV bölüm 3'teki KL-1 kaydından doğrulandı. Denetim, kayıttaki beş eksiğin dokümanlarda gerçekten giderildiğine tek tek baktı: PSAC bölüm 6, SVP bölüm 4 ve 8, SCMP bölüm 12, SQAP bölüm 3. Giderilmiş.
+
+## 3. KG-2: süreçlerin planlara uygunluğu
+
+| Süreç | Plan maddesi | Örnek | Sonuç |
+|---|---|---|---|
+| Gereksinim | SDP 4.1: her HLR izlenir ya da türetilmiş ve gerekçelidir | 6 HLR | Uygun |
+| Tasarım | SDP 4.2: LLR metin olarak yazılır, sözlük koddan üretilir | 6 LLR, `reports/documents.txt` | Uygun |
+| Kodlama | SDP 4.3: LLR numarası kodun üstünde | `channel_control.c`, `fuel_control.c` | Uygun |
+| Entegrasyon | SDP 4.4, 5: seçenekler, tek kitaplık, test için ayrı derleme yok | `reports/target.txt` | Uygun; ikinci yapım aynı dosyayı verdi |
+| Test | SVP 5.1: test durumu gereksinimden, beklenen değer sayı olarak | 6 test durumu: SVCP satırı, test fonksiyonu ve sonuç yan yana | Uygun |
+| Analiz | SVP 4: 12 analiz | DTF1-SVR bölüm 2, 3 ve 6 | 12'sinin de sonucu var |
+| Gözden geçirme | SVP 3: sürüm, liste, bulgu, kapanış | DTF1-REV bölüm 2 | Uygun, bağımsızlık yok (PR-018) |
+| Hedefte doğrulama | SVP 5.3: gerçek EEC kartı | – | Yapılmadı (PR-019) |
+| Araçlar | PSAC 8.1 | DTF1-TQ | Nitelendirme yok (PR-020) |
+| Değişiklik denetimi | SCMP 6: rapor numarası, ayrı işleme, doğrulama | 4 problem raporu: anlatılan değişiklik, yazılan işlemede var mı | Dördünde de var. İlk işlemelerde numara yoktu (PR-023), PR-024 ve PR-026'da işleme özeti eksikti (PR-028) |
+| Arşiv | SCMP 8: iki kopya, araçların arşivi | GitHub deposu | Tek kopya (PR-022) |
+
+## 4. KG-3: standartlara uygunluk
+
+| Örnek | Bakılan kurallar | Sonuç |
+|---|---|---|
+| HLR-CHN-001 | REQ-STD-02, 03, 04, 10 – 18 | Uygun |
+| HLR-CHN-009 | aynı | **REQ-STD-17'ye aykırı:** iki davranış. PR-028 ile bölündü |
+| HLR-MOD-004 | aynı | Uygun |
+| HLR-SIG-003 | aynı | Uygun |
+| HLR-SIG-006 | aynı | Uygun |
+| HLR-SIG-012 | aynı | Uygun |
+| LLR-CHANNEL-004 | DES-STD-44 – 47, 101 – 106 | Uygun |
+| LLR-FUEL-011 | aynı | Uygun |
+| LLR-MODE-010 | aynı | Uygun |
+| LLR-OVERSPEED-004 | aynı | Uygun |
+| LLR-SIGNAL-009 | aynı | Uygun. Yanındaki LLR-SIGNAL-008'in sağlamlık işareti eksikti (DES-STD-105, PR-028) |
+| LLR-SIGNAL-011 | aynı | Uygun |
+| `channel_control.c` | CODE-STD-01 – 39 | **Adlandırma kuralına aykırı:** `bool` değişkenin adı `is` ile başlamıyordu. PR-028 |
+| `fuel_control.c` | aynı | Uygun. Kullanılan `Init`, `Min`, `Max` kısaltmaları standardın listesinde yoktu; liste düzeltildi (PR-028) |
+
+Örnekte bulunan her sorun için aynı soru bütün ögelere soruldu: 72 HLR, 82 LLR ve koddaki bütün adlar tarandı. Üç HLR daha bulundu ve düzeltildi.
+
+## 5. KG-4: geçiş kriterleri
+
+Kriterler DTF1-SDP bölüm 3.2'dedir.
+
+| Süreç | Başlama koşulu | Bitme koşulu |
+|---|---|---|
+| Planlama | Sağlandı | **Sapma:** BL-PLAN, KL-1'den önce alındı (PR-029) |
+| Gereksinim | Sağlandı | **Sapma:** BL-REQ, KL-2'den önce alındı (PR-029). Türetilmiş HLR'lerin listesi hazır, ama değerlendirecek bir sistem süreci yok (PR-021) |
+| Tasarım | Sağlandı: HLR'ler bab8e57, LLR'ler 713ce5b | **Sapma:** SDD koddan sonra yazıldı (PR-001) |
+| Kodlama | **Sapma:** LLR'ler ve kod aynı işlemede (PR-001) | Sağlandı |
+| Entegrasyon | Sağlandı | Sağlandı |
+| Test | Son koşu için sağlandı: gözden geçirilmiş test durumları, son nesne kodu | Sağlandı |
+
+Sapmaların ortak nedeni bütün projenin tek bir gecede yapılmasıdır. Teslim edilen sürümde her iş ürünü gözden geçirilmiş, bulgular kapanmış ve bütün doğrulama son sürümle yeniden koşulmuştur.
+
+## 6. KG-5: yazılım uygunluk gözden geçirmesi
+
+@@KG5@@
