@@ -86,7 +86,9 @@ BL-1.0'da 33 rapor vardı, 28'i kapalıydı; BL-1.1'de 35 ve 30, BL-1.2'de 36 ve
 | 5f84268 | 07:13 | Yakıt valfi arızası ayrı bir sağlık derecesi | PR-039, PR-040 |
 | 7b45794 | 07:13 | BL-1.5 | – |
 | bc22f0f | 07:17 | BL-1.5'in kayıtları | – |
-| 8cd7e55 | 07:23 | İki arızayla yükselen itki, bilinen sınır olarak yazıldı | PR-041 |
+| 8cd7e55 | 07:22 | İki arızayla yükselen itki, bilinen sınır olarak yazıldı | PR-041 |
+| 2218e4e | 07:23 | BL-1.6 adayı | – |
+| @@ | 07:24 | Aynı sınırın rölantideki hali | PR-041 |
 
 ## 5. Değişiklik denetimi
 

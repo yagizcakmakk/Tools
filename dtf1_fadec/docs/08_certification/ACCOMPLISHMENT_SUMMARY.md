@@ -130,7 +130,7 @@ Bilinen 18 sınır DTF1-SDD bölüm 8.2'dedir. Uçuş ve bakım el kitabına gir
 | Çalışırken kapatılıp hemen yeniden açılan motorda çalıştırma birkaç saniye sonra başlar (modelde en çok 5 s); bu sırada anahtar yeniden kapatılmaz | ITT'nin 250 °C'ye, N2'nin %50'ye inmesi beklenir | 13 |
 | N1, N2 ya da ITT uyuşmazlığı (15 – 17. bit) varken motor durursa uçuşta da yeniden çalıştırılamayabilir | Yüksek okuyan algılayıcı geçerlidir: N2 %50'nin ya da ITT 250 °C'nin üzerindeyse çalıştırma başlamaz, N1 %107'nin üzerindeyse kesilir | 6, 7 |
 | N1, N2, ITT ya da TLA uyuşmazlığında itki rölantiye kadar düşebilir | Hangi algılayıcının yanlış olduğu bilinemez | 1, 2, 3 |
-| İtki gaz kolu oynatılmadan yükselirse kol rölantiye çekilir, gerekirse motor ana anahtarla kapatılır | Takılı bir N1 algılayıcısından sonra diğerinin kaybı (çift arıza) itkiyi N2 sınırına kadar çıkarır | 18 |
+| İtki gaz kolu oynatılmadan yükselirse kol rölantiye çekilir; itki düşmezse motor ana anahtarla kapatılır | Takılı bir N1 algılayıcısından sonra diğerinin kaybı (çift arıza) itkiyi N2 sınırına kadar çıkarır | 18 |
 
 ## 10. Uyum beyanı (11.20.l)
 
