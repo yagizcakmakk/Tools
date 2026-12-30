@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-SVCP | 1.3 | 2026-12-30 | 11.13 | CC1 |
+| DTF1-SVCP | 1.4 | 2026-12-30 | 11.13 | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -293,7 +293,7 @@ Her testte bobin akımı, aksi yazılmadıkça komutu bir çevrim sonra izler. Y
 | HLR-GEN-004 (bellek) | Bellek kullanımı statiktir; bağlayıcı ve derleyici tam değeri verir | `reports/target.txt` |
 | HLR-FUE-017 ve SYS-11 (tek arızada motor çalışır kalır) | Test edilir (TC-LOOP-007 … TC-LOOP-011, TC-LOOP-026, TC-LOOP-027). Ayrıca analiz edilir, çünkü testlerdeki koşu sayısı azdır | 10 000 koşuluk arıza kampanyası: `test/analysis/fault_campaign.c`, `reports/campaign.txt` |
 | HLR-MOD-001 (aç/kapa komutları) | Test edilir (TC-HLR-019, TC-LOOP-030). Ayrıca analiz edilir, çünkü tek tek girdilerle yapılan bir test, art arda açılıp kapanan bir komutu göstermez (PR-034) | Aynı kampanya her koşuda komutların kaç kez değiştiğini de sayar |
-| HLR-MOD-003 (çalıştırmanın başlaması) | Test edilir (TC-HLR-021, TC-LOOP-031). Ayrıca analiz edilir, çünkü motorun çalıştırma başındaki durumunu pilotun kullanımı belirler, seçilmiş durumlar bunun hepsini kapsamaz (PR-036, PR-037) | Aynı kampanyanın arızasız bölümü: gaz kolu ve ana anahtar rastgele kullanılır |
+| HLR-MOD-003 (çalıştırmanın başlaması) | Test edilir (TC-HLR-021, TC-LOOP-031). Ayrıca analiz edilir, çünkü motorun çalıştırma başındaki durumunu pilotun kullanımı belirler, seçilmiş durumlar bunun hepsini kapsamaz (PR-036, PR-037) | Aynı kampanyanın son iki bölümü: gaz kolu ve ana anahtar rastgele kullanılır, önce arızasız, sonra tek arızayla (PR-038) |
 | HLR-CHN-007 (iki kanalın birlikte kontrolü) | Test edilir (TC-HLR-045). Ayrıca analiz edilir, çünkü rastgele yürüyüş her geçişi garanti etmez | Bütün durumların ve geçişlerin taranması: `test/analysis/channel_states.c`, `reports/channels.txt` |
 
 ## 6. Değiştirilen testler ve nedenleri

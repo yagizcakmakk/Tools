@@ -244,7 +244,8 @@ def step_campaign():
     parts = {'engine': 'Engines and fuel valves that differ from the nominal ones', 'flight': 'Faults in flight that can be detected',
              'range': 'One sensor wrong inside of its range', 'slow': 'One sensor drifts slowly through the tolerance of its comparison',
              'lever': 'Thrust lever pushed beyond its measured range', 'start': 'Faults during the start',
-             'pilot': 'No fault: random use of the lever and of the master switch'}
+             'pilot': 'No fault: random use of the lever and of the master switch',
+             'both': 'One fault and random use of the lever and of the master switch'}
     texts = parallel([(run, [out / 'campaign', p]) for p in parts])
     return '\n'.join('%s\n%s\n%s' % (title, '-' * len(title), text) for title, text in zip(parts.values(), texts))
 

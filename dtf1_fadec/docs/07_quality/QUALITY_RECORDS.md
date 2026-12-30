@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-SQAR | 1.3 | 2026-12-30 | 11.19 | CC2 |
+| DTF1-SQAR | 1.4 | 2026-12-30 | 11.19 | CC2 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -22,6 +22,7 @@
 | KG-5 | Aynı gözden geçirme, 1.1.0 | 5f16df7 | 7 sorunun hepsi olumlu, aynı beş konu açık | Yeni bulgu yok |
 | KG-5 | Aynı gözden geçirme, 1.2.0 | ec9db5d | 7 sorunun hepsi olumlu, aynı beş konu açık | Yeni bulgu yok |
 | KG-5 | Aynı gözden geçirme, 1.2.0'ın BL-1.3'teki verileri | 7299d92 | 7 sorunun hepsi olumlu, aynı beş konu açık | Yeni bulgu yok |
+| KG-5 | Aynı gözden geçirme, 1.2.0'ın BL-1.4'teki verileri | PR-038'in işlemesi | 7 sorunun hepsi olumlu, aynı beş konu açık | Yeni bulgu yok |
 
 Bütün denetimler 2026-12-30 tarihindedir.
 
@@ -148,3 +149,9 @@ PR-036'dan sonra aynı yedi soru yeniden soruldu.
 PR-037 yazılımı değiştirmedi: kaynak kod, testler ve kitaplığın SHA-256 özeti BL-1.2 ile aynıdır. Kampanya genişletildi, ASM-16 tamamlandı. Yedi sorunun sonucu 6.3'teki gibidir, yalnızca sayı değişti: 37 raporun 32'si kapalı, açık 5'i *Process* sınıfında.
 
 **Karar:** BL-1.3, BL-1.2'nin yerini alır.
+
+### 6.5 Sürüm 1.2.0, taban çizgisi BL-1.4
+
+PR-038 de yazılımı değiştirmedi. Kampanyaya bir bölüm, işletme kısıtlarına bir satır eklendi. 38 raporun 33'ü kapalı, açık 5'i *Process* sınıfında.
+
+**Karar:** BL-1.4, BL-1.3'ün yerini alır.

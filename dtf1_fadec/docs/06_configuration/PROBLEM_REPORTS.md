@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-PR | 1.3 | 2026-12-30 | 11.17 | CC2 |
+| DTF1-PR | 1.4 | 2026-12-30 | 11.17 | CC2 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -51,6 +51,7 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 | PR-035 | Örnekte bulunmayan motor kontrol işlevleri yazılı değil | Life-cycle data | BL-1.0'ın yeniden okunması | Kapalı |
 | PR-036 | Kapatılıp hemen yeniden açılan motor tutuşuyor, ama 10 s sonra durduruluyor | Functional | BL-1.1'in yeniden okunması (REV-14) | Kapalı |
 | PR-037 | Kampanya, sağlam motorda pilotun kullanımını denemiyor | Life-cycle data | PR-036'nın nedeninin incelenmesi (REV-16) | Kapalı |
+| PR-038 | Uçuşta yeniden çalıştırmayı engelleyen algılayıcı arızası işletme kısıtlarında yok | Life-cycle data | Arıza ile rastgele kullanımın birlikte denenmesi (REV-17) | Kapalı |
 
 | Sınıf | Toplam | Açık |
 |---|---|---|
@@ -365,3 +366,11 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 - **Neden:** Kampanya arıza gereksinimleri için yazılmıştı. Arızasız kullanımın seçilmiş testlerle yeterince denendiği düşünülmüştü.
 - **Çözüm (7299d92):** Kampanyaya `pilot` bölümü eklendi: gürültülü algılayıcılarla 112 saat, 10 000 çalıştırma; gaz kolu ve ana anahtar rastgele kullanılır. Bölüm hazırlanırken görüldü: kol uçtan uca 0,28 s'den kısa sürede itilirse iki kanalın örnekleri arasındaki bir çevrimlik fark 3 dereceyi aşar ve uyuşmazlık bildirilir. Kontrol bundan etkilenmez. ASM-16 artık kolun hızını da sınırlar.
 - **Doğrulama:** Yeni bölümde başarısızlık yok. BL-1.1'in koduyla 10 000 çalıştırmanın 730'u kesilir. Kaynak kod ve kitaplık değişmedi.
+
+### PR-038 Uçuşta yeniden çalıştırmayı engelleyen algılayıcı arızası işletme kısıtlarında yok
+
+- **Etkilenen veri:** DTF1-SDD bölüm 8.2 (sınır 6 ve 7), DTF1-SAS bölüm 9.2, `test/analysis/fault_campaign.c` (9b51aeb, BL-1.3).
+- **Belirti:** N2 algılayıcısı %50'nin ya da ITT algılayıcısı 250 °C'nin üzerinde takılıysa duran motorun çalıştırılması başlamaz; N1 algılayıcısı %107'nin üzerinde takılıysa çalıştırma kesilir. Sınır 6 ve 7 bunu yerdeki motor için yazıyordu, ama uçuştaki sonucunu, yani motorun yeniden çalıştırılamadığını söylemiyordu. DTF1-SAS'ın işletme kısıtlarında hiç yoktu.
+- **Neden:** Sınırlar, yerde duran motor düşünülerek yazılmıştı. Kampanya bir arıza ile yeniden çalıştırmayı birlikte denemiyordu.
+- **Çözüm (PR-038'in işlemesi):** İki sınır ve işletme kısıtları tamamlandı, kampanyaya `both` bölümü eklendi. Yazılım değiştirilmedi: hangi algılayıcının doğru olduğu bilinemez, yanlış bir N2 ile çalıştırma yakıtı duran motora verebilir. Uçuşta yeniden çalıştırma güvenlik analizinde zorunlu görülürse HLR-MOD-003 ve HLR-OSP-002 değişmelidir (PR-021).
+- **Doğrulama:** 10 000 çalıştırmada çalışan motor hiç durmadı. Başlamayan ve kesilen bütün son çalıştırmalar sınır 6 ya da 7 ile açıklandı.

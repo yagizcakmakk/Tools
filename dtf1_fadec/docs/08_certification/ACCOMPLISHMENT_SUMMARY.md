@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-SAS | 1.3 | 2026-12-30 | 11.20 | CC1 |
+| DTF1-SAS | 1.4 | 2026-12-30 | 11.20 | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -53,7 +53,7 @@ V modeli uygulandı. Planlardan üç sapma oldu; hiçbiri teslim edilen sürüm�
 |---|---|---|
 | Kod, LLR'ler taban çizgisine alınmadan; SDD ve SVCP koddan sonra yazıldı | PR-001 | LLR'ler, kod ve testler sonradan baştan sona iki kez gözden geçirildi, bütün doğrulama son sürümle yeniden koşuldu |
 | İlk işlemelerde problem raporu numarası yok | PR-023 | Her rapora onu çözen işleme yazıldı, geçmiş değiştirilmedi |
-| Taban çizgileri gözden geçirmelerden önce alındı | PR-029 | Teslim edilen BL-1.3 bütün gözden geçirmelerden sonra alındı, bulgular kapalı |
+| Taban çizgileri gözden geçirmelerden önce alındı | PR-029 | Teslim edilen BL-1.4 bütün gözden geçirmelerden sonra alındı, bulgular kapalı |
 
 Ortak neden, bütün projenin tek bir gecede yapılmasıdır. Gerçek projede bu sıra uygulanmamalıdır: gözden geçirme her aşamanın sonunda yapılsaydı PR-014 – PR-017, PR-024 ve PR-027 daha erken bulunurdu.
 
@@ -68,7 +68,7 @@ Bütün veriler, sürümleri ve özetleri DTF1-SCI'dedir; ortam DTF1-SECI'dedir.
 | Alt seviye gereksinim | 82 (türetilmiş yok, 17'si sağlamlık) |
 | Kaynak kod | 858 satır (yorum ve boş satır hariç), 7 modül |
 | Test durumu | 185: LLR için 101, HLR için 84 |
-| Problem raporu | 37: 32'si kapalı, 5'i açık |
+| Problem raporu | 38: 33'ü kapalı, 5'i açık |
 
 DTF1-PSAC bölüm 6'daki listenin hepsi üretildi. Parametre verisi (11.22) yoktur.
 
@@ -96,7 +96,7 @@ Onaylanmış bir önceki sürüm yoktur. Değişiklik geçmişi:
 |---|---|---|---|
 | 1.0.0 | DTF1-AS-0100 | BL-1.0 | İlk sürüm, teslim edilmedi |
 | 1.1.0 | DTF1-AS-0101 | BL-1.1 | Starter ve ateşleme RUN moduna kadar kesintisiz açık (PR-034). Kapsam sınırları yazıldı (PR-035) |
-| 1.2.0 | DTF1-AS-0102 | BL-1.2, BL-1.3 | Çalıştırma, sıcak ya da hızlı dönen motor soğuyup yavaşlayınca başlar (PR-036). BL-1.3'te yazılım aynıdır, yalnızca kampanya genişletildi (PR-037) |
+| 1.2.0 | DTF1-AS-0102 | BL-1.2 – BL-1.4 | Çalıştırma, sıcak ya da hızlı dönen motor soğuyup yavaşlayınca başlar (PR-036). BL-1.3 ve BL-1.4'te yazılım aynıdır; kampanya genişletildi (PR-037), bir işletme kısıtı eklendi (PR-038) |
 
 Taban çizgilerinden önceki değişiklikler DTF1-SCMR bölüm 4 ve DTF1-PR'dedir.
 
@@ -108,7 +108,7 @@ Beşi de *Process* sınıfındadır: yazılımın bilinen bir hatasını değil,
 
 | No | Açık konu | Olası etkisi | Neden açık | Riski azaltan |
 |---|---|---|---|---|
-| PR-018 | Bağımsız doğrulama ve kalite denetimi yok | Aynı yanlış anlama hem kodda hem testte olabilir | İkinci bir kişi gerekiyor | Beklenen değerler gereksinimden sayı olarak yazıldı, 672 hata eklendi, 10 000 rastgele arıza ve 112 saat rastgele kullanım denendi |
+| PR-018 | Bağımsız doğrulama ve kalite denetimi yok | Aynı yanlış anlama hem kodda hem testte olabilir | İkinci bir kişi gerekiyor | Beklenen değerler gereksinimden sayı olarak yazıldı, 672 hata eklendi, 10 000 rastgele arıza ve rastgele kullanımla 20 000 çalıştırma denendi |
 | PR-019 | Gerçek kartta test yok | FPU ayarı, önbellek, kesme ve arayüz hataları; süre sınırının aşılması | EEC kartı ve OS yok | Testler teslim edilen kitaplıkla QEMU'da geçti, en uzun yol sınırın yedide birinde |
 | PR-020 | Araçlar nitelendirilmedi | Araçtaki bir hata eksik testi ya da izi gizleyebilir | DO-330 paketi gerekiyor | İki bağımsız kapsama aracı aynı sonucu verdi, iz betiği 25 hata ile sınandı |
 | PR-021 | Sistem güvenlik değerlendirmesi yok | Aşırı devir korumasının aynı işlemcide olması yetmeyebilir | Sistem süreci bu projenin dışında | Korumanın verisi ve hesabı ayrı, her çalıştırmada sınanıyor |
@@ -127,6 +127,7 @@ Bilinen 17 sınır DTF1-SDD bölüm 8.2'dedir. Uçuş ve bakım el kitabına gir
 | N1 ya da N2 uyuşmazlığı (15. ya da 16. bit) bildirilirken motor çalıştırılmaz | Takılı bir hız algılayıcısı o milin aşırı devir korumasını engelleyebilir | 5 |
 | CCDL arızası (21. bit) bildirilirken kalkış yapılmaz | Ardından kontroldeki kanal da arızalanırsa motor durabilir | 8, 9 |
 | Çalışırken kapatılıp hemen yeniden açılan motorda çalıştırma birkaç saniye sonra başlar (modelde en çok 5 s); bu sırada anahtar yeniden kapatılmaz | ITT'nin 250 °C'ye, N2'nin %50'ye inmesi beklenir | 13 |
+| N1, N2 ya da ITT uyuşmazlığı (15 – 17. bit) varken motor durursa uçuşta da yeniden çalıştırılamayabilir | Yüksek okuyan algılayıcı geçerlidir: N2 %50'nin ya da ITT 250 °C'nin üzerindeyse çalıştırma başlamaz, N1 %107'nin üzerindeyse kesilir | 6, 7 |
 | N1, N2, ITT ya da TLA uyuşmazlığında itki rölantiye kadar düşebilir | Hangi algılayıcının yanlış olduğu bilinemez | 1, 2, 3 |
 
 ## 10. Uyum beyanı (11.20.l)

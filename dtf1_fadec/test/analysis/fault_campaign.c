@@ -5,9 +5,9 @@
  * The HLR tests TC-LOOP-003, 007, 008, 023, 026 and 027 hold a small part of these runs. This program shows that their results
  * do not depend on the few chosen points. It supports HLR-FUE-006, HLR-FUE-017, HLR-CHN-010 and HLR-MOD-001: a threshold that is
  * exceeded again and again must not switch a command again and again (PR-034). It also supports HLR-MOD-003: every start of a
- * healthy engine succeeds, whatever the pilot did before (PR-036).
+ * healthy engine succeeds, whatever the pilot did before (PR-036), and with one fault only the known limits prevent a start (PR-038).
  *
- * Usage: fault_campaign engine | flight | range | slow | lever | start | pilot
+ * Usage: fault_campaign engine | flight | range | slow | lever | start | pilot | both
  * Exit code 0: all limits were kept.
  */
 #include <math.h>
@@ -463,6 +463,30 @@ static void runStart(void)
     printf("An on/off command of a channel changes at most %u times in a start\n", (unsigned)commandChanges);
 }
 
+/* The pilot moves the lever to a random angle and waits up to 5 s */
+static void moveAtRandom(void)
+{
+    const float32_t tla = (float32_t)draw(79U);
+
+    simulationMoveLever(&sim, tla, 30U + draw(270U)); /* ASM-16: at least 0.3 s */
+    simulationRun(&sim, draw(500U));
+}
+
+/* SYS-08: no fuel 50 ms after the master switch is OFF. SYS-03: limits of the engine since the last simulationClearStatistics() */
+static void switchOff(uint32_t run)
+{
+    sim.isMasterOn = false;
+    simulationRun(&sim, 5U);
+    if (sim.engine.fuelFlow > 0.0F)
+    {
+        fail(run, "fuel with the master switch OFF");
+    }
+    if ((sim.statistics.n1Max > 101.0F) || (sim.statistics.n2Max > 102.0F) || (sim.statistics.ittMax > 885.0F))
+    {
+        fail(run, "limit of the engine");
+    }
+}
+
 /* No fault, but sensor noise and a pilot who moves the lever and the master switch at random times. No start may be given up, nothing
  * may be reported as a fault */
 static void runPilot(void)
@@ -492,10 +516,7 @@ static void runPilot(void)
             simulationRun(&sim, 2U);
             while (sim.cycle < end)
             {
-                const float32_t tla = (float32_t)draw(79U);
-
-                simulationMoveLever(&sim, tla, 30U + draw(270U)); /* ASM-16: at least 0.3 s */
-                simulationRun(&sim, draw(500U));
+                moveAtRandom();
                 faults |= sim.outputs[CHANNEL_A].faults | sim.outputs[CHANNEL_B].faults;
                 hasRun = hasRun || isRunning();
                 if (sim.outputs[CHANNEL_A].ownData.mode == MODE_ABORT)
@@ -504,20 +525,11 @@ static void runPilot(void)
                     break;
                 }
             }
-            sim.isMasterOn = false;
-            simulationRun(&sim, 5U); /* SYS-08: 50 ms */
+            switchOff(run);
             checkCommands(run, 2U);
-            if (sim.engine.fuelFlow > 0.0F)
-            {
-                fail(run, "fuel with the master switch OFF");
-            }
             if (((faults & ~untested) != 0U) || (sim.statistics.changes > 0U))
             {
                 fail(run, "fault reported or channel changed");
-            }
-            if ((sim.statistics.n1Max > 101.0F) || (sim.statistics.n2Max > 102.0F) || (sim.statistics.ittMax > 885.0F))
-            {
-                fail(run, "limit of the engine");
             }
             n1Max  = fmaxf(n1Max, sim.statistics.n1Max);
             n2Max  = fmaxf(n2Max, sim.statistics.n2Max);
@@ -538,6 +550,115 @@ static void runPilot(void)
            (double)cycles / 360000.0, (unsigned)runCount, (unsigned)failureCount);
     printf("Largest N1 %.1f %%, N2 %.1f %%, ITT %.0f degC. An on/off command changes at most %u times in a start\n", (double)n1Max,
            (double)n2Max, (double)ittMax, (unsigned)commandChanges);
+}
+
+/* Fault kinds of setChannelFault(). A channel that gets its power back starts its software again */
+static void switchFault(uint32_t kind, uint32_t channel, float32_t value, bool isOn)
+{
+    const bool wasDead = sim.faults.isChannelDead[channel];
+
+    if (kind < SIGNAL_COUNT)
+    {
+        sim.faults.isSensorBad[kind][channel] = isOn;
+        sim.faults.badValue[kind][channel]    = value;
+    }
+    else
+    {
+        setChannelFault(isOn ? kind : 0U, channel);
+        if (wasDead && !isOn)
+        {
+            simulationResetChannel(&sim, channel);
+        }
+    }
+}
+
+/* One permanent or intermittent fault from a random time on, sensor noise and the random pilot. The fault never stops a running engine.
+ * A start may fail only with a wrong high speed (known limit 6 of the SDD) or a wrong high N2 or ITT (limit 7) */
+static void runFaultyPilot(void)
+{
+    uint32_t heldCount  = 0U; /* Last starts that did not begin */
+    uint32_t abortCount = 0U; /* Last starts that were given up */
+
+    for (uint32_t run = 1U; run <= PILOT_RUNS; run++)
+    {
+        uint32_t  channel;
+        uint32_t  kind;
+        uint32_t  how;
+        uint32_t  begin; /* Cycle of the fault */
+        bool      isIntermittent;
+        bool      hasFault = false;
+        float32_t value    = NAN;
+
+        seed(run, 3000U);
+        channel        = draw(2U);
+        kind           = draw(9U);
+        how            = draw(4U);
+        begin          = draw(12000U);
+        isIntermittent = (draw(3U) == 0U);
+        faultRuns[kind][channel]++;
+        simulationInit(&sim);
+        sim.faults.noise = 1.0F;
+        simulationRun(&sim, 200U);
+        for (uint32_t start = 1U; start <= PILOT_STARTS; start++)
+        {
+            const bool     isLast = (start == PILOT_STARTS);
+            const uint32_t end    = sim.cycle + (isLast ? 16000U : (2U + draw(6000U))); /* The last start gets enough time */
+            bool           hasRun = false;
+
+            simulationClearStatistics(&sim);
+            sim.isMasterOn = true;
+            simulationRun(&sim, 2U);
+            while (sim.cycle < end)
+            {
+                if (sim.cycle >= begin)
+                {
+                    if (!hasFault && (kind < SIGNAL_COUNT))
+                    {
+                        const float32_t values[] = {NAN, sim.inputs[channel].sensors[kind][SENSOR_OWN].value, 0.0F, drawValue(kind)};
+
+                        value = values[how];
+                    }
+                    hasFault = true;
+                    switchFault(kind, channel, value, !isIntermittent || (draw(2U) == 0U));
+                }
+                moveAtRandom();
+                if (hasRun && !isRunning())
+                {
+                    fail(run, "engine stopped");
+                    break;
+                }
+                hasRun = isRunning();
+            }
+            if (isLast && !hasRun)
+            {
+                const bool isAborted = (sim.outputs[CHANNEL_A].ownData.mode == MODE_ABORT) || (sim.outputs[CHANNEL_B].ownData.mode == MODE_ABORT);
+
+                heldCount += isAborted ? 0U : 1U;
+                abortCount += isAborted ? 1U : 0U;
+                if (sim.engine.fuelFlow > 0.0F)
+                {
+                    fail(run, "fuel, but the engine does not run");
+                }
+                if (!((kind < SPOOL_COUNT) && (value > 106.0F)) && !((kind == SIGNAL_N2) && (value > 50.0F))
+                    && !((kind == SIGNAL_ITT) && (value > 250.0F)))
+                {
+                    fail(run, "last start");
+                }
+            }
+            switchOff(run);
+            if (!isIntermittent)
+            {
+                checkCommands(run, 3U); /* The coil: on and off in its test, on after an overspeed */
+            }
+            simulationRun(&sim, draw(1500U));
+        }
+    }
+    printf("%u runs of %u starts with one permanent or intermittent fault, every fault in every channel at least %u times: %u failures\n",
+           (unsigned)PILOT_RUNS, (unsigned)PILOT_STARTS, (unsigned)leastRuns(), (unsigned)failureCount);
+    printf("Last start of the run, with enough time: %u reach MODE_RUN, %u do not begin, %u are given up. The last two only with a sensor "
+           "that is wrong and high\n",
+           (unsigned)(PILOT_RUNS - heldCount - abortCount), (unsigned)heldCount, (unsigned)abortCount);
+    printf("With a permanent fault an on/off command changes at most %u times in a start\n", (unsigned)commandChanges);
 }
 
 int main(int argc, char **argv)
@@ -572,9 +693,13 @@ int main(int argc, char **argv)
     {
         runPilot();
     }
+    else if (strcmp(part, "both") == 0)
+    {
+        runFaultyPilot();
+    }
     else
     {
-        printf("Usage: fault_campaign engine | flight | range | slow | lever | start | pilot\n");
+        printf("Usage: fault_campaign engine | flight | range | slow | lever | start | pilot | both\n");
         failureCount = 1U;
     }
     return (failureCount == 0U) ? 0 : 1;

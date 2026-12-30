@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-SDD | 1.2 | 2026-12-30 | 11.10 | CC1 |
+| DTF1-SDD | 1.3 | 2026-12-30 | 11.10 | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -323,8 +323,8 @@ Sistem güvenlik süreci bu gereksinimlerin arıza durumlarına etkisini değerl
 3. TLA algılayıcısı düşük bir açıda takılırsa düşük açı geçerli olur, itki artırılamaz.
 4. ITT'nin iki algılayıcısı aynı anda aynı yanlış değere giderse arıza fark edilmez (ASM-08 bunu dışlar).
 5. Aralığında takılı bir hız algılayıcısı (en az %20) o milin aşırı devir korumasını engeller. Arıza, uyuşmazlık olarak bildirilir; motor böyle bir bildirimle çalıştırılmamalıdır.
-6. Gerçek hız %20'nin altındayken tek bir yanlış yüksek hız algılayıcısı çalıştırmayı keser. Motor yeniden çalıştırılabilir.
-7. Motor dururken N2 algılayıcısı %20 ile %50 arasında bir değerde takılırsa yakıt erken açılır; ITT çalıştırma sınırı korur. N2 algılayıcısı %50'nin ya da ITT algılayıcısı 250 °C'nin üzerinde takılırsa çalıştırma başlamaz. İki durumda da uyuşmazlık bildirilir.
+6. Gerçek hız %20'nin altındayken tek bir yanlış yüksek hız algılayıcısı çalıştırmayı keser. Arıza geçiciyse motor yeniden çalıştırılabilir; kalıcıysa, uçuşta da çalıştırılamaz.
+7. Motor dururken N2 algılayıcısı %20 ile %50 arasında bir değerde takılırsa yakıt erken açılır; ITT çalıştırma sınırı korur. N2 algılayıcısı %50'nin ya da ITT algılayıcısı 250 °C'nin üzerinde takılırsa çalıştırma başlamaz; uçuşta duran motor da bu arızayla yeniden çalıştırılamaz. İki durumda da uyuşmazlık bildirilir.
 8. CCDL 50 ms'den uzun kesilirse karşı algılayıcılar motor durana kadar arızalı kalır. Aşırı devir oylaması da her kanalda tek algılayıcıya iner; bu sırada yanlış yüksek okuyan bir hız algılayıcısı motoru durdurur (çift arıza).
 9. CCDL kesildikten sonra kontroldeki kanal da arızalanırsa (çift arıza) yedek kanal son bildiği yakıtla başlar; N1 1 – 2 s boyunca %9'a kadar değişebilir. CCDL çalıştırmadan önce kesikse yedek kanal motorun çalıştığını bilmez ve aynı çift arızada motor durur. Bu yüzden 21. bit varken kalkış yapılmamalıdır.
 10. İki kanalın aynı anda yeniden başlaması motoru durdurur. Ana anahtar açık olduğu için motor, soğuyup yavaşlayınca kendiliğinden yeniden çalıştırılır (TC-LOOP-031) ve gaz kolunun açısına hızlanır. Motor daha önce otomatik durdurulduysa bu bilgi de kaybolur; SYS-18 bu çift arızada sağlanmaz. Aynı nedenle yerde, ana anahtar açıkken EEC'ye güç verilirse motor kendiliğinden çalışır.

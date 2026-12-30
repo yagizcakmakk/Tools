@@ -91,3 +91,9 @@ No fault: random use of the lever and of the master switch
 ----------------------------------------------------------
 10000 starts in 112 h, 7954 of them had enough time to finish: 0 failures
 Largest N1 100.0 %, N2 99.5 %, ITT 829 degC. An on/off command changes at most 2 times in a start
+
+One fault and random use of the lever and of the master switch
+--------------------------------------------------------------
+1000 runs of 10 starts with one permanent or intermittent fault, every fault in every channel at least 49 times: 0 failures
+Last start of the run, with enough time: 947 reach MODE_RUN, 44 do not begin, 9 are given up. The last two only with a sensor that is wrong and high
+With a permanent fault an on/off command changes at most 3 times in a start
