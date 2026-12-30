@@ -1,0 +1,36 @@
+clang --analyze    7 files, 0 findings
+gcc -fanalyzer     7 files, 0 findings
+
+MISRA C:2012 and style findings. The last column is the deviation in section 7 of the code standard.
+
+cppcheck    misra-c2012-10.4             signal_select.c     100  DEV-5
+cppcheck    misra-c2012-8.9              engine_mode.c        38  DEV-2
+cppcheck    misra-c2012-8.9              engine_mode.c        39  DEV-2
+cppcheck    misra-c2012-8.9              engine_mode.c        40  DEV-2
+cppcheck    misra-c2012-8.9              engine_mode.c        41  DEV-2
+cppcheck    misra-c2012-8.9              fuel_control.c       51  DEV-2
+cppcheck    misra-c2012-8.9              fuel_control.c       55  DEV-2
+cppcheck    misra-c2012-8.9              fuel_control.c       58  DEV-2
+cppcheck    misra-c2012-8.9              overspeed.c          11  DEV-2
+cppcheck    misra-c2012-8.9              overspeed.c          14  DEV-2
+cppcheck    misra-c2012-8.9              signal_select.c      19  DEV-2
+cppcheck    unusedFunction               eec_app.c            59  DEV-1
+cppcheck    unusedFunction               eec_app.c            76  DEV-1
+misracheck  Dir 4.8                      eec_util.h           16  DEV-3
+misracheck  Dir 4.8                      eec_util.h           16  DEV-3
+misracheck  Dir 4.8                      eec_util.h           23  DEV-3
+misracheck  Rule 8.13                    signal_select.c     141  DEV-4
+misracheck  Rule 8.7                     eec_app.c            59  DEV-1
+misracheck  Rule 8.7                     eec_app.c            76  DEV-1
+misracheck  Rule 8.9                     engine_mode.c        38  DEV-2
+misracheck  Rule 8.9                     engine_mode.c        39  DEV-2
+misracheck  Rule 8.9                     engine_mode.c        40  DEV-2
+misracheck  Rule 8.9                     engine_mode.c        41  DEV-2
+misracheck  Rule 8.9                     fuel_control.c       51  DEV-2
+misracheck  Rule 8.9                     fuel_control.c       55  DEV-2
+misracheck  Rule 8.9                     fuel_control.c       58  DEV-2
+misracheck  Rule 8.9                     overspeed.c          11  DEV-2
+misracheck  Rule 8.9                     overspeed.c          14  DEV-2
+misracheck  Rule 8.9                     signal_select.c      19  DEV-2
+
+29 findings, 0 without an accepted deviation

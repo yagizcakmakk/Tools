@@ -1,0 +1,44 @@
+f77cb4365fa0618fb37daa91fdf1aba11053dfaa338a7c1a8424f5c5b42cfe58  libdtf1_as.a
+A second build gives the same file
+
+Options: -mcpu=cortex-m7 -mfpu=fpv5-sp-d16 -mfloat-abi=hard -mthumb -O1 -ffp-contract=off -fno-builtin -fno-tree-loop-distribute-patterns -fno-if-conversion -fno-if-conversion2 -fno-ssa-phiopt
+
+Object                   code     data      bss
+channel_control.o         148        0        0
+eec_app.o                 672        0        0
+eec_util.o                252        0        0
+engine_mode.o             584        0        0
+fuel_control.o            524        0        0
+overspeed.o               324        0        0
+signal_select.o           620        0        0
+Total                    3124        0        0
+
+Functions called from outside of the library: none
+Memory of one channel: eecApp_t 232, eecInputs_t 100, eecOutputs_t 24, together 356 bytes
+
+Function                own stack   with callees
+eecAppStep                     88            192
+signalUpdate                   80            104
+overspeedUpdate                32             32
+fuelUpdate                     32             32
+updateSensor                   24             24
+eecAppInit                     16             20
+fuelTrack                      16             16
+modeUpdate                      8             16
+runStartPhase                   8              8
+modeGetCommands                 8              8
+channelDecide                   4              4
+signalInit                      4              4
+isInRange                       0              0
+clampValue                      0              0
+minValue                        0              0
+maxValue                        0              0
+interpolate                     0              0
+faultCounterUpdate              0              0
+overspeedInit                   0              0
+fuelInit                        0              0
+modeInit                        0              0
+modeTrack                       0              0
+channelFindHealth               0              0
+
+HLR-GEN-004: program memory 3124 of 16384 bytes, data 356 of 1024 bytes, stack 192 of 1024 bytes

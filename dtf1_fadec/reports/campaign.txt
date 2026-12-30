@@ -1,0 +1,99 @@
+Engines and fuel valves that differ from the nominal ones
+---------------------------------------------------------
+Response 0.7, valve lag 40 ms: N1 28 -> 98 % in 5.03 s, overshoot 0.22 %, undershoot 0.29 %, steady ripple 0.02 %
+Response 1.0, valve lag 40 ms: N1 28 -> 98 % in 4.20 s, overshoot 0.00 %, undershoot 0.05 %, steady ripple 0.02 %
+Response 1.4, valve lag 40 ms: N1 28 -> 98 % in 3.88 s, overshoot 0.00 %, undershoot 0.05 %, steady ripple 0.02 %
+Response 0.7, valve lag 80 ms: N1 28 -> 98 % in 5.19 s, overshoot 0.34 %, undershoot 0.42 %, steady ripple 0.02 %
+Response 1.0, valve lag 80 ms: N1 28 -> 98 % in 4.31 s, overshoot 0.00 %, undershoot 0.05 %, steady ripple 0.02 %
+Response 1.4, valve lag 80 ms: N1 28 -> 98 % in 3.99 s, overshoot 0.00 %, undershoot 0.05 %, steady ripple 0.02 %
+
+Faults in flight that can be detected
+-------------------------------------
+4000 runs with one random fault each, every fault in every channel at least 195 times: 0 failures
+Longest time with both channels in control 0 ms, without a channel in control 10 ms
+Largest final error of N1 after a fault of a channel, the CCDL or a valve driver: 0.05 %
+An on/off command of a channel changes at most 1 time(s) in a run
+
+One sensor wrong inside of its range
+------------------------------------
+150 runs each. The engine keeps running, no on/off command changes and N1 stays at most 2 % above the demand
+  N1  stays at its value  N1 at most 0.01 % above the demand, smallest N1 25.2 %
+  N1  drifts up           N1 at most 0.00 % above the demand, smallest N1 24.9 %
+  N1  drifts down         N1 at most 1.70 % above the demand, smallest N1 25.4 %
+  N1  jumps               N1 at most 0.01 % above the demand, smallest N1 25.2 %
+  N2  stays at its value  N1 at most 0.00 % above the demand, smallest N1 28.0 %
+  N2  drifts up           N1 at most 0.00 % above the demand, smallest N1 23.4 %
+  N2  drifts down         N1 at most 0.00 % above the demand, smallest N1 28.0 %
+  N2  jumps               N1 at most 0.00 % above the demand, smallest N1 28.0 %
+  ITT stays at its value  N1 at most 0.00 % above the demand, smallest N1 25.2 %
+  ITT drifts up           N1 at most 0.00 % above the demand, smallest N1 25.2 %
+  ITT drifts down         N1 at most 0.00 % above the demand, smallest N1 28.0 %
+  ITT jumps               N1 at most 0.00 % above the demand, smallest N1 28.0 %
+  PS3 stays at its value  N1 at most 0.00 % above the demand, smallest N1 28.0 %
+  PS3 drifts up           N1 at most 0.00 % above the demand, smallest N1 28.0 %
+  PS3 drifts down         N1 at most 0.00 % above the demand, smallest N1 28.0 %
+  PS3 jumps               N1 at most 0.00 % above the demand, smallest N1 28.0 %
+  TLA stays at its value  N1 at most 0.00 % above the demand, smallest N1 29.1 %
+  TLA drifts up           N1 at most 0.01 % above the demand, smallest N1 28.0 %
+  TLA drifts down         N1 at most 0.01 % above the demand, smallest N1 28.0 %
+  TLA jumps               N1 at most 0.01 % above the demand, smallest N1 28.0 %
+
+One sensor drifts slowly through the tolerance of its comparison
+----------------------------------------------------------------
+Lever at 60 degrees, one sensor drifts within 1 h to twice the tolerance
+  N1  of channel A    +6.0: smallest N1 82.0 %, largest rise 0.04 %, fault word changes 1 time(s)
+  N1  of channel B    +6.0: smallest N1 82.0 %, largest rise 0.03 %, fault word changes 1 time(s)
+  N1  of channel A    -6.0: smallest N1 87.9 %, largest rise 0.06 %, fault word changes 5 time(s)
+  N1  of channel B    -6.0: smallest N1 87.9 %, largest rise 0.06 %, fault word changes 1 time(s)
+  N2  of channel A    +6.0: smallest N1 87.9 %, largest rise 0.04 %, fault word changes 3 time(s)
+  N2  of channel B    +6.0: smallest N1 87.9 %, largest rise 0.04 %, fault word changes 1 time(s)
+  N2  of channel A    -6.0: smallest N1 87.9 %, largest rise 0.04 %, fault word changes 1 time(s)
+  N2  of channel B    -6.0: smallest N1 87.9 %, largest rise 0.04 %, fault word changes 3 time(s)
+  ITT of channel A   +80.0: smallest N1 87.9 %, largest rise 0.04 %, fault word changes 3 time(s)
+  ITT of channel B   +80.0: smallest N1 87.9 %, largest rise 0.04 %, fault word changes 3 time(s)
+  ITT of channel A   -80.0: smallest N1 87.9 %, largest rise 0.04 %, fault word changes 3 time(s)
+  ITT of channel B   -80.0: smallest N1 87.9 %, largest rise 0.04 %, fault word changes 3 time(s)
+  PS3 of channel A  +100.0: smallest N1 87.9 %, largest rise 0.04 %, fault word changes 7 time(s)
+  PS3 of channel B  +100.0: smallest N1 87.9 %, largest rise 0.04 %, fault word changes 3 time(s)
+  PS3 of channel A  -100.0: smallest N1 87.9 %, largest rise 0.04 %, fault word changes 3 time(s)
+  PS3 of channel B  -100.0: smallest N1 87.9 %, largest rise 0.04 %, fault word changes 7 time(s)
+  TLA of channel A    +6.0: smallest N1 87.9 %, largest rise 0.04 %, fault word changes 3 time(s)
+  TLA of channel B    +6.0: smallest N1 87.9 %, largest rise 0.04 %, fault word changes 1 time(s)
+  TLA of channel A    -6.0: smallest N1 83.2 %, largest rise 0.03 %, fault word changes 1 time(s)
+  TLA of channel B    -6.0: smallest N1 83.2 %, largest rise 0.03 %, fault word changes 3 time(s)
+
+Thrust lever pushed beyond its measured range
+---------------------------------------------
+Take-off, both TLA sensors at 83 degrees (good range up to 82), then back at 78 degrees
+    40 ms: smallest N1  99.9 %, back at 98 % 0.0 s after the lever
+    50 ms: smallest N1  73.1 %, back at 98 % 3.1 s after the lever
+   100 ms: smallest N1  71.9 %, back at 98 % 3.2 s after the lever
+  1000 ms: smallest N1  52.3 %, back at 98 % 4.1 s after the lever
+  5000 ms: smallest N1  28.1 %, back at 98 % 5.1 s after the lever
+
+Faults during the start
+-----------------------
+  run 496: sensor 0 of channel B at 121 %, abort reason 7
+  run 1046: sensor 1 of channel B at 113 %, abort reason 7
+  run 1451: sensor 0 of channel B at 120 %, abort reason 7
+  run 1608: sensor 1 of channel B at 117 %, abort reason 7
+  run 2112: sensor 0 of channel A at 110 %, abort reason 7
+  run 2145: sensor 0 of channel A at 110 %, abort reason 7
+  run 2316: sensor 0 of channel B at 122 %, abort reason 7
+  run 2469: sensor 1 of channel B at 125 %, abort reason 7
+  run 2633: sensor 1 of channel B at 107 %, abort reason 7
+  run 2813: sensor 1 of channel A at 121 %, abort reason 7
+  run 2894: sensor 0 of channel B at 122 %, abort reason 7
+3000 starts with one random fault, every fault in every channel at least 140 times: 11 given up safely, the others reached idle. Largest ITT 485 degC, 0 failures
+An on/off command of a channel changes at most 3 times in a start
+
+No fault: random use of the lever and of the master switch
+----------------------------------------------------------
+10000 starts in 112 h, 7954 of them had enough time to finish: 0 failures
+Largest N1 100.0 %, N2 99.5 %, ITT 829 degC. An on/off command changes at most 2 times in a start
+
+One fault and random use of the lever and of the master switch
+--------------------------------------------------------------
+1000 runs of 10 starts with one permanent or intermittent fault, every fault in every channel at least 49 times: 0 failures
+Last start of the run, with enough time: 947 reach MODE_RUN, 44 do not begin, 9 are given up. The last two only with a sensor that is wrong and high
+With a permanent fault an on/off command changes at most 3 times in a start

@@ -1,0 +1,5 @@
+States that can be reached from power-up: 187, transitions checked: 11968
+Longest time with both channels in control, CCDL works: 0 cycles (limit 0)
+Longest time with both channels in control, any fault and any change: 3 cycles (limit 3)
+Longest time with both channels in control, steady faults: 1 cycles
+Longest time without a channel in control, one channel is never FAILED: 2 cycles (limit 2)
