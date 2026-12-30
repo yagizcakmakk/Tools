@@ -40,7 +40,7 @@
 | REV-17 | KL-1, KL-3, KL-5 | Bir arıza ile rastgele kullanım birlikte; DTF1-SDD 8.2, DTF1-SAS 9.2, DTF1-SVP, kampanya | 9b51aeb | PR-038 | Kapandı (d374fd1) |
 | REV-18 | KL-2, soru 8 | Kanalların ortak davranışı: iki farklı arıza birlikte | 277b550 | PR-039, PR-040 | Kapandı (5f84268) |
 | REV-19 | KL-2 – KL-6 | PR-039 ile değişen ögeler, 1.3.0'ın sonuçları ve teslimi | 5f84268 | Bulgu yok | Kapandı |
-| REV-20 | KL-3 | İki arızayla motor sınırlarının aşılması: DTF1-SDD 8.2, DTF1-SYS 1.1, DTF1-SAS 9.2 | 7b45794 | PR-041 | Kapandı (@@) |
+| REV-20 | KL-3 | İki arızayla motor sınırlarının aşılması: DTF1-SDD 8.2, DTF1-SYS 1.1, DTF1-SAS 9.2 | 7b45794 | PR-041 | Kapandı (7e7e4bc) |
 
 Gözden geçirme dışındaki etkinliklerin (rastgele arıza taraması, kapsama, hata ekme, nesne kodu analizi) bulduğu sorunlar PR-002 – PR-013 ve PR-025'tir. PR-030'u araştırma, PR-032 ve PR-033'ü teslim paketinin ve geri almanın denenmesi buldu. Kalite denetiminin bulguları DTF1-SQAR'dedir.
 
