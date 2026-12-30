@@ -10,7 +10,7 @@
 
 ## 1. Konfigürasyon ögeleri
 
-Bütün ögelerin listesi, sürümleri ve SHA-256 özetleri DTF1-SCI'dedir. Bu doküman, son işlemenin özetini taşıdığı için o listenin dışındadır.
+Bütün ögelerin listesi, sürümleri ve SHA-256 özetleri DTF1-SCI'dedir. Bu doküman taban çizgisinin işleme özetini taşıdığı için BL-1.0'dan sonra tamamlandı ve özet listesinin dışındadır.
 
 ## 2. Taban çizgileri
 
@@ -20,7 +20,7 @@ Bütün ögelerin listesi, sürümleri ve SHA-256 özetleri DTF1-SCI'dedir. Bu d
 | BL-REQ | bab8e57 | DTF1-SYS, DTF1-SRD | REV-03, REV-04 | Sonraki değişiklikler: PR-002 – 005, 011, 013 – 016, 025, 027, 028, 030 |
 | BL-DES | e031930 | DTF1-SDD, 7 LLR dokümanı (LLR'ler 713ce5b) | REV-05, REV-06 | SDD koddan sonradır (PR-001). Sonraki değişiklikler: PR-014, 016, 027, 028, 030, 031 |
 | BL-CODE | 713ce5b | `source/` | REV-07, REV-08 | Son hali c591147'dedir; nesne kodu 39c9a6a'dan beri aynıdır |
-| BL-1.0 | @@BL10@@ | Teslim: bütün veriler ve kanıtlar | REV-11, KG-5 | DTF1-AS-0100, sürüm 1.0.0 |
+| BL-1.0 | 60d545e | Teslim: bütün veriler ve kanıtlar | REV-11, KG-5 | DTF1-AS-0100, sürüm 1.0.0 |
 
 Taban çizgileri Git'te işleme özetiyle tanımlıdır, ayrı etiket konmadı.
 
@@ -40,7 +40,28 @@ Problem raporu kaydı 39c9a6a'da başladı; önceki taban çizgilerinde rapor sa
 
 `git log --reverse --date=iso -- dtf1_fadec` kaydından. Saatler İstanbul saatidir, hepsi 2026-12-30.
 
-@@LOG@@
+| İşleme | Saat | İçerik | Problem raporları |
+|---|---|---|---|
+| 73316ed | 01:00 | Prototip | – |
+| 4682ca8 | 01:11 | Prototipin gözden geçirilmesi | – |
+| a27de1a | 01:11 | BL-PLAN: planlar ve standartlar | – |
+| bab8e57 | 01:11 | BL-REQ: sistem gereksinimleri ve HLR'ler | – |
+| 713ce5b | 01:28 | BL-CODE: LLR'ler, kod, testler | PR-007 |
+| e439a9b | 01:45 | Yakıt kontrolü ve arıza davranışı | PR-002 – PR-006, PR-008 |
+| 0dd0488 | 01:51 | Doğrulama betiği, hedefte test | PR-009 |
+| bbb5303 | 01:55 | Nesne kodu analizi | PR-010 |
+| 4a664cb | 02:07 | Hata ekme | PR-011, PR-012 |
+| e031930 | 02:15 | BL-DES: tasarım ve test dokümanları, kanal durumlarının analizi | PR-013 |
+| 39c9a6a | 02:35 | İlk gözden geçirmenin bulguları, iz matrisi, problem raporları | PR-014 – PR-017 |
+| 4707027 | 02:48 | İkinci gözden geçirme, sonuçlar ve dizinler | PR-024 – PR-027 |
+| c591147 | 02:55 | Kalite denetiminin bulguları | PR-028 |
+| 6bc72fc | 05:24 | Kayıtlar, araç değerlendirmesi, uyum matrisi | PR-022 (kısmen), PR-029 |
+| 358468f | 05:29 | Başarım özeti, gaz kolu varsayımı | PR-030 |
+| 725f46b | 05:36 | Araştırma raporu, sonuçların raporlarla karşılaştırılması | PR-031 |
+| a6bd3c5 | 05:42 | Git'siz kopyada doğrulama | PR-032 |
+| 7221b80 | 05:44 | Taban çizgisi adayı, kullanılmadı | – |
+| 301b08b | 05:45 | Sürüm betiği dizinden sonra izi yeniler | PR-033 |
+| 60d545e | 05:45 | BL-1.0 | – |
 
 ## 5. Değişiklik denetimi
 
@@ -54,7 +75,7 @@ Problem raporu kaydı 39c9a6a'da başladı; önceki taban çizgilerinde rapor sa
 |---|---|
 | Depo | GitHub, `yagizcakmakk/special`, dal `claude/project-thread-u07xfb`, klasör `dtf1_fadec/` |
 | İkinci kopya | Yok (PR-022) |
-| Geri alma denemesi | @@RETRIEVE@@ |
+| Geri alma denemesi | 60d545e, GitHub'dan boş bir klasöre alındı. 96 dosyanın özeti tuttu, yeniden yapılan kitaplık teslim edilenle bayt bayt aynı çıktı, 16 doğrulama adımının hepsi geçti ve hiçbir dosyayı değiştirmedi. Aynı deneme ilk adayda (7221b80) PR-033'ü bulmuştu |
 | Teslim edilen dosya | `delivery/libdtf1_as.a`, özeti DTF1-SCI bölüm 2'de |
 
 ## 7. Yükleme denetimi
