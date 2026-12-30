@@ -61,13 +61,13 @@ Tabloları `tools/release.py` yazar. Bütün dosyaların SHA-256 değeri `docs/0
 | DTF1-SCMP | 1.1 | 11.4 | CC1 | `docs/01_plans/SCMP.md` |
 | DTF1-SDP | 1.0 | 11.2 | CC1 | `docs/01_plans/SDP.md` |
 | DTF1-SQAP | 1.0 | 11.5 | CC1 | `docs/01_plans/SQAP.md` |
-| DTF1-SVP | 1.3 | 11.3 | CC1 | `docs/01_plans/SVP.md` |
+| DTF1-SVP | 1.4 | 11.3 | CC1 | `docs/01_plans/SVP.md` |
 | DTF1-STD-CODE | 1.0 | 11.8 | CC1 | `docs/02_standards/CODE_STANDARD.md` |
 | DTF1-STD-DES | 1.0 | 11.7 | CC1 | `docs/02_standards/DESIGN_STANDARD.md` |
 | DTF1-STD-REQ | 1.0 | 11.6 | CC1 | `docs/02_standards/REQUIREMENTS_STANDARD.md` |
 | DTF1-SRD | 1.2 | 11.9 | CC1 | `docs/03_requirements/SOFTWARE_REQUIREMENTS.md` |
 | DTF1-SYS | 1.3 | 2.2.1, 11.9 girdisi | CC1 | `docs/03_requirements/SYSTEM_REQUIREMENTS.md` |
-| DTF1-SDD | 1.2 | 11.10 | CC1 | `docs/04_design/DESIGN_DESCRIPTION.md` |
+| DTF1-SDD | 1.3 | 11.10 | CC1 | `docs/04_design/DESIGN_DESCRIPTION.md` |
 | DTF1-LLR-APP | 1.2 | 11.10 | CC1 | `docs/04_design/llr/LLR_APP.md` |
 | DTF1-LLR-CHANNEL | 1.2 | 11.10 | CC1 | `docs/04_design/llr/LLR_CHANNEL.md` |
 | DTF1-LLR-COMMON | 1.2 | 11.10 | CC1 | `docs/04_design/llr/LLR_COMMON.md` |
@@ -75,19 +75,19 @@ Tabloları `tools/release.py` yazar. Bütün dosyaların SHA-256 değeri `docs/0
 | DTF1-LLR-MODE | 1.2 | 11.10 | CC1 | `docs/04_design/llr/LLR_MODE.md` |
 | DTF1-LLR-OVERSPEED | 1.2 | 11.10 | CC1 | `docs/04_design/llr/LLR_OVERSPEED.md` |
 | DTF1-LLR-SIGNAL | 1.2 | 11.10 | CC1 | `docs/04_design/llr/LLR_SIGNAL.md` |
-| DTF1-REV | 1.3 | 11.14 | CC2 | `docs/05_verification/REVIEW_RECORDS.md` |
-| DTF1-SVCP | 1.3 | 11.13 | CC1 | `docs/05_verification/TEST_CASES.md` |
+| DTF1-REV | 1.4 | 11.14 | CC2 | `docs/05_verification/REVIEW_RECORDS.md` |
+| DTF1-SVCP | 1.4 | 11.13 | CC1 | `docs/05_verification/TEST_CASES.md` |
 | DTF1-TRACE | 1.2 | 11.21 | CC1 | `docs/05_verification/TRACE.md` |
-| DTF1-SVR | 1.3 | 11.14 | CC2 | `docs/05_verification/VERIFICATION_RESULTS.md` |
-| DTF1-SCI | 1.3 | 11.16 | CC1 | `docs/06_configuration/CONFIGURATION_INDEX.md` |
+| DTF1-SVR | 1.4 | 11.14 | CC2 | `docs/05_verification/VERIFICATION_RESULTS.md` |
+| DTF1-SCI | 1.4 | 11.16 | CC1 | `docs/06_configuration/CONFIGURATION_INDEX.md` |
 | DTF1-SECI | 1.0 | 11.15 | CC1 | `docs/06_configuration/ENVIRONMENT.md` |
-| DTF1-PR | 1.3 | 11.17 | CC2 | `docs/06_configuration/PROBLEM_REPORTS.md` |
-| DTF1-SQAR | 1.3 | 11.19 | CC2 | `docs/07_quality/QUALITY_RECORDS.md` |
-| DTF1-SAS | 1.3 | 11.20 | CC1 | `docs/08_certification/ACCOMPLISHMENT_SUMMARY.md` |
+| DTF1-PR | 1.4 | 11.17 | CC2 | `docs/06_configuration/PROBLEM_REPORTS.md` |
+| DTF1-SQAR | 1.4 | 11.19 | CC2 | `docs/07_quality/QUALITY_RECORDS.md` |
+| DTF1-SAS | 1.4 | 11.20 | CC1 | `docs/08_certification/ACCOMPLISHMENT_SUMMARY.md` |
 | DTF1-CM | 1.2 | 9.3, Ek A | CC2 | `docs/08_certification/COMPLIANCE_MATRIX.md` |
 | DTF1-TQ | 1.2 | 12.2 | CC2 | `docs/08_certification/TOOL_QUALIFICATION.md` |
 | DTF1-RES | 1.2 | – | CC2 | `docs/research/RESEARCH_REPORT.md` |
-| DTF1-SCMR | 1.3 | 11.18 | CC2 | `docs/06_configuration/CM_RECORDS.md` |
+| DTF1-SCMR | 1.4 | 11.18 | CC2 | `docs/06_configuration/CM_RECORDS.md` |
 
 ### 2.4 Diğer ögeler
 

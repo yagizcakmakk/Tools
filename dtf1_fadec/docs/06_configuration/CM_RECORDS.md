@@ -78,6 +78,7 @@ BL-1.0'da 33 rapor vardı, 28'i kapalıydı; BL-1.1'de 35 ve 30, BL-1.2'de 36 ve
 | 7299d92 | 06:41 | Kampanyada arızasız motorun rastgele kullanımı | PR-037 |
 | 9b51aeb | 06:41 | BL-1.3 | – |
 | 9a350f5 | 06:45 | BL-1.3'ün kayıtları | – |
+| d374fd1 | 06:56 | Kampanyada bir arıza ile rastgele kullanım birlikte | PR-038 |
 
 ## 5. Değişiklik denetimi
 

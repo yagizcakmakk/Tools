@@ -37,7 +37,7 @@
 | REV-14 | KL-2, soru 8 | Bütün HLR'ler: işlev, testlerdekinden başka bir durumdan başlarsa | b4586e2 | PR-036; SDD 8.2, madde 10 | Kapandı (ec9db5d) |
 | REV-15 | KL-1 – KL-6 | PR-036 ile değişen ögeler, 1.2.0'ın sonuçları ve teslimi | ec9db5d | Bulgu yok | Kapandı |
 | REV-16 | KL-1, KL-2, KL-5 | PR-037 ile değişen ögeler: ASM-16, DTF1-SVP, DTF1-SVCP, kampanya | 7299d92 | Bulgu yok | Kapandı |
-| REV-17 | KL-1, KL-3, KL-5 | Bir arıza ile rastgele kullanım birlikte; DTF1-SDD 8.2, DTF1-SAS 9.2, DTF1-SVP, kampanya | 9b51aeb | PR-038 | Kapandı (PR-038'in işlemesi) |
+| REV-17 | KL-1, KL-3, KL-5 | Bir arıza ile rastgele kullanım birlikte; DTF1-SDD 8.2, DTF1-SAS 9.2, DTF1-SVP, kampanya | 9b51aeb | PR-038 | Kapandı (d374fd1) |
 
 Gözden geçirme dışındaki etkinliklerin (rastgele arıza taraması, kapsama, hata ekme, nesne kodu analizi) bulduğu sorunlar PR-002 – PR-013 ve PR-025'tir. PR-030'u araştırma, PR-032 ve PR-033'ü teslim paketinin ve geri almanın denenmesi buldu. Kalite denetiminin bulguları DTF1-SQAR'dedir.
 
