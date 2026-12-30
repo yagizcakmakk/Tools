@@ -29,8 +29,11 @@ def digest(path):
 
 def items():
     """All files of the project that Git knows or would add."""
-    out = subprocess.run(['git', 'ls-files', '--cached', '--others', '--exclude-standard'], cwd=ROOT, stdout=subprocess.PIPE, text=True, check=True).stdout
-    return sorted(f for f in out.splitlines() if f not in EXCLUDED and (ROOT / f).is_file())
+    git = subprocess.run(['git', 'ls-files', '--cached', '--others', '--exclude-standard'], cwd=ROOT, stdout=subprocess.PIPE,
+                         stderr=subprocess.DEVNULL, text=True)
+    if git.returncode != 0:
+        sys.exit('The list of files is read from the Git repository, this folder is not part of it')
+    return sorted(f for f in git.stdout.splitlines() if f not in EXCLUDED and (ROOT / f).is_file())
 
 
 def tables():

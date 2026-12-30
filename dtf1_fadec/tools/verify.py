@@ -105,7 +105,9 @@ def load_deviations():
 def step_static():
     """MISRA with two tools, Clang Static Analyzer, GCC analyzer. Every finding needs an accepted deviation."""
     out = fresh('static')
-    archive = subprocess.run(['git', 'archive', MISRACHECK_COMMIT, 'misracheck'], cwd=ROOT.parent, stdout=subprocess.PIPE, check=True)
+    archive = subprocess.run(['git', 'archive', MISRACHECK_COMMIT, 'misracheck'], cwd=ROOT.parent, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    if archive.returncode != 0:
+        raise Failed('misracheck is read from commit %s of the Git repository, this folder is not part of it' % MISRACHECK_COMMIT)
     subprocess.run(['tar', '-x', '-C', str(out)], input=archive.stdout, check=True)
     run([sys.executable, out / 'misracheck' / 'misracheck.py', 'check', 'source', '--platform', 'arm32', '--lang', 'en', '-q',
          '--formats', 'csv', '-o', out / 'result', '--fail-on', 'never'])

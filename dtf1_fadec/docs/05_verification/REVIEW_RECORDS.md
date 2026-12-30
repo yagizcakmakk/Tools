@@ -31,9 +31,9 @@
 | REV-08 | KL-4 | `source/`, ikinci tur | 39c9a6a | Bulgu yok | Kapandı |
 | REV-09 | KL-5 | DTF1-SVCP, `test/` | e031930, 39c9a6a | PR-017, PR-026 ve aşağıdaki kampanya bulgusu | Kapandı (39c9a6a, 4707027) |
 | REV-10 | KL-2 – KL-5 | PR-027, PR-028 ve PR-030 ile değişen ögeler | 358468f | Bulgu yok | Kapandı |
-| REV-11 | KL-6 | Sonuçlar ve teslim | @@PR31@@ | PR-031 | Kapandı (@@PR31@@) |
+| REV-11 | KL-6 | Sonuçlar ve teslim | 725f46b | PR-031 | Kapandı (725f46b) |
 
-Gözden geçirme dışındaki etkinliklerin (rastgele arıza taraması, kapsama, hata ekme, nesne kodu analizi) bulduğu sorunlar PR-002 – PR-013 ve PR-025'tir. PR-030'u araştırma buldu. Kalite denetiminin bulguları DTF1-SQAR'dedir.
+Gözden geçirme dışındaki etkinliklerin (rastgele arıza taraması, kapsama, hata ekme, nesne kodu analizi) bulduğu sorunlar PR-002 – PR-013 ve PR-025'tir. PR-030'u araştırma, PR-032'yi teslim paketinin denenmesi buldu. Kalite denetiminin bulguları DTF1-SQAR'dedir.
 
 ## 3. KL-1: plan ve standartlar (REV-02)
 

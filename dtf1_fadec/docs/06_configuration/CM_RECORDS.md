@@ -16,9 +16,9 @@ Bütün ögelerin listesi, sürümleri ve SHA-256 özetleri DTF1-SCI'dedir. Bu d
 
 | Taban çizgisi | İşleme | İçerik | Gözden geçirme | Not |
 |---|---|---|---|---|
-| BL-PLAN | a27de1a | 5 plan, 3 standart | REV-02 | Gözden geçirme sonradır (PR-029). Sonraki değişiklikler: PR-024, PR-028 |
+| BL-PLAN | a27de1a | 5 plan, 3 standart | REV-02 | Gözden geçirme sonradır (PR-029). Sonraki değişiklikler: PR-022, 024, 028, 030 |
 | BL-REQ | bab8e57 | DTF1-SYS, DTF1-SRD | REV-03, REV-04 | Sonraki değişiklikler: PR-002 – 005, 011, 013 – 016, 025, 027, 028, 030 |
-| BL-DES | e031930 | DTF1-SDD, 7 LLR dokümanı (LLR'ler 713ce5b) | REV-05, REV-06 | SDD koddan sonradır (PR-001) |
+| BL-DES | e031930 | DTF1-SDD, 7 LLR dokümanı (LLR'ler 713ce5b) | REV-05, REV-06 | SDD koddan sonradır (PR-001). Sonraki değişiklikler: PR-014, 016, 027, 028, 030, 031 |
 | BL-CODE | 713ce5b | `source/` | REV-07, REV-08 | Son hali c591147'dedir; nesne kodu 39c9a6a'dan beri aynıdır |
 | BL-1.0 | @@BL10@@ | Teslim: bütün veriler ve kanıtlar | REV-11, KG-5 | DTF1-AS-0100, sürüm 1.0.0 |
 
@@ -31,8 +31,8 @@ Taban çizgileri Git'te işleme özetiyle tanımlıdır, ayrı etiket konmadı.
 | Significant | 4 | 4 | 0 |
 | Functional | 3 | 3 | 0 |
 | Process | 9 | 4 | 5 (PR-018 – PR-022) |
-| Life-cycle data | 15 | 15 | 0 |
-| **Toplam** | **31** | **26** | **5** |
+| Life-cycle data | 16 | 16 | 0 |
+| **Toplam** | **32** | **27** | **5** |
 
 Problem raporu kaydı 39c9a6a'da başladı; önceki taban çizgilerinde rapor sayısı yoktur (PR-023). Açık raporların etkisi ve gerekçesi DTF1-SAS bölüm 9'dadır.
 

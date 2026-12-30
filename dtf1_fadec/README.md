@@ -45,4 +45,4 @@ python3 tools/verify.py --faults   # ayrıca 673 hata eklenir, yaklaşık 2 daki
 python3 tools/verify.py tests      # tek bir adım
 ```
 
-`static` adımı MISRA aracını Git deposunun geçmişinden alır, `release` adımı dosya listesini Git'ten okur. ZIP'ten açılan kopyada bu iki adım çalışmaz, diğerleri çalışır.
+`static` adımı MISRA aracını Git deposunun geçmişinden alır, `release` adımı dosya listesini Git'ten okur. ZIP'ten açılan kopyada bu iki adım "FAILED" verir, diğerleri çalışır. Araç sürümleri SECI'dekilerden farklıysa `environment` adımı farkı bildirir.

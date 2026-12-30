@@ -45,13 +45,14 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 | PR-029 | Taban çizgileri gözden geçirme kayıtlarından önce alındı | Process | Süreç denetimi (KG-4) | Kapalı |
 | PR-030 | Gaz kolunun sonuna kuvvetle itilmesi iki motorun itkisini birden düşürebilir | Significant | Araştırma: Eclipse 500 olayı | Kapalı |
 | PR-031 | DTF1-SVR ve DTF1-SDD'de eski bir ölçüm kaldı | Life-cycle data | KL-6 gözden geçirmesi | Kapalı |
+| PR-032 | Doğrulama betiği Git deposu dışındaki bir kopyada duruyor | Life-cycle data | Teslim paketinin denenmesi | Kapalı |
 
 | Sınıf | Toplam | Açık |
 |---|---|---|
 | Significant | 4 | 0 |
 | Functional | 3 | 0 |
 | Process | 9 | 5 |
-| Life-cycle data | 15 | 0 |
+| Life-cycle data | 16 | 0 |
 
 ## 2. Raporlar
 
@@ -307,5 +308,13 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 - **Etkilenen veri:** DTF1-SVR bölüm 3.2, DTF1-SDD bölüm 9 (358468f).
 - **Belirti:** HLR testlerinde görülen en uzun çağrı dokümanlarda 1 750 komut, `reports/object.txt` dosyasında 1 747 komuttur.
 - **Neden:** Test modeli PR-026 ile değişti ve ölçüm yeniden üretildi, dokümandaki sayı elle yazıldığı için eski kaldı. Sınırla karşılaştırılan değer bu değil, hesaplanan en uzun yoldur (2 343 komut); o değişmedi.
-- **Çözüm (@@PR31@@):** İki sayı düzeltildi. DTF1-SVR'deki bütün sayılar `reports/` ile tek tek karşılaştırıldı, başka fark yok.
+- **Çözüm (725f46b):** İki sayı düzeltildi. DTF1-SVR'deki bütün sayılar `reports/` ile tek tek karşılaştırıldı, başka fark yok.
 - **Doğrulama:** DTF1-REV bölüm 8.
+
+### PR-032 Doğrulama betiği Git deposu dışındaki bir kopyada duruyor
+
+- **Etkilenen veri:** `tools/verify.py`, `tools/release.py` (725f46b).
+- **Belirti:** Depodan çıkarılmış bir kopyada `tools/verify.py`, `static` adımında istisna ile durdu ve kalan adımları koşmadı.
+- **Neden:** Bu adım MISRA aracını Git geçmişinden okur. Betik yalnızca deponun içinde denenmişti.
+- **Çözüm (@@PR32@@):** Git'e bağlı iki adım (`static`, `release`) nedeni yazar ve "FAILED" verir, diğer adımlar koşar.
+- **Doğrulama:** Git'siz bir kopyada kalan 15 adım geçti; raporları depodakilerle aynı.
