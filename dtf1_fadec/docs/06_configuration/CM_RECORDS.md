@@ -19,7 +19,7 @@ Bütün ögelerin listesi, sürümleri ve SHA-256 özetleri DTF1-SCI'dedir. Bu d
 | BL-PLAN | a27de1a | 5 plan, 3 standart | REV-02 | Gözden geçirme sonradır (PR-029). Sonraki değişiklikler: PR-022, 024, 028, 030, 034 – 038 |
 | BL-REQ | bab8e57 | DTF1-SYS, DTF1-SRD | REV-03, REV-04 | Sonraki değişiklikler: PR-002 – 005, 011, 013 – 016, 025, 027, 028, 030, 034 – 037, 039 |
 | BL-DES | e031930 | DTF1-SDD, 7 LLR dokümanı (LLR'ler 713ce5b) | REV-05, REV-06 | SDD koddan sonradır (PR-001). Sonraki değişiklikler: PR-014, 016, 027, 028, 030, 031, 034 – 036, 038, 039 |
-| BL-CODE | 713ce5b | `source/` | REV-07, REV-08 | BL-1.0'daki hali c591147, BL-1.1'deki hali f72170d, BL-1.2 – BL-1.4'teki hali ec9db5d, BL-1.5'teki hali PR-039'un işlemesidir |
+| BL-CODE | 713ce5b | `source/` | REV-07, REV-08 | BL-1.0'daki hali c591147, BL-1.1'deki hali f72170d, BL-1.2 – BL-1.4'teki hali ec9db5d, BL-1.5'teki hali 5f84268'dir |
 | BL-1.0 | 60d545e | Teslim: bütün veriler ve kanıtlar | REV-11, KG-5 | DTF1-AS-0100, sürüm 1.0.0. Yerini BL-1.1 aldı |
 | BL-1.1 | b4586e2 | Teslim: bütün veriler ve kanıtlar | REV-12, REV-13, KG-5 | DTF1-AS-0101, sürüm 1.1.0. Yerini BL-1.2 aldı |
 | BL-1.2 | 400c24d | Teslim: bütün veriler ve kanıtlar | REV-14, REV-15, KG-5 | DTF1-AS-0102, sürüm 1.2.0. Yerini BL-1.3 aldı |
@@ -82,10 +82,11 @@ BL-1.0'da 33 rapor vardı, 28'i kapalıydı; BL-1.1'de 35 ve 30, BL-1.2'de 36 ve
 | d374fd1 | 06:56 | Kampanyada bir arıza ile rastgele kullanım birlikte | PR-038 |
 | 277b550 | 06:56 | BL-1.4 | – |
 | c00cbf2 | 07:00 | BL-1.4'ün kayıtları | – |
+| 5f84268 | 07:13 | Yakıt valfi arızası ayrı bir sağlık derecesi | PR-039, PR-040 |
 
 ## 5. Değişiklik denetimi
 
-- BL-1.4'ten sonra kaynak kodda tek değişiklik PR-039'un işlemesidir. Nesne kodu değiştiği için parça numarası DTF1-AS-0103 oldu. BL-1.2 – BL-1.4'ün kaynak kodu ve parça numarası aynıdır.
+- BL-1.4'ten sonra kaynak kodda tek değişiklik 5f84268'dir. Nesne kodu değiştiği için parça numarası DTF1-AS-0103 oldu. BL-1.2 – BL-1.4'ün kaynak kodu ve parça numarası aynıdır.
 - BL-1.1'den sonra BL-1.2'ye kadar tek değişiklik ec9db5d'dir (PR-036); parça numarası DTF1-AS-0102 olmuştu.
 - BL-1.0'dan sonra BL-1.1'e kadar tek değişiklik f72170d'dir (PR-034); parça numarası DTF1-AS-0101 olmuştu.
 - BL-1.0'dan önceki son davranış değişikliği 39c9a6a'dadır (PR-014, PR-016). Sonraki iki değişiklik bir yorum satırı (PR-024) ve bir yerel değişken adıdır (PR-028); ikisinde de kitaplığın SHA-256 özeti aynı kaldı.

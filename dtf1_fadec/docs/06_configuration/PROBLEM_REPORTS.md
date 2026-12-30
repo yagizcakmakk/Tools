@@ -383,7 +383,7 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 - **Belirti:** A kanalının bir algılayıcısı arızalanınca kontrol B'ye geçiyor. Ardından B'nin yakıt valfi sürücüsü de arızalanırsa kontrol B'de kalıyor. Valf sürülemediği için yakıt değişmiyor: gaz kolu 60 dereceden 20, 78 ve 0 dereceye götürüldüğünde N1 %88'de kaldı. Yakıt düşükken donarsa motor sönüyor. Oysa A, eksik örneği B'den alarak motoru kontrol edebilirdi.
 - **Neden:** Tablo C-1, algılayıcı arızası ile yakıt valfi arızasını aynı derecede (DEGRADED) sayıyordu. Sağlıklar eşitse kontrol değişmez (HLR-CHN-004). Sistem gereksinimi yalnızca tek arızayı anlatıyordu, testler de öyleydi.
 - **Etki analizi (DTF1-TRACE):** SYS-11 → HLR-CHN-001 → LLR-CHANNEL-001 → `channelFindHealth` → TC-CHANNEL-001, 002, TC-HLR-040, 041. Sınıfı *Significant*: iki arıza gerekir ve ana anahtar motoru yine kapatır, ama ilk arıza (tek algılayıcı) uçuşta fark edilmeden taşınabilir ve sonuç FC-3 ya da FC-4'tür.
-- **Çözüm (PR-039'un işlemesi):** Yakıt valfi arızası, DEGRADED ile FAILED arasında ayrı bir derece oldu (VALVE_FAULT). SYS-11'e bu durum yazıldı.
+- **Çözüm (5f84268):** Yakıt valfi arızası, DEGRADED ile FAILED arasında ayrı bir derece oldu (VALVE_FAULT). SYS-11'e bu durum yazıldı.
 - **Doğrulama:** TC-LOOP-032 beş sinyali ve iki kanalı dener, BL-1.4'ün koduyla başarısız olur. İki kanalın bütün durumları dört dereceyle yeniden tarandı. Algılayıcı ile yakıt valfinin birlikte arızalandığı 1 644 rastgele koşunun 5'inde motor duruyordu, şimdi hiçbirinde durmuyor.
 
 ### PR-040 Bu dokümandaki sınıf sayıları PR-036'dan beri eski
@@ -391,5 +391,5 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 - **Etkilenen veri:** DTF1-PR bölüm 1, ikinci tablo (400c24d, 9b51aeb, 277b550).
 - **Belirti:** Tablo 35 raporu sayıyordu, liste ise 36, 37 ve 38 rapor içeriyordu. DTF1-SCMR ve DTF1-SAS'taki sayılar doğruydu.
 - **Neden:** Tablo elle yazılır ve hiçbir betik denetlemiyordu.
-- **Çözüm (PR-039'un işlemesi):** Sayılar düzeltildi. `tools/release.py --check` artık DTF1-PR ve DTF1-SCMR'deki sayıları rapor listesiyle karşılaştırır.
+- **Çözüm (5f84268):** Sayılar düzeltildi. `tools/release.py --check` artık DTF1-PR ve DTF1-SCMR'deki sayıları rapor listesiyle karşılaştırır.
 - **Doğrulama:** Yeni denetim, eski tabloyla başarısız olur.

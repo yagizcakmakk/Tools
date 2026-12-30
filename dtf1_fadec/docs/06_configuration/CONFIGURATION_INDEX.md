@@ -31,17 +31,17 @@ Tabloları `tools/release.py` yazar. Bütün dosyaların SHA-256 değeri `docs/0
 
 | Dosya | Boy (bayt) | SHA-256 |
 |---|---|---|
-| `delivery/libdtf1_as.a` | 11666 | `98f75aa745d79c59902aeff7b5445dede73ea0eee7e725ca66196c11046d1e54` |
+| `delivery/libdtf1_as.a` | 11674 | `f77cb4365fa0618fb37daa91fdf1aba11053dfaa338a7c1a8424f5c5b42cfe58` |
 
 ### 2.2 Kaynak kod
 
 | Dosya | SHA-256 |
 |---|---|
-| `source/channel_control.c` | `4991c58e1512dc98ab402d0e9da2f428697caf2384d33c3cd5407e0015ad5784` |
-| `source/channel_control.h` | `ca11443363c13611dfcc7587e9a0f3e98f49f6308b7c0d3d9e5c0da4c4e15426` |
+| `source/channel_control.c` | `166cd664457c0e73363c4d6fffaad58feb4f6fc96ca26c095809a954b422f804` |
+| `source/channel_control.h` | `a0ff15605218fd101f3c9d8cffb8c84e6cdced4e05c75ba622022e8b1dbfe022` |
 | `source/eec_app.c` | `93efe1d90a50d09d463bfc5abb8bdc0bf827ede2ab47bc7075c47377f86e6016` |
 | `source/eec_app.h` | `3ec79a3898e68f759c48543c541f02b50b9472005ddaca87542f59496cc166cd` |
-| `source/eec_types.h` | `94241b4448e56758e320bb7098249bfe414931e0cc49b4a9373dcd3e1e0c7610` |
+| `source/eec_types.h` | `7f823f8e51e0662cf35b6f4af0450c09e476db7f5e21a297ba2f8ec2adf2f9ee` |
 | `source/eec_util.c` | `1499dbccb7f761a0d2489292b60e6d0b44767fca3e66072337d9e27dd82560ed` |
 | `source/eec_util.h` | `85b880a2272d89319b563cc264c17e62da33a2d660c9945ccf3f2a5755fcc5bb` |
 | `source/engine_mode.c` | `dc128ab4ef617a1d550f9f3432e42d9967ea9af3677957088be5fdc8ec1b4e0b` |
@@ -57,7 +57,7 @@ Tabloları `tools/release.py` yazar. Bütün dosyaların SHA-256 değeri `docs/0
 
 | Doküman | Sürüm | DO-178C | Kategori | Dosya |
 |---|---|---|---|---|
-| DTF1-PSAC | 1.2 | 11.1 | CC1 | `docs/01_plans/PSAC.md` |
+| DTF1-PSAC | 1.3 | 11.1 | CC1 | `docs/01_plans/PSAC.md` |
 | DTF1-SCMP | 1.1 | 11.4 | CC1 | `docs/01_plans/SCMP.md` |
 | DTF1-SDP | 1.0 | 11.2 | CC1 | `docs/01_plans/SDP.md` |
 | DTF1-SQAP | 1.0 | 11.5 | CC1 | `docs/01_plans/SQAP.md` |
@@ -65,29 +65,29 @@ Tabloları `tools/release.py` yazar. Bütün dosyaların SHA-256 değeri `docs/0
 | DTF1-STD-CODE | 1.0 | 11.8 | CC1 | `docs/02_standards/CODE_STANDARD.md` |
 | DTF1-STD-DES | 1.0 | 11.7 | CC1 | `docs/02_standards/DESIGN_STANDARD.md` |
 | DTF1-STD-REQ | 1.0 | 11.6 | CC1 | `docs/02_standards/REQUIREMENTS_STANDARD.md` |
-| DTF1-SRD | 1.2 | 11.9 | CC1 | `docs/03_requirements/SOFTWARE_REQUIREMENTS.md` |
-| DTF1-SYS | 1.3 | 2.2.1, 11.9 girdisi | CC1 | `docs/03_requirements/SYSTEM_REQUIREMENTS.md` |
-| DTF1-SDD | 1.3 | 11.10 | CC1 | `docs/04_design/DESIGN_DESCRIPTION.md` |
-| DTF1-LLR-APP | 1.2 | 11.10 | CC1 | `docs/04_design/llr/LLR_APP.md` |
-| DTF1-LLR-CHANNEL | 1.2 | 11.10 | CC1 | `docs/04_design/llr/LLR_CHANNEL.md` |
-| DTF1-LLR-COMMON | 1.2 | 11.10 | CC1 | `docs/04_design/llr/LLR_COMMON.md` |
-| DTF1-LLR-FUEL | 1.2 | 11.10 | CC1 | `docs/04_design/llr/LLR_FUEL.md` |
-| DTF1-LLR-MODE | 1.2 | 11.10 | CC1 | `docs/04_design/llr/LLR_MODE.md` |
-| DTF1-LLR-OVERSPEED | 1.2 | 11.10 | CC1 | `docs/04_design/llr/LLR_OVERSPEED.md` |
-| DTF1-LLR-SIGNAL | 1.2 | 11.10 | CC1 | `docs/04_design/llr/LLR_SIGNAL.md` |
-| DTF1-REV | 1.4 | 11.14 | CC2 | `docs/05_verification/REVIEW_RECORDS.md` |
-| DTF1-SVCP | 1.4 | 11.13 | CC1 | `docs/05_verification/TEST_CASES.md` |
-| DTF1-TRACE | 1.2 | 11.21 | CC1 | `docs/05_verification/TRACE.md` |
-| DTF1-SVR | 1.4 | 11.14 | CC2 | `docs/05_verification/VERIFICATION_RESULTS.md` |
-| DTF1-SCI | 1.4 | 11.16 | CC1 | `docs/06_configuration/CONFIGURATION_INDEX.md` |
+| DTF1-SRD | 1.3 | 11.9 | CC1 | `docs/03_requirements/SOFTWARE_REQUIREMENTS.md` |
+| DTF1-SYS | 1.4 | 2.2.1, 11.9 girdisi | CC1 | `docs/03_requirements/SYSTEM_REQUIREMENTS.md` |
+| DTF1-SDD | 1.4 | 11.10 | CC1 | `docs/04_design/DESIGN_DESCRIPTION.md` |
+| DTF1-LLR-APP | 1.3 | 11.10 | CC1 | `docs/04_design/llr/LLR_APP.md` |
+| DTF1-LLR-CHANNEL | 1.3 | 11.10 | CC1 | `docs/04_design/llr/LLR_CHANNEL.md` |
+| DTF1-LLR-COMMON | 1.3 | 11.10 | CC1 | `docs/04_design/llr/LLR_COMMON.md` |
+| DTF1-LLR-FUEL | 1.3 | 11.10 | CC1 | `docs/04_design/llr/LLR_FUEL.md` |
+| DTF1-LLR-MODE | 1.3 | 11.10 | CC1 | `docs/04_design/llr/LLR_MODE.md` |
+| DTF1-LLR-OVERSPEED | 1.3 | 11.10 | CC1 | `docs/04_design/llr/LLR_OVERSPEED.md` |
+| DTF1-LLR-SIGNAL | 1.3 | 11.10 | CC1 | `docs/04_design/llr/LLR_SIGNAL.md` |
+| DTF1-REV | 1.5 | 11.14 | CC2 | `docs/05_verification/REVIEW_RECORDS.md` |
+| DTF1-SVCP | 1.5 | 11.13 | CC1 | `docs/05_verification/TEST_CASES.md` |
+| DTF1-TRACE | 1.3 | 11.21 | CC1 | `docs/05_verification/TRACE.md` |
+| DTF1-SVR | 1.5 | 11.14 | CC2 | `docs/05_verification/VERIFICATION_RESULTS.md` |
+| DTF1-SCI | 1.5 | 11.16 | CC1 | `docs/06_configuration/CONFIGURATION_INDEX.md` |
 | DTF1-SECI | 1.0 | 11.15 | CC1 | `docs/06_configuration/ENVIRONMENT.md` |
-| DTF1-PR | 1.4 | 11.17 | CC2 | `docs/06_configuration/PROBLEM_REPORTS.md` |
-| DTF1-SQAR | 1.4 | 11.19 | CC2 | `docs/07_quality/QUALITY_RECORDS.md` |
-| DTF1-SAS | 1.4 | 11.20 | CC1 | `docs/08_certification/ACCOMPLISHMENT_SUMMARY.md` |
-| DTF1-CM | 1.2 | 9.3, Ek A | CC2 | `docs/08_certification/COMPLIANCE_MATRIX.md` |
-| DTF1-TQ | 1.2 | 12.2 | CC2 | `docs/08_certification/TOOL_QUALIFICATION.md` |
-| DTF1-RES | 1.2 | – | CC2 | `docs/research/RESEARCH_REPORT.md` |
-| DTF1-SCMR | 1.4 | 11.18 | CC2 | `docs/06_configuration/CM_RECORDS.md` |
+| DTF1-PR | 1.5 | 11.17 | CC2 | `docs/06_configuration/PROBLEM_REPORTS.md` |
+| DTF1-SQAR | 1.5 | 11.19 | CC2 | `docs/07_quality/QUALITY_RECORDS.md` |
+| DTF1-SAS | 1.5 | 11.20 | CC1 | `docs/08_certification/ACCOMPLISHMENT_SUMMARY.md` |
+| DTF1-CM | 1.3 | 9.3, Ek A | CC2 | `docs/08_certification/COMPLIANCE_MATRIX.md` |
+| DTF1-TQ | 1.3 | 12.2 | CC2 | `docs/08_certification/TOOL_QUALIFICATION.md` |
+| DTF1-RES | 1.3 | – | CC2 | `docs/research/RESEARCH_REPORT.md` |
+| DTF1-SCMR | 1.5 | 11.18 | CC2 | `docs/06_configuration/CM_RECORDS.md` |
 
 ### 2.4 Diğer ögeler
 
