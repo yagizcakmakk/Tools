@@ -1,0 +1,29 @@
+Without a defect: 25 checks, 0 with gaps
+
+ 1  found     Her numara (SYS, ASM, HLR, LLR, TC) tektir                                             SOFTWARE_REQUIREMENTS.md
+ 2  found     Her HLR ve LLR'nin türü ve doğrulama yöntemi standartta tanımlı                        SOFTWARE_REQUIREMENTS.md
+ 3  found     Her SYS en az bir HLR'ye iner                                                          SOFTWARE_REQUIREMENTS.md
+ 4  found     Her HLR'nin izi var olan bir SYS'yi gösterir                                           SOFTWARE_REQUIREMENTS.md
+ 5  found     Türetilmiş HLR'lerin gerekçesi yazılı                                                  SOFTWARE_REQUIREMENTS.md
+ 6  found     Her HLR en az bir LLR'ye iner ya da SDD bölüm 10'da mimariyle karşılanır               LLR_FUEL.md
+ 7  found     Her LLR var olan bir HLR'yi gösterir ya da türetilmiştir                               LLR_FUEL.md
+ 8  found     Türetilmiş LLR'lerin gerekçesi yazılı                                                  LLR_FUEL.md
+ 9  found     LLR başlığı, numarası ve modülü birbirini tutar, numaralar atlamaz                     LLR_FUEL.md
+10  found     LLR metnindeki her kod adı kaynak kodda var (DES-STD-44)                               LLR_FUEL.md
+11  found     Her LLR kendi modülünün kodunda etiketli                                               fuel_control.c
+12  found     Koddaki her etiket var olan bir LLR'dir                                                fuel_control.c
+13  found     Her fonksiyonda en az bir LLR etiketi var, fonksiyon dışında etiket yok                eec_util.c
+14  found     Yöntemi Test olan her HLR'nin HLR testi var                                            TEST_CASES.md
+15  found     Yöntemi Test olan her LLR'nin LLR testi var                                            TEST_CASES.md
+16  found     Sağlamlık gereksinimi olan her LLR'nin R türünde testi var                             TEST_CASES.md
+17  found     Her test durumu kendi düzeyinde var olan bir gereksinimi gösterir                      TEST_CASES.md
+18  found     Her test durumunun prosedürü (test fonksiyonu) var ve çağrılıyor                       test_hlr.c
+19  found     Her test fonksiyonu SVCP'de tanımlı                                                    TEST_CASES.md
+20  found     Her test durumunun sonucu PASS                                                         tests_hlr.txt
+21  found     SVCP'de olmayan sonuç yok                                                              tests_hlr.txt
+22  found     SDD bölüm 4'teki her bağlaşım için arayüz hatası denenmiş                              DESIGN_DESCRIPTION.md
+23  found     Dokümanlarda adı geçen her doküman var                                                 SVP.md
+24  found     Adı geçen her problem raporu DTF1-PR'de var                                            VERIFICATION_RESULTS.md
+25  found     Dokümanlarda adı geçen her dosya var                                                   SVP.md
+
+25 defects, all found

@@ -67,7 +67,7 @@ AMC 20-3B'den alınan hedefler: LOTC oranı en çok 1/100 000 uçuş saati; elek
 | SYS-19 | Saptanan her arıza ve otomatik durdurmanın nedeni uçağa bildirilecektir. | H | FC-6 | AMC 20-3B |
 | SYS-20 | Uçuşta yeniden başlayan bir kanal motoru etkilemeyecek, girdileri doğrulandıktan sonra yeniden göreve hazır olacaktır. | E | FC-3 | CFM56-5C 2002 |
 | SYS-21 | Kontrol çevrimi 10 ms olacaktır. Uygulama yazılımı çevrimin en çok %0,5'ini (50 µs), 16 KB program belleğini, 1 KB veri belleğini ve 1 KB yığını kullanacaktır. | H | | Proje kararı |
-| SYS-22 | İki algılayıcısı birden geçici olarak bozulan ITT, PS3 ya da TLA ölçümü, algılayıcılar birbiriyle uyumlu hale geldiğinde kendiliğinden geri gelecektir. | E | FC-2, FC-3 | Prototip bulgusu |
+| SYS-22 | İki algılayıcısı birden geçici olarak bozulan ITT, PS3 ya da TLA ölçümü, algılayıcılar birbiriyle uyumlu hale geldiğinde kendiliğinden geri gelecektir. | E | FC-2, FC-3 | Prototip bulgusu, Eclipse 500 2008 |
 | SYS-23 | Aralığının içinde takılı kalan ya da yavaş kayan tek bir algılayıcı çalışan motoru durdurmayacak ve N1'i istenen değerin %2'den fazla üzerine çıkarmayacaktır. Hangi algılayıcının yanlış olduğu bilinemediği için itki bu durumda rölantiye kadar düşebilir. | E | FC-3, FC-4 | AMC 20-3B, arıza taraması |
 
 ## 4. Arayüz

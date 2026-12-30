@@ -18,7 +18,7 @@
 | KG-2 | Süreçlerin planlara uygunluğu | Her süreçten örnek (39c9a6a – c591147) | Beş konu açık | PR-018, 019, 020, 022, 023 |
 | KG-3 | Standartlara uygunluk | Rastgele 6 HLR, 6 LLR, 2 kod dosyası (4707027) | Bulgular giderildi | PR-028 |
 | KG-4 | Geçiş kriterleri | Altı süreç | İki sapma | PR-001, PR-029 |
-| KG-5 | Yazılım uygunluk gözden geçirmesi | BL-1.0 | Bölüm 6 | Bölüm 6 |
+| KG-5 | Yazılım uygunluk gözden geçirmesi | @@PR31@@ | 7 sorunun hepsi olumlu, beş konu açık | Yeni bulgu yok |
 
 Bütün denetimler 2026-12-30 tarihindedir.
 
@@ -90,4 +90,16 @@ Sapmaların ortak nedeni bütün projenin tek bir gecede yapılmasıdır. Teslim
 
 ## 6. KG-5: yazılım uygunluk gözden geçirmesi
 
-@@KG5@@
+Sorular DTF1-SQAP bölüm 4'tedir.
+
+| No | Soru | Sonuç |
+|---|---|---|
+| 1 | Planlanan bütün veriler var ve listeli | Evet. DTF1-PSAC bölüm 6'daki her doküman DTF1-SCI bölüm 2.3'tedir; parametre verisi (11.22) yoktur |
+| 2 | HLR'den koda ve test sonucuna iz tamam | Evet. 25 denetim, boşluk yok (`reports/trace.txt`). İz betiğinin kendisi 25 hata ile sınandı (`reports/tracetest.txt`) |
+| 3 | Nesne kodu arşivlenen kaynaktan yeniden üretildi | Evet. Depodan alınan ayrı bir kopyada, DTF1-SECI'deki araçlarla yapıldı; SHA-256 özeti teslim edilenle aynı |
+| 4 | Testler bu nesne koduyla koştu | Evet, QEMU'da. Gerçek kartta koşmadı (PR-019) |
+| 5 | Problem raporları kapalı ya da sınıflandırılmış | Evet. 31 raporun 26'sı kapalı, açık 5'i *Process* sınıfında. *Significant* sınıfında açık rapor yok |
+| 6 | Sapmalar kaydedilmiş ve açıklanmış | Evet. PR-001, PR-023 ve PR-029, DTF1-SAS bölüm 5'te |
+| 7 | Önceki açık konular yeniden değerlendirildi | Evet. PR-018 – PR-022 hâlâ açık; etkileri ve gerekçeleri DTF1-SAS bölüm 9.1'de |
+
+**Karar:** Sürüm 1.0.0 taban çizgisine alınabilir. Açık beş rapor kapanmadan uçuşta kullanılamaz.

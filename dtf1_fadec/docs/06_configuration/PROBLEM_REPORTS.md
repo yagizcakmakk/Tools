@@ -44,13 +44,14 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 | PR-028 | Dört HLR birden çok davranış içeriyor, küçük standart aykırılıkları | Life-cycle data | Süreç denetimi (KG-3) | Kapalı |
 | PR-029 | Taban çizgileri gözden geçirme kayıtlarından önce alındı | Process | Süreç denetimi (KG-4) | Kapalı |
 | PR-030 | Gaz kolunun sonuna kuvvetle itilmesi iki motorun itkisini birden düşürebilir | Significant | Araştırma: Eclipse 500 olayı | Kapalı |
+| PR-031 | DTF1-SVR ve DTF1-SDD'de eski bir ölçüm kaldı | Life-cycle data | KL-6 gözden geçirmesi | Kapalı |
 
 | Sınıf | Toplam | Açık |
 |---|---|---|
 | Significant | 4 | 0 |
 | Functional | 3 | 0 |
 | Process | 9 | 5 |
-| Life-cycle data | 14 | 0 |
+| Life-cycle data | 15 | 0 |
 
 ## 2. Raporlar
 
@@ -298,5 +299,13 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 - **Etkilenen veri:** DTF1-SYS bölüm 5, DTF1-SDD bölüm 8.2, `test/analysis/fault_campaign.c` (6bc72fc).
 - **Belirti:** Kol en çok 78 derecede kullanılır, TLA'nın iyi aralığı 82 derecede biter. Kol durdurucunun ötesine esnerse iki algılayıcı da arızalı sayılır ve itki rölantiye iner (HLR-FUE-015). Pilot iki kolu birlikte iter, bu yüzden iki motor aynı anda etkilenir (FC-2). Hiçbir varsayım bu durumu dışlamıyordu.
 - **Neden:** Durum, algılayıcı arızası olarak düşünülmüştü. Sağlam algılayıcının doğru ölçtüğü ama aralığın dışında kalan bir açı düşünülmemişti. Aynı durum 2008'de bir Eclipse 500'de iki motorun kontrolünü kaybettirdi (DTF1-RES bölüm 4).
-- **Çözüm (@@PR30@@):** ASM-16 eklendi: durdurucular en büyük pilot kuvvetinde de açıyı aralığın içinde tutar. Kalan durum DTF1-SDD 8.2, madde 16'dadır. Kod değişmedi: kol aralığa dönünce itki kendiliğinden geri gelir (SYS-22).
+- **Çözüm (358468f):** ASM-16 eklendi: durdurucular en büyük pilot kuvvetinde de açıyı aralığın içinde tutar. Kalan durum DTF1-SDD 8.2, madde 16'dadır. Kod değişmedi: kol aralığa dönünce itki kendiliğinden geri gelir (SYS-22).
 - **Doğrulama:** `reports/campaign.txt`, gaz kolu bölümü: motor her durumda çalışır kalır, itki kol geri geldikten 3 – 5 s sonra döner. ASM-16'nın sağlandığı uçakta gösterilir (PR-019, PR-021).
+
+### PR-031 DTF1-SVR ve DTF1-SDD'de eski bir ölçüm kaldı
+
+- **Etkilenen veri:** DTF1-SVR bölüm 3.2, DTF1-SDD bölüm 9 (358468f).
+- **Belirti:** HLR testlerinde görülen en uzun çağrı dokümanlarda 1 750 komut, `reports/object.txt` dosyasında 1 747 komuttur.
+- **Neden:** Test modeli PR-026 ile değişti ve ölçüm yeniden üretildi, dokümandaki sayı elle yazıldığı için eski kaldı. Sınırla karşılaştırılan değer bu değil, hesaplanan en uzun yoldur (2 343 komut); o değişmedi.
+- **Çözüm (@@PR31@@):** İki sayı düzeltildi. DTF1-SVR'deki bütün sayılar `reports/` ile tek tek karşılaştırıldı, başka fark yok.
+- **Doğrulama:** DTF1-REV bölüm 8.

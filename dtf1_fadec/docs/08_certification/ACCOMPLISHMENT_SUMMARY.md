@@ -68,7 +68,7 @@ Bütün veriler, sürümleri ve özetleri DTF1-SCI'dedir; ortam DTF1-SECI'dedir.
 | Alt seviye gereksinim | 82 (türetilmiş yok, 17'si sağlamlık) |
 | Kaynak kod | 861 satır (yorum ve boş satır hariç), 7 modül |
 | Test durumu | 183: LLR için 101, HLR için 82 |
-| Problem raporu | 30: 25'i kapalı, 5'i açık |
+| Problem raporu | 31: 26'sı kapalı, 5'i açık |
 
 DTF1-PSAC bölüm 6'daki listenin hepsi üretildi. Parametre verisi (11.22) yoktur.
 

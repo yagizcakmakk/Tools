@@ -56,7 +56,7 @@ Kitaplık başka bir kitaplıktan fonksiyon çağırmaz, `.data` ve `.bss` böl�
 | Değer | Sonuç |
 |---|---|
 | Nesne kodundaki en uzun yol, `eecAppStep()` | 2 343 komut |
-| HLR testlerinde görülen en uzun çağrı (4,6 milyon çağrı) | 1 750 komut |
+| HLR testlerinde görülen en uzun çağrı (4,6 milyon çağrı) | 1 747 komut |
 | Tahmin: komut başına 3 çevrim, 996 MHz | 7,1 µs (sınır 50 µs) |
 
 Bu bir **tahmindir**. Komut başına çevrim varsayımı kartta ölçülmedi; HLR-GEN-003 donanım ölçümüne kadar açıktır (PR-019). Sınırı aşmak için ortalamanın komut başına 21 çevrim olması gerekir.

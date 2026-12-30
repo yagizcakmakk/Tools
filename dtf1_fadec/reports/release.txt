@@ -1,6 +1,6 @@
 /usr/local/bin/python3 tools/release.py --check
 exit code 1
-86 configuration items, library 23f6fab391bd4858c9cf21910a2c0bb66a6b18eed68ba7a8f704c98441d8d65b
+96 configuration items, library 23f6fab391bd4858c9cf21910a2c0bb66a6b18eed68ba7a8f704c98441d8d65b
 docs/06_configuration/CONFIGURATION_INDEX.md is out of date
 docs/06_configuration/SHA256SUMS is out of date
 Configuration index: out of date, run tools/release.py

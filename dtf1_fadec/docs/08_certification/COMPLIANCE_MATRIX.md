@@ -8,7 +8,7 @@
 |---|---|---|
 | Claude (yapay zekâ) | Yapılmadı (açık) | Yapılmadı (açık) |
 
-Seviye A'nın 71 hedefi, her birinin kanıtı ve durumu. Hedefler kısaltılmış Türkçe özetlerdir, asıl metin DO-178C Ek A'dadır.
+Seviye A'nın 71 hedefi, her birinin kanıtı ve durumu. Hedefler kısaltılmış Türkçe özetlerdir. Standardın ücretli metni bu projede elde değildi; liste ve "B" sütunu kullanılmadan önce özgün Ek A ile karşılaştırılmalıdır.
 
 ## 1. Özet
 

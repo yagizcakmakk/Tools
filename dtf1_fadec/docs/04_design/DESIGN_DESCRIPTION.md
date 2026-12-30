@@ -340,7 +340,7 @@ Sistem güvenlik süreci bu gereksinimlerin arıza durumlarına etkisini değerl
 | Yığın | 1 024 bayt | 192 bayt | `-fstack-usage` ve çağrı ağacı |
 | Süre | 50 µs | en çok 2 343 komut, yaklaşık 7 µs (**tahmin**) | Nesne kodundan hesaplanan en uzun yol |
 
-Süre tahmini komut başına ortalama 3 işlemci çevrimi ve 996 MHz varsayar: 2 343 × 3 / 996 MHz = 7,1 µs. Kartta ölçülmedi (açık). Testlerde görülen en büyük değer 1 750 komuttur. Döngülerin hepsi sabit sınırlıdır; en uzun yol bu sınırlarla hesaplanır (`reports/object.txt`).
+Süre tahmini komut başına ortalama 3 işlemci çevrimi ve 996 MHz varsayar: 2 343 × 3 / 996 MHz = 7,1 µs. Kartta ölçülmedi (açık). Testlerde görülen en büyük değer 1 747 komuttur. Döngülerin hepsi sabit sınırlıdır; en uzun yol bu sınırlarla hesaplanır (`reports/object.txt`).
 
 ## 10. Mimariyle karşılanan üst seviye gereksinimler
 

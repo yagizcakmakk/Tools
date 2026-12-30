@@ -36,9 +36,9 @@ Bu doküman elle değiştirilmez. `python3 tools/verify.py trace` onu gereksinim
 | Her test durumunun sonucu PASS | 183 | Boşluk yok |
 | SVCP'de olmayan sonuç yok | 183 | Boşluk yok |
 | SDD bölüm 4'teki her bağlaşım için arayüz hatası denenmiş | 54 | Boşluk yok |
-| Dokümanlarda adı geçen her doküman var | 32 | **Boşluk:** DTF1-RES |
+| Dokümanlarda adı geçen her doküman var | 32 | Boşluk yok |
 | Adı geçen her problem raporu DTF1-PR'de var | 30 | Boşluk yok |
-| Dokümanlarda adı geçen her dosya var | 83 | **Boşluk:** TOOL_QUALIFICATION.md: reports/tracetest.txt |
+| Dokümanlarda adı geçen her dosya var | 83 | Boşluk yok |
 
 ## 2. Sistem gereksinimi – HLR
 

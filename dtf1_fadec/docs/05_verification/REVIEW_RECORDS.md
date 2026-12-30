@@ -30,8 +30,8 @@
 | REV-07 | KL-4 | `source/`, 7 modül, 15 dosya, birinci tur | e031930 | PR-016, PR-017 | Kapandı (39c9a6a) |
 | REV-08 | KL-4 | `source/`, ikinci tur | 39c9a6a | Bulgu yok | Kapandı |
 | REV-09 | KL-5 | DTF1-SVCP, `test/` | e031930, 39c9a6a | PR-017, PR-026 ve aşağıdaki kampanya bulgusu | Kapandı (39c9a6a, 4707027) |
-| REV-10 | KL-2 – KL-5 | PR-027, PR-028 ve PR-030 ile değişen ögeler | @@PR30@@ | Bulgu yok | Kapandı |
-| REV-11 | KL-6 | Sonuçlar ve teslim | BL-1.0 | Bölüm 8 | Bölüm 8 |
+| REV-10 | KL-2 – KL-5 | PR-027, PR-028 ve PR-030 ile değişen ögeler | 358468f | Bulgu yok | Kapandı |
+| REV-11 | KL-6 | Sonuçlar ve teslim | @@PR31@@ | PR-031 | Kapandı (@@PR31@@) |
 
 Gözden geçirme dışındaki etkinliklerin (rastgele arıza taraması, kapsama, hata ekme, nesne kodu analizi) bulduğu sorunlar PR-002 – PR-013 ve PR-025'tir. PR-030'u araştırma buldu. Kalite denetiminin bulguları DTF1-SQAR'dedir.
 
@@ -136,7 +136,12 @@ SYS-04, 07, 10, 18, 19, 20 ve 22 sayı içermez ya da sayısı HLR'de tanımlan�
 
 ## 8. KL-6: sonuçlar ve teslim (REV-11)
 
-@@KL6@@
+| Soru | Sonuç | Dayanak |
+|---|---|---|
+| 1. Testler teslim edilen nesne koduyla koştu ve geçti | Uygun: 183 test durumu, teslim edilen kitaplıkla QEMU'da geçti. Gerçek kartta koşulmadı (PR-019) | `reports/qemu.txt`, kitaplığın özeti DTF1-SCI bölüm 2.1 |
+| 2. Beklenen ile alınan arasındaki farklar | Açıklanmamış fark yok. DTF1-SVR'deki bütün sayılar `reports/` ile karşılaştırıldı, biri eskiydi (PR-031) | DTF1-SVR bölüm 2 – 6 |
+| 3. Kapsama eksikleri | Yok: satır, karar ve MC/DC iki araçla %100 | `reports/coverage.txt` |
+| 4. Özetler ve yapımın tekrarı | Uygun: depodan alınan ayrı bir kopyada bütün özetler tuttu, yeniden yapım aynı nesne kodunu verdi | DTF1-SCMR bölüm 6 |
 
 ## 9. Bağımsız gözden geçirene öneri
 
