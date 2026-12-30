@@ -86,3 +86,8 @@ Faults during the start
   run 2894: sensor 0 of channel B at 122 %, abort reason 7
 3000 starts with one random fault, every fault in every channel at least 140 times: 11 given up safely, the others reached idle. Largest ITT 485 degC, 0 failures
 An on/off command of a channel changes at most 3 times in a start
+
+No fault: random use of the lever and of the master switch
+----------------------------------------------------------
+10000 starts in 112 h, 7954 of them had enough time to finish: 0 failures
+Largest N1 100.0 %, N2 99.5 %, ITT 829 degC. An on/off command changes at most 2 times in a start

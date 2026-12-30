@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-SVR | 1.2 | 2026-12-30 | 11.14 | CC2 |
+| DTF1-SVR | 1.3 | 2026-12-30 | 11.14 | CC2 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -35,7 +35,7 @@ Bütün sonuçlar aynı sürümden, `python3 tools/verify.py --faults` ile üret
 | Nesne kodu | Kaynağa bağlanamayan dallanma yok | `reports/object.txt` |
 | Derleyicinin bilinen hataları | Düzeltmeleri içeren derleyici aynı nesne kodunu üretti | `reports/compiler.txt` |
 | İki kanalın bütün durumları | 96 durum, 3 456 geçiş, sınırlar aşılmıyor | `reports/channels.txt` |
-| Arıza kampanyası | 10 000 koşu, 0 başarısızlık | `reports/campaign.txt` |
+| Arıza kampanyası | 10 000 arızalı koşu ve 112 saatlik arızasız kullanım, 0 başarısızlık | `reports/campaign.txt` |
 | Eklenen hatalar | 84 arayüz hatasının hepsi, 588 küçük hatanın 564'ü bulundu; kalan 24'ü davranışı değiştirmiyor | `reports/faults.txt` |
 | İz | Boşluk yok | DTF1-TRACE |
 
@@ -96,8 +96,9 @@ SYS-09'un payı 1,6 ms'dir. OS çıktıyı ancak çevrim sonunda yazarsa sınır
 | Tepkisi 0,7 – 1,4 kat, valfi iki kat yavaş motorlar | 6 | Salınım yok, istek en çok %0,34 aşıldı. Anma tepkisinde hızlanma 4,2 – 4,3 s, %30 yavaş motorda 5,0 – 5,2 s |
 | Bir saatte toleransının iki katına kayan tek algılayıcı, gürültüyle | 20 | Kanal ve komutlar değişmedi, itki dalgalanmadı (N1 en çok %0,06 geri yükseldi). Uyuşmazlık bildirimi bir saatte en çok yedi kez değişti |
 | Kalkışta gaz kolu ölçülen aralığın ötesinde (ASM-16 bunu dışlar) | 5 | Motor çalışır kaldı. 50 ms'lik aşmada N1 %73,1'e, 5 s'lik aşmada %28,1'e indi; kol geri geldikten en geç 5,1 s sonra yeniden %98 |
+| Arızasız motor, gürültülü algılayıcılar; gaz kolu ve ana anahtar rastgele kullanılır (112 saat) | 10 000 çalıştırma | Hiçbir çalıştırma kesilmedi, arıza bildirilmedi, kanal değişmedi. En yüksek N1 %100,0, N2 %99,5, ITT 829 °C |
 
-Hiçbir aç/kapa komutu art arda açılıp kapanmadı: uçuşta bir komut en çok bir kez (kontrol diğer kanala geçerken yakıt kesme valfi), çalıştırmada en çok üç kez (aşırı devir bobini: sınamada açılıp kapanır, aşırı devirde yeniden açılır) değişti. Bu denetim PR-034'ten sonra eklendi ve BL-1.0'ın koduyla 3 000 çalıştırmanın 246'sında başarısız olur.
+Hiçbir aç/kapa komutu art arda açılıp kapanmadı: uçuşta bir komut en çok bir kez (kontrol diğer kanala geçerken yakıt kesme valfi), çalıştırmada en çok üç kez (aşırı devir bobini: sınamada açılıp kapanır, aşırı devirde yeniden açılır) değişti. Bu denetim PR-034'ten sonra eklendi ve BL-1.0'ın koduyla 3 000 çalıştırmanın 246'sında başarısız olur. Arızasız bölüm PR-036'dan sonra eklendi (PR-037); BL-1.1'in koduyla 10 000 çalıştırmanın 730'u kesilir.
 
 Vazgeçilen 11 çalıştırmanın hepsinde tek bir hız algılayıcısı, gerçek hız %20'nin altındayken aşırı devir değeri verdi. Bu bilinen bir sınırdır (DTF1-SDD 8.2, madde 6).
 

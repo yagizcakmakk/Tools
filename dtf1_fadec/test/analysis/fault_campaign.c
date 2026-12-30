@@ -4,9 +4,10 @@
  *
  * The HLR tests TC-LOOP-003, 007, 008, 023, 026 and 027 hold a small part of these runs. This program shows that their results
  * do not depend on the few chosen points. It supports HLR-FUE-006, HLR-FUE-017, HLR-CHN-010 and HLR-MOD-001: a threshold that is
- * exceeded again and again must not switch a command again and again (PR-034).
+ * exceeded again and again must not switch a command again and again (PR-034). It also supports HLR-MOD-003: every start of a
+ * healthy engine succeeds, whatever the pilot did before (PR-036).
  *
- * Usage: fault_campaign engine | flight | range | slow | lever | start
+ * Usage: fault_campaign engine | flight | range | slow | lever | start | pilot
  * Exit code 0: all limits were kept.
  */
 #include <math.h>
@@ -19,6 +20,8 @@
 #define RANGE_RUNS 150U
 #define START_RUNS 3000U
 #define SLOW_CYCLES 360000U /* 1 h */
+#define PILOT_RUNS 1000U
+#define PILOT_STARTS 10U /* In every run */
 
 static simulation_t sim;
 static uint32_t     randomState;
@@ -460,6 +463,83 @@ static void runStart(void)
     printf("An on/off command of a channel changes at most %u times in a start\n", (unsigned)commandChanges);
 }
 
+/* No fault, but sensor noise and a pilot who moves the lever and the master switch at random times. No start may be given up, nothing
+ * may be reported as a fault */
+static void runPilot(void)
+{
+    const uint32_t untested = 1UL << FAULT_BIT_OVERSPEED_TEST; /* Reported until the first test has passed, not a fault */
+    uint32_t       cycles   = 0U;
+    uint32_t       runCount = 0U; /* Starts that reached MODE_RUN */
+    float32_t      n1Max    = 0.0F;
+    float32_t      n2Max    = 0.0F;
+    float32_t      ittMax   = 0.0F;
+
+    for (uint32_t run = 1U; run <= PILOT_RUNS; run++)
+    {
+        seed(run, 2000U);
+        simulationInit(&sim);
+        sim.faults.noise = 1.0F;
+        simulationRun(&sim, 200U);
+        for (uint32_t start = 0U; start < PILOT_STARTS; start++)
+        {
+            /* Master switch ON for 20 ms to 60 s, then OFF for 20 ms to 15 s */
+            const uint32_t end    = sim.cycle + 2U + draw(6000U);
+            uint32_t       faults = 0U;
+            bool           hasRun = false;
+
+            simulationClearStatistics(&sim);
+            sim.isMasterOn = true;
+            simulationRun(&sim, 2U);
+            while (sim.cycle < end)
+            {
+                const float32_t tla = (float32_t)draw(79U);
+
+                simulationMoveLever(&sim, tla, 30U + draw(270U)); /* ASM-16: at least 0.3 s */
+                simulationRun(&sim, draw(500U));
+                faults |= sim.outputs[CHANNEL_A].faults | sim.outputs[CHANNEL_B].faults;
+                hasRun = hasRun || isRunning();
+                if (sim.outputs[CHANNEL_A].ownData.mode == MODE_ABORT)
+                {
+                    fail(run, "start given up");
+                    break;
+                }
+            }
+            sim.isMasterOn = false;
+            simulationRun(&sim, 5U); /* SYS-08: 50 ms */
+            checkCommands(run, 2U);
+            if (sim.engine.fuelFlow > 0.0F)
+            {
+                fail(run, "fuel with the master switch OFF");
+            }
+            if (((faults & ~untested) != 0U) || (sim.statistics.changes > 0U))
+            {
+                fail(run, "fault reported or channel changed");
+            }
+            if ((sim.statistics.n1Max > 101.0F) || (sim.statistics.n2Max > 102.0F) || (sim.statistics.ittMax > 885.0F))
+            {
+                fail(run, "limit of the engine");
+            }
+            n1Max  = fmaxf(n1Max, sim.statistics.n1Max);
+            n2Max  = fmaxf(n2Max, sim.statistics.n2Max);
+            ittMax = fmaxf(ittMax, sim.statistics.ittMax);
+            runCount += hasRun ? 1U : 0U;
+            simulationRun(&sim, draw(1500U));
+        }
+        cycles += sim.cycle;
+        /* The last start gets enough time */
+        sim.isMasterOn = true;
+        simulationRun(&sim, 9600U);
+        if (!isRunning())
+        {
+            fail(run, "last start");
+        }
+    }
+    printf("%u starts in %.0f h, %u of them had enough time to finish: %u failures\n", (unsigned)(PILOT_RUNS * PILOT_STARTS),
+           (double)cycles / 360000.0, (unsigned)runCount, (unsigned)failureCount);
+    printf("Largest N1 %.1f %%, N2 %.1f %%, ITT %.0f degC. An on/off command changes at most %u times in a start\n", (double)n1Max,
+           (double)n2Max, (double)ittMax, (unsigned)commandChanges);
+}
+
 int main(int argc, char **argv)
 {
     const char *part = (argc == 2) ? argv[1] : "";
@@ -488,9 +568,13 @@ int main(int argc, char **argv)
     {
         runStart();
     }
+    else if (strcmp(part, "pilot") == 0)
+    {
+        runPilot();
+    }
     else
     {
-        printf("Usage: fault_campaign engine | flight | range | slow | lever | start\n");
+        printf("Usage: fault_campaign engine | flight | range | slow | lever | start | pilot\n");
         failureCount = 1U;
     }
     return (failureCount == 0U) ? 0 : 1;

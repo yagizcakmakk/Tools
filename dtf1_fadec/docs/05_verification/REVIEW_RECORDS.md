@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-REV | 1.2 | 2026-12-30 | 11.14 | CC2 |
+| DTF1-REV | 1.3 | 2026-12-30 | 11.14 | CC2 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -36,6 +36,7 @@
 | REV-13 | KL-2 – KL-6 | PR-034 ve PR-035 ile değişen ögeler, 1.1.0'ın sonuçları ve teslimi | 5f16df7 | Bulgu yok | Kapandı |
 | REV-14 | KL-2, soru 8 | Bütün HLR'ler: işlev, testlerdekinden başka bir durumdan başlarsa | b4586e2 | PR-036; SDD 8.2, madde 10 | Kapandı (ec9db5d) |
 | REV-15 | KL-1 – KL-6 | PR-036 ile değişen ögeler, 1.2.0'ın sonuçları ve teslimi | ec9db5d | Bulgu yok | Kapandı |
+| REV-16 | KL-1, KL-2, KL-5 | PR-037 ile değişen ögeler: ASM-16, DTF1-SVP, DTF1-SVCP, kampanya | PR-037'nin işlemesi | Bulgu yok | Kapandı |
 
 Gözden geçirme dışındaki etkinliklerin (rastgele arıza taraması, kapsama, hata ekme, nesne kodu analizi) bulduğu sorunlar PR-002 – PR-013 ve PR-025'tir. PR-030'u araştırma, PR-032 ve PR-033'ü teslim paketinin ve geri almanın denenmesi buldu. Kalite denetiminin bulguları DTF1-SQAR'dedir.
 
@@ -148,7 +149,7 @@ SYS-04, 07, 10, 18, 19, 20 ve 22 sayı içermez ya da sayısı HLR'de tanımlan�
 | 3. Kapsama eksikleri | Yok: satır, karar ve MC/DC iki araçla %100 | `reports/coverage.txt` |
 | 4. Özetler ve yapımın tekrarı | Uygun: depodan alınan ayrı bir kopyada bütün özetler tuttu, yeniden yapım aynı nesne kodunu verdi | DTF1-SCMR bölüm 6 |
 
-## 9. Teslimden sonraki gözden geçirmeler (REV-12 – REV-15)
+## 9. Teslimden sonraki gözden geçirmeler (REV-12 – REV-16)
 
 REV-12'de denetim listesi kullanılmadı. Bütün dokümanlar ve kod, taban çizgisinden sonra bir kez daha, dışarıdan bakan bir uzmanın soracağı sorularla okundu. Sonucu belirleyen üç soru:
 
@@ -192,6 +193,8 @@ REV-15, REV-13 gibi yalnızca değişen satırlara bakar (`git diff b4586e2`):
 | KL-4 | `engine_mode.c` | Uygun. İki sabit ve var olan karara iki koşul eklendi |
 | KL-5 | TC-MODE-003, TC-HLR-021, TC-LOOP-031 | Uygun. İki sınırın da değeri ve bir üstü denenir. Üç test de BL-1.1'in koduyla başarısız olur |
 | KL-6 | 1.2.0'ın sonuçları | Uygun. Aynı dört soru bölüm 8'dedir; geri alma denemesi DTF1-SCMR bölüm 6'dadır |
+
+REV-16'nın konusu, PR-036'yı kampanyanın neden bulmadığıdır: her koşuda bir arıza vardı, sağlam motorda sıradan kullanım denenmiyordu (PR-037). Yeni bölümün denetimleri gereksinimlerle karşılaştırıldı: hiçbir çalıştırma kesilmez (HLR-MOD-003 – 007), anahtar kapandıktan 50 ms sonra yakıt yoktur (SYS-08), motor sınırları aşılmaz (SYS-03) ve sağlam algılayıcı arızalı bildirilmez (SYS-19).
 
 ## 10. Bağımsız gözden geçirene öneri
 

@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-SCMR | 1.2 | 2026-12-30 | 11.18 | CC2 |
+| DTF1-SCMR | 1.3 | 2026-12-30 | 11.18 | CC2 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -16,27 +16,28 @@ Bütün ögelerin listesi, sürümleri ve SHA-256 özetleri DTF1-SCI'dedir. Bu d
 
 | Taban çizgisi | İşleme | İçerik | Gözden geçirme | Not |
 |---|---|---|---|---|
-| BL-PLAN | a27de1a | 5 plan, 3 standart | REV-02 | Gözden geçirme sonradır (PR-029). Sonraki değişiklikler: PR-022, 024, 028, 030, 034 – 036 |
-| BL-REQ | bab8e57 | DTF1-SYS, DTF1-SRD | REV-03, REV-04 | Sonraki değişiklikler: PR-002 – 005, 011, 013 – 016, 025, 027, 028, 030, 034 – 036 |
+| BL-PLAN | a27de1a | 5 plan, 3 standart | REV-02 | Gözden geçirme sonradır (PR-029). Sonraki değişiklikler: PR-022, 024, 028, 030, 034 – 037 |
+| BL-REQ | bab8e57 | DTF1-SYS, DTF1-SRD | REV-03, REV-04 | Sonraki değişiklikler: PR-002 – 005, 011, 013 – 016, 025, 027, 028, 030, 034 – 037 |
 | BL-DES | e031930 | DTF1-SDD, 7 LLR dokümanı (LLR'ler 713ce5b) | REV-05, REV-06 | SDD koddan sonradır (PR-001). Sonraki değişiklikler: PR-014, 016, 027, 028, 030, 031, 034 – 036 |
 | BL-CODE | 713ce5b | `source/` | REV-07, REV-08 | BL-1.0'daki hali c591147, BL-1.1'deki hali f72170d, BL-1.2'deki hali ec9db5d'dir |
 | BL-1.0 | 60d545e | Teslim: bütün veriler ve kanıtlar | REV-11, KG-5 | DTF1-AS-0100, sürüm 1.0.0. Yerini BL-1.1 aldı |
 | BL-1.1 | b4586e2 | Teslim: bütün veriler ve kanıtlar | REV-12, REV-13, KG-5 | DTF1-AS-0101, sürüm 1.1.0. Yerini BL-1.2 aldı |
-| **BL-1.2** | 400c24d | Teslim: bütün veriler ve kanıtlar | REV-14, REV-15, KG-5 | DTF1-AS-0102, sürüm 1.2.0 |
+| BL-1.2 | 400c24d | Teslim: bütün veriler ve kanıtlar | REV-14, REV-15, KG-5 | DTF1-AS-0102, sürüm 1.2.0. Yerini BL-1.3 aldı |
+| **BL-1.3** | Özeti taban çizgisinden sonra yazılır | Teslim: bütün veriler ve kanıtlar | REV-16, KG-5 | Yazılım BL-1.2 ile aynı: DTF1-AS-0102, sürüm 1.2.0 |
 
 Taban çizgileri Git'te işleme özetiyle tanımlıdır, ayrı etiket konmadı.
 
-## 3. Problem raporlarının durumu (BL-1.2)
+## 3. Problem raporlarının durumu (BL-1.3)
 
 | Sınıf | Toplam | Kapalı | Açık |
 |---|---|---|---|
 | Significant | 4 | 4 | 0 |
 | Functional | 5 | 5 | 0 |
 | Process | 9 | 4 | 5 (PR-018 – PR-022) |
-| Life-cycle data | 18 | 18 | 0 |
-| **Toplam** | **36** | **31** | **5** |
+| Life-cycle data | 19 | 19 | 0 |
+| **Toplam** | **37** | **32** | **5** |
 
-BL-1.0'da 33 rapor vardı, 28'i kapalıydı; BL-1.1'de 35 ve 30. Problem raporu kaydı 39c9a6a'da başladı; önceki taban çizgilerinde rapor sayısı yoktur (PR-023). Açık raporların etkisi ve gerekçesi DTF1-SAS bölüm 9'dadır.
+BL-1.0'da 33 rapor vardı, 28'i kapalıydı; BL-1.1'de 35 ve 30, BL-1.2'de 36 ve 31. Problem raporu kaydı 39c9a6a'da başladı; önceki taban çizgilerinde rapor sayısı yoktur (PR-023). Açık raporların etkisi ve gerekçesi DTF1-SAS bölüm 9'dadır.
 
 ## 4. Sürüm geçmişi
 
@@ -72,10 +73,12 @@ BL-1.0'da 33 rapor vardı, 28'i kapalıydı; BL-1.1'de 35 ve 30. Problem raporu 
 | 9d9747f | 06:18 | BL-1.1'in kayıtları | – |
 | ec9db5d | 06:32 | Çalıştırma, motor soğuyup yavaşlayınca başlar | PR-036 |
 | 400c24d | 06:32 | BL-1.2 | – |
+| 5b02c69 | 06:35 | BL-1.2'nin kayıtları | – |
 
 ## 5. Değişiklik denetimi
 
-- BL-1.1'den sonra kaynak kodda tek değişiklik ec9db5d'dir. Nesne kodu değiştiği için parça numarası DTF1-AS-0102 oldu.
+- BL-1.2'den sonra kaynak kod değişmedi, bu yüzden parça numarası da aynıdır.
+- BL-1.1'den sonra kaynak kodda tek değişiklik ec9db5d'dir (PR-036). Nesne kodu değiştiği için parça numarası DTF1-AS-0102 oldu.
 - BL-1.0'dan sonra BL-1.1'e kadar tek değişiklik f72170d'dir (PR-034); parça numarası DTF1-AS-0101 olmuştu.
 - BL-1.0'dan önceki son davranış değişikliği 39c9a6a'dadır (PR-014, PR-016). Sonraki iki değişiklik bir yorum satırı (PR-024) ve bir yerel değişken adıdır (PR-028); ikisinde de kitaplığın SHA-256 özeti aynı kaldı.
 - Her değişiklikten sonra bütün doğrulama yeniden koşuldu (`python3 tools/verify.py`). Test seçimi yapılmadı.

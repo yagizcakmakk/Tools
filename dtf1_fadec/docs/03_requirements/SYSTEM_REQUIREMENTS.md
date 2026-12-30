@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-SYS | 1.2 | 2026-12-30 | 2.2.1, 11.9 girdisi | CC1 |
+| DTF1-SYS | 1.3 | 2026-12-30 | 2.2.1, 11.9 girdisi | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -139,7 +139,7 @@ Yazılımın doğruluğu bu maddelere dayanır. Gerçek projede her biri OS'in y
 | ASM-13 | Kanal kimliği (A ya da B) kablolamadan okunur, iki kanal aynı kimliği alamaz. | Donanım |
 | ASM-14 | FPU IEEE 754 kurallarıyla, en yakına yuvarlama kipinde çalışır, kesme (trap) üretmez. | OS |
 | ASM-15 | Sağlam bir algılayıcının örneğindeki gürültü en çok şu kadardır: N1 ve N2 okunan değerin ±%0,1'i, ITT ±2 °C, PS3 ±5 kPa, TLA ±0,05 derece. | Donanım, OS |
-| ASM-16 | Gaz kolunun mekanik durdurucuları, pilotun uygulayabileceği en büyük kuvvette de ölçülen açıyı -2 ile 82 derece arasında tutar. | Uçak |
+| ASM-16 | Gaz kolunun mekanik durdurucuları, pilotun uygulayabileceği en büyük kuvvette de ölçülen açıyı -2 ile 82 derece arasında tutar. Kolun uçtan uca hareketi en az 0,3 s sürer. | Uçak |
 | ASM-17 | Starter, N2 en çok %50 iken devreye girebilir ve çalıştırma bitene kadar (N2 %58) devrede kalabilir. Kesintisiz 90 s, çalıştırma sırasında kontrol diğer kanala geçerse 150 s çalışmaya dayanır. Ateşleme aynı süre açık kalabilir. | Donanım |
 
 ## 6. Yazılımdan sisteme geri bildirim

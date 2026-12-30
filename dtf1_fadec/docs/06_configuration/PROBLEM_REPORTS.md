@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-PR | 1.2 | 2026-12-30 | 11.17 | CC2 |
+| DTF1-PR | 1.3 | 2026-12-30 | 11.17 | CC2 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -50,6 +50,7 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 | PR-034 | N2 %45 çevresinde asılı kalan çalıştırmada starter sürekli açılıp kapanıyor | Functional | BL-1.0'ın yeniden okunması | Kapalı |
 | PR-035 | Örnekte bulunmayan motor kontrol işlevleri yazılı değil | Life-cycle data | BL-1.0'ın yeniden okunması | Kapalı |
 | PR-036 | Kapatılıp hemen yeniden açılan motor tutuşuyor, ama 10 s sonra durduruluyor | Functional | BL-1.1'in yeniden okunması (REV-14) | Kapalı |
+| PR-037 | Kampanya, sağlam motorda pilotun kullanımını denemiyor | Life-cycle data | PR-036'nın nedeninin incelenmesi (REV-16) | Kapalı |
 
 | Sınıf | Toplam | Açık |
 |---|---|---|
@@ -356,3 +357,11 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 - **Etki analizi (DTF1-TRACE):** SYS-06 → HLR-MOD-003 → LLR-MODE-003 → `modeUpdate` → TC-MODE-003, TC-HLR-021. Sınıfı *Functional*: motor her durumda güvenle durdurulur ve pilot yeniden deneyebilir, ama uçuşta yanlışlıkla kapatılan motorun geri gelmesi gecikir.
 - **Çözüm (ec9db5d):** Çalıştırma, ITT en çok 250 °C ve N2 en çok %50 olunca başlar; o ana kadar mod OFF kalır. Pilotun başka bir işlemi gerekmez. Yeni durum, süre ya da durdurma nedeni eklenmedi. Sınırların dayanağı DTF1-SDD 5.4'tedir.
 - **Doğrulama:** Yeni test TC-LOOP-031, 61 durumun hepsinde motorun 20 s içinde rölantiye geldiğini gösterir. BL-1.1'in koduyla 61 durumun 23'ünde çalıştırma kesilir, üçünde de starter %50'nin üzerinde devreye girer. Bütün doğrulama, eklenen hatalarla birlikte yeniden koşuldu.
+
+### PR-037 Kampanya, sağlam motorda pilotun kullanımını denemiyor
+
+- **Etkilenen veri:** `test/analysis/fault_campaign.c`, DTF1-SVP bölüm 4, DTF1-SYS (ASM-16) (400c24d, BL-1.2).
+- **Belirti:** Kampanyanın her koşusunda bir arıza vardı ve ana anahtar yalnızca bir kez açılıyordu. PR-036'daki durum bu yüzden hiç denenmedi.
+- **Neden:** Kampanya arıza gereksinimleri için yazılmıştı. Arızasız kullanımın seçilmiş testlerle yeterince denendiği düşünülmüştü.
+- **Çözüm (PR-037'nin işlemesi):** Kampanyaya `pilot` bölümü eklendi: gürültülü algılayıcılarla 112 saat, 10 000 çalıştırma; gaz kolu ve ana anahtar rastgele kullanılır. Bölüm hazırlanırken görüldü: kol uçtan uca 0,28 s'den kısa sürede itilirse iki kanalın örnekleri arasındaki bir çevrimlik fark 3 dereceyi aşar ve uyuşmazlık bildirilir. Kontrol bundan etkilenmez. ASM-16 artık kolun hızını da sınırlar.
+- **Doğrulama:** Yeni bölümde başarısızlık yok. BL-1.1'in koduyla 10 000 çalıştırmanın 730'u kesilir. Kaynak kod ve kitaplık değişmedi.
