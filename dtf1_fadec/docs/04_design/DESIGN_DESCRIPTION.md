@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-SDD | 1.4 | 2026-12-30 | 11.10 | CC1 |
+| DTF1-SDD | 1.5 | 2026-12-30 | 11.10 | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -336,6 +336,7 @@ Sistem güvenlik süreci bu gereksinimlerin arıza durumlarına etkisini değerl
 15. 5 s'lik hızlanma süresi (HLR-FUE-006) anma motoru için gösterildi. Tepkisi %30 yavaş olan bir motor bu süreyi aşabilir (5.5).
 16. Gaz kolu ölçülen aralığın (82 derece) ötesine itilirse iki motorun itkisi birden rölantiye doğru iner. Kol aralığa döndükten 3 – 5 s sonra itki kendiliğinden geri gelir (`reports/campaign.txt`). ASM-16 bunu dışlar.
 17. Yazılım yalnızca deniz seviyesi ve standart gün için yazıldı. Bu ve bulunmayan diğer işlevler DTF1-SYS bölüm 1.1'dedir.
+18. Bir N1 algılayıcısı o andaki değerinde takılırsa arıza, hız değişene kadar fark edilmez. Bu sırada diğer N1 örneği de kaybolursa (çift arıza: algılayıcı, kanal ya da CCDL) kontrol takılı değeri kullanır. Değer istekten düşükse N1, N2 sınırı tutana kadar yükselir; modelde istek %72 iken N1 %102'ye, N2 %101'e çıktı. Gaz kolu rölantiye çekilince itki düşer, ana anahtar motoru kapatır. Bu durum sistem güvenlik analizinde değerlendirilmelidir (PR-021).
 
 ## 9. Kaynak bütçesi
 

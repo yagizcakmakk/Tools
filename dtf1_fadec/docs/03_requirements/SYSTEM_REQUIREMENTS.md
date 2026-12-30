@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-SYS | 1.4 | 2026-12-30 | 2.2.1, 11.9 girdisi | CC1 |
+| DTF1-SYS | 1.5 | 2026-12-30 | 2.2.1, 11.9 girdisi | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -33,7 +33,7 @@ Bu örnek, DO-178C sürecini baştan sona göstermeye yetecek işlevleri içerir
 |---|---|---|
 | İrtifa, uçuş hızı ve dış hava sıcaklığına göre düzeltme | İtki ve yakıt tabloları deniz seviyesi ve standart gün içindir | Yazılım uçuş zarfının geri kalanında kullanılamaz. Yeni girdiler, tablolar ve gereksinimler gerekir |
 | Sürekli ateşleme ve sönen motoru otomatik yakma | RUN modunda ateşleme kapalıdır. Alevi sönen motor durdurulur, pilot yeniden çalıştırır (SYS-17, SYS-18) | Buz kristali, yağmur ya da dolu iki motoru aynı anda söndürürse ikisi de durur |
-| Gaz koluna yanıt vermeyen yüksek itkiye karşı ayrı koruma | Yakıt ölçme valfi mekanik olarak açık takılırsa itkiyi yalnızca aşırı devir koruması ve ana anahtar sınırlar | Uçak düzeyinde ayrı bir koruma gerekebilir (AC 33.28-3, 6-2h(3)) |
+| Gaz koluna yanıt vermeyen yüksek itkiye karşı ayrı koruma | Yakıt ölçme valfi mekanik olarak açık takılırsa itkiyi yalnızca aşırı devir koruması ve ana anahtar sınırlar. Takılı bir N1 algılayıcısından sonra diğeri de kaybolursa itki N2 sınırına kadar çıkar (DTF1-SDD 8.2, madde 18) | Uçak düzeyinde ayrı bir koruma gerekebilir (AC 33.28-3, 6-2h(3)) |
 | Ayarlanabilir kompresör kanatçıkları, hava tahliye valfleri, türbin açıklığı kontrolü | Motorun bunlara gerek duymayan sabit geometrili bir motor olduğu kabul edildi | – |
 | İtki ters çevirici, otomatik itki, iki motorun eşlenmesi | Yok | Uçağın bu işlevleri kullanmadığı kabul edildi |
 | Çalıştırmada ikinci otomatik deneme, yakıtsız döndürme | Her çalıştırma tek denemedir | Yeni deneme için pilot ana anahtarı kapatıp açar |

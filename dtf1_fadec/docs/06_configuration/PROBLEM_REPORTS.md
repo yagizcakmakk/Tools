@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-PR | 1.5 | 2026-12-30 | 11.17 | CC2 |
+| DTF1-PR | 1.6 | 2026-12-30 | 11.17 | CC2 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -54,13 +54,14 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 | PR-038 | Uçuşta yeniden çalıştırmayı engelleyen algılayıcı arızası işletme kısıtlarında yok | Life-cycle data | Arıza ile rastgele kullanımın birlikte denenmesi (REV-17) | Kapalı |
 | PR-039 | Bir kanalda algılayıcı, sonra diğerinde yakıt valfi arızası olunca itki gaz koluna yanıt vermiyor | Significant | İki arızanın birlikte denenmesi (REV-18) | Kapalı |
 | PR-040 | Bu dokümandaki sınıf sayıları PR-036'dan beri eski | Life-cycle data | PR-039'un yazılması | Kapalı |
+| PR-041 | Takılı N1 algılayıcısından sonra diğerinin kaybı itkiyi yükseltiyor, sınırlarda yazılı değil | Life-cycle data | İki arızalı koşularda motor sınırlarının incelenmesi | Kapalı |
 
 | Sınıf | Toplam | Açık |
 |---|---|---|
 | Significant | 5 | 0 |
 | Functional | 5 | 0 |
 | Process | 9 | 5 |
-| Life-cycle data | 21 | 0 |
+| Life-cycle data | 22 | 0 |
 
 ## 2. Raporlar
 
@@ -393,3 +394,11 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 - **Neden:** Tablo elle yazılır ve hiçbir betik denetlemiyordu.
 - **Çözüm (5f84268):** Sayılar düzeltildi. `tools/release.py --check` artık DTF1-PR ve DTF1-SCMR'deki sayıları rapor listesiyle karşılaştırır.
 - **Doğrulama:** Yeni denetim, eski tabloyla başarısız olur.
+
+### PR-041 Takılı N1 algılayıcısından sonra diğerinin kaybı itkiyi yükseltiyor, sınırlarda yazılı değil
+
+- **Etkilenen veri:** DTF1-SDD bölüm 8.2, DTF1-SYS bölüm 1.1, DTF1-SAS bölüm 9.2 (7b45794, BL-1.5).
+- **Belirti:** N1 %72'de sabitken bir algılayıcı %70'te takıldı, sonra diğeri kayboldu. N1 gaz kolu oynatılmadan %102'ye çıktı. Bilinen sınırlar bunu söylemiyordu.
+- **Neden:** Donan bir algılayıcı, hız değişmedikçe sağlamından ayırt edilemez. Diğer örnek kaybolunca yazılım kalan örneği kullanır (HLR-SIG-008). REV-18 yalnızca duran motorlara bakmış, aşılan motor sınırlarını incelememişti.
+- **Çözüm (PR-041'in işlemesi):** Sınır DTF1-SDD 8.2'ye 18. madde olarak, sonucu DTF1-SYS 1.1'e, pilotun yapacağı işlem DTF1-SAS 9.2'ye yazıldı. Yazılım değiştirilmedi: iki arıza gerekir, SYS-11 yalnızca tek arızayı kapsar. Kabul edilip edilemeyeceğine sistem güvenlik analizi karar vermelidir (PR-021).
+- **Doğrulama:** Durum üç ayrı ikinci arızayla (algılayıcı, kanal, CCDL) modelde yeniden üretildi. Üçünde de N1 en çok %102, N2 en çok %101,1 oldu ve gaz kolu rölantiye çekilince itki düştü.

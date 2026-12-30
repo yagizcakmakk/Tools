@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-SQAR | 1.5 | 2026-12-30 | 11.19 | CC2 |
+| DTF1-SQAR | 1.6 | 2026-12-30 | 11.19 | CC2 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -24,6 +24,7 @@
 | KG-5 | Aynı gözden geçirme, 1.2.0'ın BL-1.3'teki verileri | 7299d92 | 7 sorunun hepsi olumlu, aynı beş konu açık | Yeni bulgu yok |
 | KG-5 | Aynı gözden geçirme, 1.2.0'ın BL-1.4'teki verileri | d374fd1 | 7 sorunun hepsi olumlu, aynı beş konu açık | Yeni bulgu yok |
 | KG-5 | Aynı gözden geçirme, 1.3.0 | 5f84268 | 7 sorunun hepsi olumlu, aynı beş konu açık | Yeni bulgu yok |
+| KG-5 | Aynı gözden geçirme, 1.3.0'ın BL-1.6'daki verileri | PR-041'in işlemesi | 7 sorunun hepsi olumlu, aynı beş konu açık | Yeni bulgu yok |
 
 Bütün denetimler 2026-12-30 tarihindedir.
 
@@ -170,3 +171,9 @@ PR-038 de yazılımı değiştirmedi. Kampanyaya bir bölüm, işletme kısıtla
 | 7 | Evet. PR-018 – PR-022 hâlâ açık, etkileri değişmedi (DTF1-SAS bölüm 9.1) |
 
 **Karar:** Sürüm 1.3.0 taban çizgisine alınabilir ve 1.2.0'ın yerini alır. Uçuş kısıtı aynıdır.
+
+### 6.7 Sürüm 1.3.0, taban çizgisi BL-1.6
+
+PR-041 yazılımı değiştirmedi. Bilinen sınırlara bir madde, işletme kısıtlarına bir satır eklendi. 41 raporun 36'sı kapalı, açık 5'i *Process* sınıfında.
+
+**Karar:** BL-1.6, BL-1.5'in yerini alır.
