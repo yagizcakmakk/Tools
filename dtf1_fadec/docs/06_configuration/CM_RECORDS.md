@@ -23,7 +23,7 @@ Bütün ögelerin listesi, sürümleri ve SHA-256 özetleri DTF1-SCI'dedir. Bu d
 | BL-1.0 | 60d545e | Teslim: bütün veriler ve kanıtlar | REV-11, KG-5 | DTF1-AS-0100, sürüm 1.0.0. Yerini BL-1.1 aldı |
 | BL-1.1 | b4586e2 | Teslim: bütün veriler ve kanıtlar | REV-12, REV-13, KG-5 | DTF1-AS-0101, sürüm 1.1.0. Yerini BL-1.2 aldı |
 | BL-1.2 | 400c24d | Teslim: bütün veriler ve kanıtlar | REV-14, REV-15, KG-5 | DTF1-AS-0102, sürüm 1.2.0. Yerini BL-1.3 aldı |
-| **BL-1.3** | Özeti taban çizgisinden sonra yazılır | Teslim: bütün veriler ve kanıtlar | REV-16, KG-5 | Yazılım BL-1.2 ile aynı: DTF1-AS-0102, sürüm 1.2.0 |
+| **BL-1.3** | 9b51aeb | Teslim: bütün veriler ve kanıtlar | REV-16, KG-5 | Yazılım BL-1.2 ile aynı: DTF1-AS-0102, sürüm 1.2.0 |
 
 Taban çizgileri Git'te işleme özetiyle tanımlıdır, ayrı etiket konmadı.
 
@@ -75,6 +75,7 @@ BL-1.0'da 33 rapor vardı, 28'i kapalıydı; BL-1.1'de 35 ve 30, BL-1.2'de 36 ve
 | 400c24d | 06:32 | BL-1.2 | – |
 | 5b02c69 | 06:35 | BL-1.2'nin kayıtları | – |
 | 7299d92 | 06:41 | Kampanyada arızasız motorun rastgele kullanımı | PR-037 |
+| 9b51aeb | 06:41 | BL-1.3 | – |
 
 ## 5. Değişiklik denetimi
 
@@ -91,7 +92,7 @@ BL-1.0'da 33 rapor vardı, 28'i kapalıydı; BL-1.1'de 35 ve 30, BL-1.2'de 36 ve
 |---|---|
 | Depo | GitHub, `yagizcakmakk/special`, dal `claude/project-thread-u07xfb`, klasör `dtf1_fadec/` |
 | İkinci kopya | Yok (PR-022) |
-| Geri alma denemesi | 400c24d (BL-1.2), GitHub'dan boş bir klasöre alındı. 96 dosyanın özeti tuttu, yeniden yapılan kitaplık teslim edilenle bayt bayt aynı çıktı, 16 doğrulama adımının hepsi geçti ve hiçbir dosyayı değiştirmedi. BL-1.0 ve BL-1.1 de aynı denemeden geçmişti; BL-1.0'dan önceki adayda (7221b80) deneme PR-033'ü bulmuştu |
+| Geri alma denemesi | 9b51aeb (BL-1.3), GitHub'dan boş bir klasöre alındı. 96 dosyanın özeti tuttu, yeniden yapılan kitaplık teslim edilenle bayt bayt aynı çıktı, hata ekleme dahil 17 doğrulama adımının hepsi geçti ve hiçbir dosyayı değiştirmedi. BL-1.0, BL-1.1 ve BL-1.2 de hata ekleme dışında aynı denemeden geçmişti; BL-1.0'dan önceki adayda (7221b80) deneme PR-033'ü bulmuştu |
 | Teslim edilen dosya | `delivery/libdtf1_as.a`, özeti DTF1-SCI bölüm 2'de |
 
 ## 7. Yükleme denetimi
