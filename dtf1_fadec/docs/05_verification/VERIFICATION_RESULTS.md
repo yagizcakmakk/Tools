@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-SVR | 1.1 | 2026-12-30 | 11.14 | CC2 |
+| DTF1-SVR | 1.2 | 2026-12-30 | 11.14 | CC2 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -12,7 +12,7 @@
 
 | Öge | Değer |
 |---|---|
-| Parça numarası | DTF1-AS-0101, sürüm 1.1.0 |
+| Parça numarası | DTF1-AS-0102, sürüm 1.2.0 |
 | Nesne kodu | `delivery/libdtf1_as.a`, SHA-256 değeri DTF1-SCI bölüm 2.1'de |
 | Ortam | DTF1-SECI |
 | Yöntem | DTF1-SVP |
@@ -28,15 +28,15 @@ Bütün sonuçlar aynı sürümden, `python3 tools/verify.py --faults` ile üret
 | MISRA C:2012, iki araç | 29 bulgu, hepsi kod standardındaki 5 sapma kaydına bağlı; gerekli ve zorunlu kurallardan sapma yok | `reports/static.txt` |
 | Clang Static Analyzer, `gcc -fanalyzer` | 0 bulgu | `reports/static.txt` |
 | Karmaşıklık, uzunluk, çağrı yönü | En büyük karmaşıklık 14 (sınır 15), en derin iç içe geçme 3 (4), en uzun fonksiyon 62 satır (100). Modüller arasında çağrı döngüsü ve özyineleme yok | `reports/metrics.txt` |
-| LLR testleri | 101 test durumu, 1 056 denetim, 0 hata | `reports/tests_llr.txt` |
-| HLR testleri | 83 test durumu, 4 002 denetim, 0 hata | `reports/tests_hlr.txt` |
-| Aynı testler, teslim edilen kitaplıkla, QEMU | 184 test durumu, 0 hata, çıktı bilgisayardakiyle birebir aynı | `reports/qemu.txt` |
+| LLR testleri | 101 test durumu, 1 059 denetim, 0 hata | `reports/tests_llr.txt` |
+| HLR testleri | 84 test durumu, 4 067 denetim, 0 hata | `reports/tests_hlr.txt` |
+| Aynı testler, teslim edilen kitaplıkla, QEMU | 185 test durumu, 0 hata, çıktı bilgisayardakiyle birebir aynı | `reports/qemu.txt` |
 | Yapısal kapsama | Satır, karar ve MC/DC %100 | `reports/coverage.txt` |
 | Nesne kodu | Kaynağa bağlanamayan dallanma yok | `reports/object.txt` |
 | Derleyicinin bilinen hataları | Düzeltmeleri içeren derleyici aynı nesne kodunu üretti | `reports/compiler.txt` |
 | İki kanalın bütün durumları | 96 durum, 3 456 geçiş, sınırlar aşılmıyor | `reports/channels.txt` |
 | Arıza kampanyası | 10 000 koşu, 0 başarısızlık | `reports/campaign.txt` |
-| Eklenen hatalar | 84 arayüz hatasının hepsi, 580 küçük hatanın 556'sı bulundu; kalan 24'ü davranışı değiştirmiyor | `reports/faults.txt` |
+| Eklenen hatalar | 84 arayüz hatasının hepsi, 588 küçük hatanın 564'ü bulundu; kalan 24'ü davranışı değiştirmiyor | `reports/faults.txt` |
 | İz | Boşluk yok | DTF1-TRACE |
 
 ## 3. Analizler
@@ -45,7 +45,7 @@ Bütün sonuçlar aynı sürümden, `python3 tools/verify.py --faults` ile üret
 
 | Kaynak | Ölçülen | Sınır |
 |---|---|---|
-| Program belleği | 3 076 bayt | 16 384 bayt |
+| Program belleği | 3 116 bayt | 16 384 bayt |
 | Veri belleği (kanal başına) | 356 bayt | 1 024 bayt |
 | Yığın | 192 bayt | 1 024 bayt |
 
@@ -56,7 +56,7 @@ Kitaplık başka bir kitaplıktan fonksiyon çağırmaz, `.data` ve `.bss` böl�
 | Değer | Sonuç |
 |---|---|
 | Nesne kodundaki en uzun yol, `eecAppStep()` | 2 336 komut |
-| HLR testlerinde görülen en uzun çağrı (4,8 milyon çağrı) | 1 745 komut |
+| HLR testlerinde görülen en uzun çağrı (5,5 milyon çağrı) | 1 745 komut |
 | Tahmin: komut başına 3 çevrim, 996 MHz | 7,0 µs (sınır 50 µs) |
 
 Bu bir **tahmindir**. Komut başına çevrim varsayımı kartta ölçülmedi; HLR-GEN-003 donanım ölçümüne kadar açıktır (PR-019). Sınırı aşmak için ortalamanın komut başına 21 çevrim olması gerekir.
@@ -123,6 +123,7 @@ Kapalı çevrim testlerinde ölçülen değerler. Motor modeli hayalidir; bu de�
 | HLR-FUE-017, aralığında yanlış algılayıcıyla N1 fazlası | %1,70 | %2 |
 | HLR-CHN-010, tek algılayıcı arızasında N1 sapması | %0,063 | %1 |
 | SYS-06, çalıştırma süresi | 19,5 s | 91 s |
+| SYS-06, sıcak ya da hızlı motorda ana anahtarın açılmasından rölantiye | en çok 19,2 s, bekleme dahil | – |
 | HLR-MOD-001, asılı kalan çalıştırmada bir komutun değişme sayısı | 2 (bir açılma, bir kapanma) | 2 |
 | SYS-07, normal ve sıcak çalıştırmada en yüksek ITT | 482 °C ve 602 °C | 600 °C aşılınca kesilir |
 | SYS-09, tam açık kalan yakıt valfinde en yüksek N1 ve N2 | %107,1 ve %105,5 | %115 (ASM-12) |
@@ -140,8 +141,8 @@ Beklenen ile alınan sonuç arasında açıklanmamış fark yoktur. Geliştirme 
 
 | Testler | Araç | Satır | Karar (dal sonucu) | MC/DC koşulu |
 |---|---|---|---|---|
-| Yalnızca LLR | clang, llvm-cov | 536 / 536 | 242 / 242 | 54 / 54 |
-| Yalnızca HLR | clang, llvm-cov | 536 / 536 | 242 / 242 | 54 / 54 |
+| Yalnızca LLR | clang, llvm-cov | 536 / 536 | 246 / 246 | 56 / 56 |
+| Yalnızca HLR | clang, llvm-cov | 536 / 536 | 246 / 246 | 56 / 56 |
 | Yalnızca LLR | gcc 14, gcov | %100 | %100 | %100 |
 | Yalnızca HLR | gcc 14, gcov | %100 | %100 | %100 |
 
@@ -153,7 +154,7 @@ DTF1-SDD bölüm 4'teki 19 kontrol ve 35 veri bağlaşımının her birine en az
 
 ### 5.4 Testlerin gücü
 
-580 küçük hatanın 556'sını LLR testleri buldu. Kalan 24'ün davranışı değiştirmediği tek tek gösterildi:
+588 küçük hatanın 564'ünü LLR testleri buldu. Kalan 24'ün davranışı değiştirmediği tek tek gösterildi:
 
 | Neden | Sayı |
 |---|---|
@@ -165,8 +166,8 @@ Gerekçeler `tools/accepted_mutations.csv` dosyasındadır.
 
 ## 6. Nesne kodu (Tablo A-7, hedef 9)
 
-- 986 komutun hepsi LLR testlerinde çalıştı.
-- 118 koşullu dallanmanın hepsi iki yöne de gitti. Her biri kaynaktaki bir karara ya da döngüye bağlıdır.
+- 996 komutun hepsi LLR testlerinde çalıştı.
+- 120 koşullu dallanmanın hepsi iki yöne de gitti. Her biri kaynaktaki bir karara ya da döngüye bağlıdır.
 - `switch` tablosunun beş hedefinin hepsine gidildi.
 - 7 karşılaştırma sonucu dallanma olmadan saklanır (IT bloğu); bunlar kaynakta da karar değil atamadır.
 - Derleyicinin eklediği kitaplık çağrısı, sıfırlama döngüsü ya da denetim yoktur.
@@ -177,7 +178,7 @@ Gerekçeler `tools/accepted_mutations.csv` dosyasındadır.
 
 | Hedef | Bilgisayar | QEMU, teslim edilen kitaplık | Gerçek EEC kartı |
 |---|---|---|---|
-| A-6.1, A-6.2: HLR'ye uygunluk ve sağlamlık | 83 test durumu | 83 test durumu | Yapılmadı |
+| A-6.1, A-6.2: HLR'ye uygunluk ve sağlamlık | 84 test durumu | 84 test durumu | Yapılmadı |
 | A-6.3, A-6.4: LLR'ye uygunluk ve sağlamlık | 101 test durumu | 101 test durumu | Gerekmez |
 | A-6.5: hedefle uyum | – | Komut kümesi, FPU sonuçları, bellek, yığın | Süre, OS, kesme, önbellek: yapılmadı |
 | A-7.5 – 7: yapısal kapsama | Kaynak düzeyinde ölçüldü | Nesne kodunda komut ve dallanma ölçüldü | Gerekmez |

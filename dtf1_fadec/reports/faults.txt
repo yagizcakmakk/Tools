@@ -2,24 +2,24 @@ Interface faults: 84, found by the HLR tests: 84
 
 CC-01    eec_app.c          crash                                  signalInit(app->signals); -> (removed)
 CC-02    eec_app.c          TC-HLR-013                             overspeedInit(&app->overspeed); -> (removed)
-CC-03    eec_app.c          TC-HLR-002                             modeInit(&app->mode); -> (removed)
+CC-03    eec_app.c          TC-HLR-002 and 1 more                  modeInit(&app->mode); -> (removed)
 CC-04    eec_app.c          TC-HLR-002                             fuelInit(&app->fuel); -> (removed)
-CC-05    eec_app.c          TC-HLR-001 and 63 more             signalUpdate(app->signals, inputs->sensors, app->mode.mode == MODE_OFF, signals); -> for (uint32_t i = 0U; i < SIGNAL_COUNT; i++) { signals[i] = inputs->sensors[i][SENSOR_OWN]; }
-CC-06    eec_app.c          TC-HLR-001 and 74 more             overspeedUpdate(&app->overspeed, inputs->sensors, app->mode.mode, inputs->isOverspeedCoilOn) -> false
+CC-05    eec_app.c          TC-HLR-001 and 64 more             signalUpdate(app->signals, inputs->sensors, app->mode.mode == MODE_OFF, signals); -> for (uint32_t i = 0U; i < SIGNAL_COUNT; i++) { signals[i] = inputs->sensors[i][SENSOR_OWN]; }
+CC-06    eec_app.c          TC-HLR-001 and 75 more             overspeedUpdate(&app->overspeed, inputs->sensors, app->mode.mode, inputs->isOverspeedCoilOn) -> false
 CC-07    eec_app.c          TC-HLR-002 and 19 more             channelFindHealth(outputs->faults) -> HEALTH_GOOD
 CC-08    eec_app.c          TC-HLR-002 and 20 more             channelDecide(&app->ownData, health, app->isChannelA, inputs) -> app->isChannelA
-CC-09    eec_app.c          TC-HLR-031 and 20 more             modeTrack(&app->mode, &inputs->crossData, signals[SIGNAL_ITT].value); -> (removed)
-CC-10    eec_app.c          TC-HLR-001 and 75 more             modeUpdate(&app->mode, signals, &modeInputs); -> (void)modeInputs;
-CC-11    eec_app.c          TC-HLR-001 and 33 more             commands = modeGetCommands(app->mode.mode); -> (removed)
-CC-12    eec_app.c          TC-HLR-001 and 57 more             fuelUpdate(&app->fuel, signals, app->mode.mode); -> (removed)
+CC-09    eec_app.c          TC-HLR-031 and 19 more             modeTrack(&app->mode, &inputs->crossData, signals[SIGNAL_ITT].value); -> (removed)
+CC-10    eec_app.c          TC-HLR-001 and 77 more             modeUpdate(&app->mode, signals, &modeInputs); -> (void)modeInputs;
+CC-11    eec_app.c          TC-HLR-001 and 34 more             commands = modeGetCommands(app->mode.mode); -> (removed)
+CC-12    eec_app.c          TC-HLR-001 and 58 more             fuelUpdate(&app->fuel, signals, app->mode.mode); -> (removed)
 CC-13    eec_app.c          TC-HLR-042 and 3 more              fuelTrack(&app->fuel, signals, isFollowing ? inputs->crossData.fuelFlow : app->fuel.fuelFlow); -> (removed)
 CC-14    signal_select.c    TC-HLR-004                         isInRange(sample->value, limits->min, limits->max) -> true
 CC-14    signal_select.c    TC-HLR-006 and 3 more              isInRange(value, last - stepMax, last + stepMax) -> true
 CC-14    signal_select.c    TC-HLR-009 and 5 more              isInRange(own - cross, -limits->tolerance, limits->tolerance) -> true
-CC-15    signal_select.c    TC-HLR-001 and 81 more             faultCounterUpdate(&sensor->fault, !isAccepted); -> (removed)
+CC-15    signal_select.c    TC-HLR-001 and 82 more             faultCounterUpdate(&sensor->fault, !isAccepted); -> (removed)
 CC-15    signal_select.c    TC-HLR-012 and 4 more              faultCounterUpdate(&state->disagreement, isDifferent); -> (removed)
 CC-16    fuel_control.c     TC-HLR-001 and 42 more             interpolate(demandTable, DEMAND_POINTS, signals[SIGNAL_TLA].value) -> demandTable[0].y
-CC-16    fuel_control.c     TC-HLR-010 and 30 more             interpolate(startTable, START_POINTS, signals[SIGNAL_N2].value) -> startTable[0].y
+CC-16    fuel_control.c     TC-HLR-010 and 31 more             interpolate(startTable, START_POINTS, signals[SIGNAL_N2].value) -> startTable[0].y
 CC-16    fuel_control.c     TC-HLR-010 and 4 more              interpolate(ratioTable, RATIO_POINTS, n2) -> ratioTable[0].y
 CC-17    fuel_control.c     TC-HLR-049 and 1 more              step = minValue(step, N2_GAIN * (N2_LIMIT - n2)); -> (removed)
 CC-17    fuel_control.c     TC-HLR-049 and 1 more              step = minValue(step, ITT_GAIN * (ITT_LIMIT - signals[SIGNAL_ITT].value)); -> (removed)
@@ -33,15 +33,15 @@ DC-01    signal_select.c    TC-HLR-005 and 12 more             const float32_t o
 DC-01    signal_select.c    TC-HLR-006 and 11 more             const float32_t cross            = samples[SENSOR_CROSS].value; -> const float32_t cross = samples[SENSOR_OWN].value;
 DC-02    eec_app.c          TC-HLR-004 and 3 more              app->mode.mode == MODE_OFF, signals) -> false, signals)
 DC-02    eec_app.c          TC-HLR-006 and 5 more              app->mode.mode == MODE_OFF, signals) -> true, signals)
-DC-03    eec_app.c          TC-HLR-001 and 72 more             modeUpdate(&app->mode, signals, &modeInputs); -> signals[SIGNAL_N2] = signals[SIGNAL_N1]; modeUpdate(&app->mode, signals, &modeInputs);
+DC-03    eec_app.c          TC-HLR-001 and 74 more             modeUpdate(&app->mode, signals, &modeInputs); -> signals[SIGNAL_N2] = signals[SIGNAL_N1]; modeUpdate(&app->mode, signals, &modeInputs);
 DC-03    eec_app.c          TC-HLR-021 and 3 more              modeUpdate(&app->mode, signals, &modeInputs); -> signals[SIGNAL_ITT].isValid = true; modeUpdate(&app->mode, signals, &modeInputs);
 DC-03    eec_app.c          TC-HLR-010 and 23 more             fuelUpdate(&app->fuel, signals, app->mode.mode); -> signals[SIGNAL_N1] = signals[SIGNAL_N2]; fuelUpdate(&app->fuel, signals, app->mode.mode);
 DC-03    eec_app.c          TC-HLR-038 and 3 more              fuelUpdate(&app->fuel, signals, app->mode.mode); -> signals[SIGNAL_PS3].isValid = true; fuelUpdate(&app->fuel, signals, app->mode.mode);
 DC-03    eec_app.c          TC-HLR-039 and 1 more              fuelUpdate(&app->fuel, signals, app->mode.mode); -> signals[SIGNAL_TLA].isValid = true; fuelUpdate(&app->fuel, signals, app->mode.mode);
-DC-04    eec_app.c          TC-HLR-001 and 74 more             overspeedUpdate(&app->overspeed, inputs->sensors, app->mode.mode,  -> overspeedUpdate(&app->overspeed, inputs->sensors, MODE_RUN, 
-DC-04    eec_app.c          TC-HLR-001 and 74 more             overspeedUpdate(&app->overspeed, inputs->sensors, app->mode.mode,  -> overspeedUpdate(&app->overspeed, inputs->sensors, MODE_OFF, 
-DC-05    eec_app.c          TC-HLR-001 and 73 more             app->mode.mode, inputs->isOverspeedCoilOn) -> app->mode.mode, false)
-DC-05    eec_app.c          TC-HLR-001 and 73 more             app->mode.mode, inputs->isOverspeedCoilOn) -> app->mode.mode, true)
+DC-04    eec_app.c          TC-HLR-001 and 75 more             overspeedUpdate(&app->overspeed, inputs->sensors, app->mode.mode,  -> overspeedUpdate(&app->overspeed, inputs->sensors, MODE_RUN, 
+DC-04    eec_app.c          TC-HLR-001 and 75 more             overspeedUpdate(&app->overspeed, inputs->sensors, app->mode.mode,  -> overspeedUpdate(&app->overspeed, inputs->sensors, MODE_OFF, 
+DC-05    eec_app.c          TC-HLR-001 and 74 more             app->mode.mode, inputs->isOverspeedCoilOn) -> app->mode.mode, false)
+DC-05    eec_app.c          TC-HLR-001 and 74 more             app->mode.mode, inputs->isOverspeedCoilOn) -> app->mode.mode, true)
 DC-06    eec_app.c          TC-HLR-016 and 1 more              health == HEALTH_FAILED, isTripped, app->overspeed.isTestPassed} -> health == HEALTH_FAILED, false, app->overspeed.isTestPassed}
 DC-07    eec_app.c          TC-HLR-018                         health == HEALTH_FAILED, isTripped, app->overspeed.isTestPassed} -> health == HEALTH_FAILED, isTripped, true}
 DC-07    eec_app.c          TC-HLR-044 and 1 more              && (!app->overspeed.isTestPassed) -> && false
@@ -52,28 +52,28 @@ DC-09    eec_app.c          TC-HLR-002 and 19 more             channelFindHealth
 DC-10    eec_app.c          TC-HLR-003 and 16 more             channelDecide(&app->ownData, health,  -> channelDecide(&inputs->crossData, health, 
 DC-10    eec_app.c          TC-HLR-045 and 3 more              channelDecide(&app->ownData, health,  -> channelDecide(&app->ownData, HEALTH_GOOD, 
 DC-11    eec_app.c          TC-HLR-045 and 27 more             health, app->isChannelA, inputs) -> health, true, inputs)
-DC-11    eec_app.c          TC-HLR-001 and 76 more             health, app->isChannelA, inputs) -> health, false, inputs)
+DC-11    eec_app.c          TC-HLR-001 and 78 more             health, app->isChannelA, inputs) -> health, false, inputs)
 DC-12    channel_control.c  TC-HLR-045 and 1 more              inputs->isCrossDataValid && inputs->crossData.isReceiving; -> inputs->isCrossDataValid;
 DC-12    channel_control.c  TC-HLR-045 and 1 more              inputs->isCrossDataValid && inputs->crossData.isReceiving; -> inputs->crossData.isReceiving;
 DC-13    channel_control.c  TC-HLR-042 and 6 more              : inputs->isCrossInControl; -> : false;
 DC-13    channel_control.c  TC-HLR-045 and 7 more              : inputs->isCrossInControl; -> : true;
 DC-14    channel_control.c  TC-HLR-047                         isLinkOk ? inputs->crossData.isInControl -> isLinkOk ? inputs->isCrossInControl
 DC-14    channel_control.c  TC-HLR-003 and 19 more             (ownData->health < inputs->crossData.health) -> (ownData->health > inputs->crossData.health)
-DC-15    engine_mode.c      TC-HLR-031 and 20 more             enterMode(state, crossData->mode); -> enterMode(state, state->mode);
+DC-15    engine_mode.c      TC-HLR-031 and 18 more             enterMode(state, crossData->mode); -> enterMode(state, state->mode);
 DC-16    eec_app.c          TC-HLR-050                         &inputs->crossData, signals[SIGNAL_ITT].value); -> &inputs->crossData, 0.0F);
-DC-17    eec_app.c          TC-HLR-001 and 17 more             {inputs->isMasterOn, -> {true,
+DC-17    eec_app.c          TC-HLR-001 and 18 more             {inputs->isMasterOn, -> {true,
 DC-18    eec_app.c          TC-HLR-021                                                                  isInControl, health == HEALTH_FAILED, ->                                          true, health == HEALTH_FAILED,
 DC-19    eec_app.c          TC-HLR-028 and 1 more              isInControl, health == HEALTH_FAILED, isTripped, -> isInControl, false, isTripped,
-DC-20    eec_app.c          TC-HLR-001 and 40 more             modeGetCommands(app->mode.mode) -> modeGetCommands(MODE_RUN)
+DC-20    eec_app.c          TC-HLR-001 and 41 more             modeGetCommands(app->mode.mode) -> modeGetCommands(MODE_RUN)
 DC-20    eec_app.c          TC-HLR-001 and 7 more              modeGetCommands(app->mode.mode) -> modeGetCommands(app->ownData.mode)
 DC-21    eec_app.c          TC-HLR-001 and 7 more              fuelUpdate(&app->fuel, signals, app->mode.mode); -> fuelUpdate(&app->fuel, signals, app->ownData.mode);
 DC-22    eec_app.c          TC-HLR-042 and 3 more              isFollowing ? inputs->crossData.fuelFlow : app->fuel.fuelFlow -> app->fuel.fuelFlow
 DC-22    eec_app.c          TC-HLR-042                         isFollowing ? inputs->crossData.fuelFlow : app->fuel.fuelFlow -> inputs->crossData.fuelFlow
-DC-23    eec_app.c          TC-HLR-001 and 58 more             fuelFlow = app->fuel.fuelFlow; -> fuelFlow = 0.0F;
+DC-23    eec_app.c          TC-HLR-001 and 59 more             fuelFlow = app->fuel.fuelFlow; -> fuelFlow = 0.0F;
 DC-24    eec_app.c          TC-HLR-001 and 31 more             outputs->isFuelValveOpen = commands.isFuelValveOpen; -> outputs->isFuelValveOpen = commands.isStarterOn;
 DC-24    eec_app.c          TC-HLR-019                         outputs->isIgnitionOn    = commands.isIgnitionOn; -> outputs->isIgnitionOn = commands.isStarterOn;
-DC-24    eec_app.c          TC-HLR-019 and 29 more             outputs->isStarterOn     = commands.isStarterOn; -> outputs->isStarterOn = commands.isIgnitionOn;
-DC-25    eec_app.c          TC-HLR-001 and 74 more             outputs->isOverspeedCoilOn = isTripped; -> outputs->isOverspeedCoilOn = app->overspeed.isLatched;
+DC-24    eec_app.c          TC-HLR-019 and 30 more             outputs->isStarterOn     = commands.isStarterOn; -> outputs->isStarterOn = commands.isIgnitionOn;
+DC-25    eec_app.c          TC-HLR-001 and 75 more             outputs->isOverspeedCoilOn = isTripped; -> outputs->isOverspeedCoilOn = app->overspeed.isLatched;
 DC-26    eec_app.c          TC-HLR-002 and 15 more             app->ownData.health      = health; -> app->ownData.health = HEALTH_GOOD;
 DC-27    eec_app.c          TC-HLR-001 and 38 more             app->ownData.mode        = app->mode.mode; -> app->ownData.mode = MODE_RUN;
 DC-28    eec_app.c          TC-HLR-042                         app->ownData.fuelFlow    = app->fuel.fuelFlow; -> app->ownData.fuelFlow = fuelFlow;
@@ -93,12 +93,12 @@ eec_app.c                   81                 81                    0      0
 eec_types.h                 31                 31                    0      0
 eec_util.c                  37                 32                    5      0
 eec_util.h                   4                  4                    0      0
-engine_mode.c               91                 87                    4      0
+engine_mode.c               99                 95                    4      0
 fuel_control.c             140                139                    1      0
 overspeed.c                 67                 55                   12      0
 overspeed.h                  2                  2                    0      0
 signal_select.c            105                104                    1      0
-Total                      580                556                   24      0
+Total                      588                564                   24      0
 Changes that do not compile: 0
 
 Not found by the LLR tests:
@@ -127,19 +127,19 @@ eec_util.c:67  accepted: At the start of a section the interpolation gives the e
     const tablePoint_t *end = &table[i];
     if (x > start->x)
     if (x >= start->x)
-engine_mode.c:138  accepted: Last statement of the switch
+engine_mode.c:142  accepted: Last statement of the switch
     abortEngine(state, ABORT_BAD_MODE);
     break;
     ;
-engine_mode.c:218  accepted: The next case sets a command again that is already set
+engine_mode.c:222  accepted: The next case sets a command again that is already set
     commands.isStarterOn = true;
     break;
     ;
-engine_mode.c:222  accepted: The next case is empty
+engine_mode.c:226  accepted: The next case is empty
     commands.isFuelValveOpen = true;
     break;
     ;
-engine_mode.c:226  accepted: Last statement of the switch
+engine_mode.c:230  accepted: Last statement of the switch
     default:
     break;
     ;

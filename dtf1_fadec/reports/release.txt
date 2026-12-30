@@ -1,2 +1,8 @@
+/usr/local/bin/python3 tools/release.py --check
+exit code 1
 96 configuration items, library 272c3aba549bd9bbac6f3ed613c83548efa7e512865011d4b06f85c9507d4fcd
-Configuration index: OK
+delivery/libdtf1_as.a is out of date
+docs/06_configuration/CONFIGURATION_INDEX.md is out of date
+docs/06_configuration/SHA256SUMS is out of date
+Configuration index: out of date, run tools/release.py
+

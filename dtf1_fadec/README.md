@@ -29,8 +29,8 @@ Hayali bir iş jeti turbofanının (yaklaşık 10 kN itki) iki kanallı motor ko
 | `docs/07_quality` | Kalite güvence kayıtları (SQAR) |
 | `docs/08_certification` | Başarım özeti (SAS), uyum matrisi, araç yeterliliği |
 | `docs/research` | Araştırma raporu: yönetmelikler, gerçek FADEC'ler, kazalar ve bunlardan çıkan kararlar |
-| `source` | Uçuş kodu: 7 modül, 856 satır |
-| `test` | 184 test durumu, motor modeli, analiz programları |
+| `source` | Uçuş kodu: 7 modül, 858 satır |
+| `test` | 185 test durumu, motor modeli, analiz programları |
 | `tools` | Yapım, doğrulama, iz ve sürüm betikleri |
 | `reports` | Betiklerin yazdığı sonuçlar |
 | `delivery` | Teslim edilen kitaplık |
@@ -41,7 +41,7 @@ Ubuntu 24.04 gerekir, Windows'ta WSL yeterlidir. Kurulacak paketler [SECI bölü
 
 ```sh
 python3 tools/verify.py            # yapım ve bütün doğrulama, yaklaşık 1 dakika
-python3 tools/verify.py --faults   # ayrıca 664 hata eklenir, yaklaşık 2 dakika daha
+python3 tools/verify.py --faults   # ayrıca 672 hata eklenir, yaklaşık 2 dakika daha
 python3 tools/verify.py tests      # tek bir adım
 ```
 

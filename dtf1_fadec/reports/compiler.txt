@@ -6,7 +6,7 @@ Object                 code  constants  relocations
 channel_control.o       140          0            0  same
 eec_app.o               672          0           14  same
 eec_util.o              252          0            0  same
-engine_mode.o           496         48            4  same
+engine_mode.o           536         48            4  same
 fuel_control.o          428         96           15  same
 overspeed.o             284         40            1  same
 signal_select.o         520        100            9  same

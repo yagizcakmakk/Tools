@@ -80,6 +80,19 @@ static void TC_MODE_003(void)
     signals[SIGNAL_ITT].isValid = false;
     run(10U);
     CHECK((state.mode == MODE_OFF) && (state.abortReason == ABORT_HUNG));
+    signals[SIGNAL_ITT].isValid = true;
+    signals[SIGNAL_ITT].value   = ABOVE(250.0F);
+    signals[SIGNAL_N2].value    = 50.0F;
+    run(10U);
+    CHECK(state.mode == MODE_OFF);
+    signals[SIGNAL_ITT].value = 250.0F;
+    signals[SIGNAL_N2].value  = ABOVE(50.0F);
+    run(10U);
+    CHECK((state.mode == MODE_OFF) && (state.abortReason == ABORT_HUNG));
+    /* Both at their limits */
+    signals[SIGNAL_N2].value = 50.0F;
+    run(1U);
+    CHECK((state.mode == MODE_TEST) && (state.abortReason == ABORT_NONE));
 }
 
 static void TC_MODE_004(void)

@@ -1,4 +1,4 @@
-Her numara (SYS, ASM, HLR, LLR, TC) tektir                                              381  OK
+Her numara (SYS, ASM, HLR, LLR, TC) tektir                                              382  OK
 Her HLR ve LLR'nin türü ve doğrulama yöntemi standartta tanımlı                         157  OK
 Her SYS en az bir HLR'ye iner                                                            23  OK
 Her HLR'nin izi var olan bir SYS'yi gösterir                                             75  OK
@@ -7,21 +7,21 @@ Her HLR en az bir LLR'ye iner ya da SDD bölüm 10'da mimariyle karşılanır   
 Her LLR var olan bir HLR'yi gösterir ya da türetilmiştir                                 82  OK
 Türetilmiş LLR'lerin gerekçesi yazılı                                                     0  OK
 LLR başlığı, numarası ve modülü birbirini tutar, numaralar atlamaz                       82  OK
-LLR metnindeki her kod adı kaynak kodda var (DES-STD-44)                                261  OK
+LLR metnindeki her kod adı kaynak kodda var (DES-STD-44)                                263  OK
 Her LLR kendi modülünün kodunda etiketli                                                 82  OK
 Koddaki her etiket var olan bir LLR'dir                                                 104  OK
 Her fonksiyonda en az bir LLR etiketi var, fonksiyon dışında etiket yok                  35  OK
 Yöntemi Test olan her HLR'nin HLR testi var                                              73  OK
 Yöntemi Test olan her LLR'nin LLR testi var                                              82  OK
 Sağlamlık gereksinimi olan her LLR'nin R türünde testi var                               17  OK
-Her test durumu kendi düzeyinde var olan bir gereksinimi gösterir                       184  OK
-Her test durumunun prosedürü (test fonksiyonu) var ve çağrılıyor                        184  OK
-Her test fonksiyonu SVCP'de tanımlı                                                     184  OK
-Her test durumunun sonucu PASS                                                          184  OK
-SVCP'de olmayan sonuç yok                                                               184  OK
+Her test durumu kendi düzeyinde var olan bir gereksinimi gösterir                       185  OK
+Her test durumunun prosedürü (test fonksiyonu) var ve çağrılıyor                        185  OK
+Her test fonksiyonu SVCP'de tanımlı                                                     185  OK
+Her test durumunun sonucu PASS                                                          185  OK
+SVCP'de olmayan sonuç yok                                                               185  OK
 SDD bölüm 4'teki her bağlaşım için arayüz hatası denenmiş                                54  OK
 Dokümanlarda adı geçen her doküman var                                                   32  OK
-Adı geçen her problem raporu DTF1-PR'de var                                              35  OK
+Adı geçen her problem raporu DTF1-PR'de var                                              36  OK
 Dokümanlarda adı geçen her dosya var                                                     91  OK
 
 25 checks, 0 with gaps

@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-SRD | 1.1 | 2026-12-30 | 11.9 | CC1 |
+| DTF1-SRD | 1.2 | 2026-12-30 | 11.9 | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -90,7 +90,7 @@ Aynı çevrimde birden çok koşul gerçekleşirse öncelik sırası: HLR-MOD-00
 |---|---|---|---|---|---|---|
 | HLR-MOD-001 | Yazılım, kontroldeyken motorun moduna göre Tablo M-1'deki komutları verecektir. | Functional, Safety | H | SYS-06 | Test | |
 | HLR-MOD-002 | Ana anahtar kapalıyken mod, önceki mod ne olursa olsun aynı çevrimde OFF olacaktır. | Functional, Safety | H | SYS-08 | Test | |
-| HLR-MOD-003 | OFF modunda ana anahtar açık, kanal kontrolde ve ITT kaybolmamış ise mod TEST olacak ve önceki durdurma nedeni silinecektir. | Functional | H | SYS-06, SYS-10 | Test | |
+| HLR-MOD-003 | OFF modunda ana anahtar açık, kanal kontrolde, ITT kaybolmamış ve en çok 250 °C, N2 de en çok %50 ise mod TEST olacak ve önceki durdurma nedeni silinecektir. | Functional | H | SYS-06, SYS-10 | Test | |
 | HLR-MOD-004 | TEST modu 0,5 s (50 çevrim) sürecektir. Sonunda bu kanalın koruma sınaması başarılıysa mod CRANK, değilse ABORT (neden 1, sınama başarısız) olacaktır. | Functional, Safety | H | SYS-10 | Test | |
 | HLR-MOD-005 | CRANK modunda N2 en az %20 olduğunda mod LIGHT olacaktır. Bu 20 s (2000 çevrim) içinde olmazsa mod ABORT (neden 2, dönmedi) olacaktır. | Functional | H | SYS-06, SYS-07 | Test | |
 | HLR-MOD-006 | LIGHT modunda ITT, yakıtın açıldığı andaki değerinden en az 50 °C yükseldiğinde mod ACCEL olacaktır. Bu 10 s (1000 çevrim) içinde olmazsa mod ABORT (neden 3, alev yok) olacaktır. | Functional, Safety | H | SYS-06, SYS-07 | Test | |

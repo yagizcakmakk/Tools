@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-PR | 1.1 | 2026-12-30 | 11.17 | CC2 |
+| DTF1-PR | 1.2 | 2026-12-30 | 11.17 | CC2 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -49,6 +49,7 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 | PR-033 | Taban çizgisi adayında DTF1-TRACE'in bir sayısı eski | Life-cycle data | Geri alma denemesi | Kapalı |
 | PR-034 | N2 %45 çevresinde asılı kalan çalıştırmada starter sürekli açılıp kapanıyor | Functional | BL-1.0'ın yeniden okunması | Kapalı |
 | PR-035 | Örnekte bulunmayan motor kontrol işlevleri yazılı değil | Life-cycle data | BL-1.0'ın yeniden okunması | Kapalı |
+| PR-036 | Kapatılıp hemen yeniden açılan motor tutuşuyor, ama 10 s sonra durduruluyor | Functional | BL-1.1'in yeniden okunması (REV-14) | Kapalı |
 
 | Sınıf | Toplam | Açık |
 |---|---|---|
@@ -346,3 +347,12 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 - **Neden:** Kapsam yalnızca var olan işlevlerle anlatılmıştı.
 - **Çözüm (5f16df7):** DTF1-SYS bölüm 1.1 eksik işlevleri ve sonuçlarını listeler. DTF1-PSAC, DTF1-SDD ve DTF1-SAS oraya bağlanır.
 - **Doğrulama:** Liste, CFM56-5A'nın eğitim dokümanındaki işlevlerle, AC 33.28-3 ile ve Beechjet 400A olayıyla karşılaştırıldı (DTF1-RES bölüm 3 ve 4).
+
+### PR-036 Kapatılıp hemen yeniden açılan motor tutuşuyor, ama 10 s sonra durduruluyor
+
+- **Etkilenen veri:** DTF1-SYS (SYS-06, ASM-17), HLR-MOD-003, LLR-MODE-003, DTF1-SDD, `modeUpdate`, TC-MODE-003, TC-HLR-021 (b4586e2, BL-1.1).
+- **Belirti:** Pilot çalışan motoru yanlışlıkla kapatıp hemen yeniden açarsa motor tutuşur, ama 10 s sonra "alev yok" nedeniyle durdurulur. Yüksek itkide ise çalıştırma "sıcak çalıştırma" nedeniyle hemen kesilir. Motor modelinde bu, anahtar rölantide 0,5 s'ye, kalkış itkisinde 2 s'ye kadar kapalı kalınca oldu. Starter de %73'le dönen çekirdeğe devreye girdi. Çalıştırma yarıda kesilip hemen yeniden başlatılırsa ya da iki kanal aynı anda yeniden başlarsa sonuç aynıdır.
+- **Neden:** Alev, ITT'nin yakıt açıldığı andaki değerinden 50 °C yükselmesiyle anlaşılır (HLR-MOD-006). Sıcak motorda ITT, yakıt tutuştuktan sonra da düşer. Bütün çalıştırma testleri soğuk ve yavaş motorla başlıyordu; gereksinimler bunu ne istiyor ne de varsayım olarak yazıyordu. DTF1-SDD 8.2'deki 13. sınır durumun yalnızca 600 °C'nin üzerindeki kısmını anlatıyordu.
+- **Etki analizi (DTF1-TRACE):** SYS-06 → HLR-MOD-003 → LLR-MODE-003 → `modeUpdate` → TC-MODE-003, TC-HLR-021. Sınıfı *Functional*: motor her durumda güvenle durdurulur ve pilot yeniden deneyebilir, ama uçuşta yanlışlıkla kapatılan motorun geri gelmesi gecikir.
+- **Çözüm (PR-036'nın işlemesi):** Çalıştırma, ITT en çok 250 °C ve N2 en çok %50 olunca başlar; o ana kadar mod OFF kalır. Pilotun başka bir işlemi gerekmez. Yeni durum, süre ya da durdurma nedeni eklenmedi. Sınırların dayanağı DTF1-SDD 5.4'tedir.
+- **Doğrulama:** Yeni test TC-LOOP-031, 61 durumun hepsinde motorun 20 s içinde rölantiye geldiğini gösterir. BL-1.1'in koduyla 61 durumun 23'ünde çalıştırma kesilir, üçünde de starter %50'nin üzerinde devreye girer. Bütün doğrulama, eklenen hatalarla birlikte yeniden koşuldu.

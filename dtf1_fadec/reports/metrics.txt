@@ -16,7 +16,7 @@ engine_mode.c        abortEngine                   1        0      5
 engine_mode.c        runStartPhase                 5        1     23
 engine_mode.c        runMode                       8        2     38
 engine_mode.c        modeInit                      1        0      6
-engine_mode.c        modeUpdate                    9        2     37
+engine_mode.c        modeUpdate                   11        2     37
 engine_mode.c        modeTrack                     2        1     11
 engine_mode.c        modeGetCommands               5        1     27
 fuel_control.c       calculateDemand               3        1     16
@@ -37,7 +37,7 @@ signal_select.c      signalUpdate                  2        1      7
 
 Limits: complexity 15, nesting 4, 100 lines (CODE-STD-32), 160 characters in a line (CODE-STD-10)
 Longest line: 156 characters
-Lines of code without comments and empty lines, headers included: 856
+Lines of code without comments and empty lines, headers included: 858
 
 Calls between the modules (DES-STD-111):
   channel_control  -> none

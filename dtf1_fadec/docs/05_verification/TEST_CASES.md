@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-SVCP | 1.1 | 2026-12-30 | 11.13 | CC1 |
+| DTF1-SVCP | 1.2 | 2026-12-30 | 11.13 | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -93,7 +93,7 @@ Başlangıç: istenen mod, hiçbir geçiş koşulu sağlanmıyor, yakıt açıl�
 |---|---|---|---|---|
 | TC-MODE-001 | LLR-MODE-001 | N | Bellek doldurulur, `modeInit` | OFF, neden yok, sayaç 0, ITT 0 |
 | TC-MODE-002 | LLR-MODE-002 | N | Yedi modun her birinde ana anahtar kapalı | OFF, neden değişmez |
-| TC-MODE-003 | LLR-MODE-003 | N | OFF'ta üç koşul da var; koşulların her biri tek tek yok | Üçü varken TEST ve neden silinir; biri eksikken OFF |
+| TC-MODE-003 | LLR-MODE-003 | N | OFF'ta beş koşul da var; her biri tek tek yok; ITT 250 ve bir üstü, N2 50 ve bir üstü | Beşi varken TEST ve neden silinir; biri eksikken OFF |
 | TC-MODE-004 | LLR-MODE-006 | N | TEST'te sınama ilk çevrimden itibaren başarılı; 49 ve 50 çevrim | 49'da TEST, 50'de CRANK |
 | TC-MODE-005 | LLR-MODE-006, LLR-MODE-011 | N | TEST'te sınama başarısız; 49 ve 50 çevrim | 49'da TEST, 50'de ABORT (sınama) |
 | TC-MODE-006 | LLR-MODE-007 | N | CRANK'te N2 20'nin bir altı, sonra 20; ITT 150, sonra 140 | Altında CRANK; 20'de LIGHT, saklanan ITT 140 |
@@ -213,7 +213,7 @@ Her testte bobin akımı, aksi yazılmadıkça komutu bir çevrim sonra izler. Y
 | TC-HLR-018 | HLR-OSP-006, HLR-MOD-004 | R | Bobin akımı hiç yok; yalnızca komuttan önce var; sürekli var | Üçünde de 50. çevrimde ABORT (sınama başarısız), komutlar kapalı |
 | TC-HLR-019 | HLR-MOD-001 | N | Yedi mod; ACCEL'de ayrıca N2 58'in bir altı | Tablo M-1'deki valf, ateşleme ve starter komutları; ateşleme ve starter RUN moduna kadar açık |
 | TC-HLR-020 | HLR-MOD-002 | N | OFF dışındaki altı modun her birinde ana anahtar kapatılır | 1 çevrimde OFF, komutlar kapalı |
-| TC-HLR-021 | HLR-MOD-003 | N | Kapalı; anahtar kapalı; ITT kayıp (kanal kontrolde); kanal kontrolde değil; her biri 100 çevrim | Mod OFF kalır |
+| TC-HLR-021 | HLR-MOD-003 | N | Kapalı; anahtar kapalı; ITT kayıp (kanal kontrolde); kanal kontrolde değil; ITT 250'nin bir üstü; N2 50'nin bir üstü; her biri 100 çevrim. Sonra ITT 250, N2 50 | Mod OFF kalır; sınır değerlerinde TEST |
 | TC-HLR-022 | HLR-MOD-005 | N | CRANK'te N2 20'nin bir altı, 20; 1999 ve 2000 çevrim | Altında CRANK, 20'de LIGHT; 2000. çevrimde ABORT (dönmedi) |
 | TC-HLR-023 | HLR-MOD-006 | N | LIGHT'ta ITT artışı 49,9 ve 50 (15 °C'den ve 300 °C'den); 999 ve 1000 çevrim | 50'de ACCEL; 1000. çevrimde ABORT (alev yok), komutlar kapalı |
 | TC-HLR-024 | HLR-MOD-007 | N | ACCEL'de N2 58'in bir altı, 58; 5999 ve 6000 çevrim | 58'de RUN; 6000. çevrimde ABORT (asılı kaldı), komutlar kapalı |
@@ -283,6 +283,7 @@ Her testte bobin akımı, aksi yazılmadıkça komutu bir çevrim sonra izler. Y
 | TC-LOOP-028 | HLR-SIG-010, HLR-FUE-014, HLR-FUE-017 | N | Bir PS3 algılayıcısı rölanti değerinde takılı; kalkış isteği; iki kanal için de | %98'e ≤ 30 s; oran sınırın ≤ 1,02 katı |
 | TC-LOOP-029 | HLR-FUE-005 | R | ASM-15'teki gürültünün iki katı; rölanti, seyir, kalkış, 30 s | Arıza yok, kanal değişmez, N1 hatası ≤ %0,5 |
 | TC-LOOP-030 | HLR-MOD-001, HLR-MOD-007 | R | Motor ACCEL modunda 1,6 – 3,0 %/s'lik ek bir frenle asılı kalır (8 koşu) | ABORT (asılı kaldı); her aç/kapa komutu bir kez açılır, bir kez kapanır |
+| TC-LOOP-031 | HLR-MOD-003, HLR-MOD-006 | R | Ana anahtar 10 ms – 10 s kapatılıp açılır: beş gaz kolu açısında çalışan motorda (35 koşu), çalıştırmanın üç anında (21 koşu). Çalışan motorda iki kanal aynı anda yeniden başlar (5 koşu) | 25 s içinde RUN, ABORT yok; starter N2 > %50 iken devreye girmez |
 
 ## 5. Analizle doğrulanan gereksinimler
 
@@ -315,6 +316,8 @@ SVP 5.4'e göre bir testin beklenen sonucu yalnızca gereksinim değiştiğinde 
 | TC-MODE-019, TC-APP-001, TC-APP-006, TC-LOOP-018 | Yedek kanalın bildirdiği durdurma nedeni de denetlenir | LLR-MODE-015, LLR-APP-001, LLR-APP-011 değişti (PR-016) |
 | TC-MODE-020, TC-HLR-019 | Starter ve ateşleme %45'te değil, RUN modunda kapanır | Tablo M-1 ve LLR-MODE-017 değişti (PR-034) |
 | TC-LOOP-030 | Yeni | Tablo M-1 değişti (PR-034) |
+| TC-MODE-003, TC-HLR-021 | ITT ve N2 sınırları da denenir | HLR-MOD-003 ve LLR-MODE-003 değişti (PR-036) |
+| TC-LOOP-031 | Yeni | HLR-MOD-003 değişti (PR-036) |
 
 Eksik ya da zayıf bulunan ve güçlendirilen testler (gereksinim aynı kaldı, denetim eklendi):
 

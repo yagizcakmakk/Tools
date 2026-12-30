@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-SYS | 1.1 | 2026-12-30 | 2.2.1, 11.9 girdisi | CC1 |
+| DTF1-SYS | 1.2 | 2026-12-30 | 2.2.1, 11.9 girdisi | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -67,7 +67,7 @@ AMC 20-3B'den alınan hedefler: LOTC oranı en çok 1/100 000 uçuş saati; elek
 | SYS-03 | Kontrol sistemi N2 ve ITT değerlerini bölüm 1'deki kararlı ve geçici sınırların içinde tutacaktır. | E | FC-1, FC-5 | CS-E 50 |
 | SYS-04 | Çalışan motorda yakıt debisinin PS3'e oranı, kompresör pompajını (surge) ve alev sönmesini önleyen sınırlar içinde kalacaktır. | E | FC-3 | 14 CFR 33.28(c), NASA C-MAPSS40k |
 | SYS-05 | Motor çalışırken yakıt debisi 50 – 600 kg/h aralığında kalacaktır. | E | FC-3, FC-4 | CS-E 50 |
-| SYS-06 | Ana anahtar açıldığında motor, pilotun başka bir işlemi olmadan rölantiye kadar çalıştırılacak ya da 91 s içinde çalıştırmadan vazgeçilecektir. Bu sırada kontrol diğer kanala geçerse süre en çok 60 s uzar. | H | | HF120 |
+| SYS-06 | Ana anahtar açıldığında motor, pilotun başka bir işlemi olmadan rölantiye kadar çalıştırılacak ya da 91 s içinde çalıştırmadan vazgeçilecektir. Bu sırada kontrol diğer kanala geçerse süre en çok 60 s uzar. Motor henüz sıcak ya da hızlıysa çalıştırma, ITT en çok 250 °C ve N2 en çok %50 olunca başlayacak, süre o andan sayılacaktır. | H | | HF120 |
 | SYS-07 | Alev alma olmaması, sıcak çalıştırma ve asılı kalma (hung start) durumlarında çalıştırma otomatik olarak kesilecektir. | E | FC-5 | HF120 |
 | SYS-08 | Ana anahtar kapatıldığında yakıt, motorun her durumunda, en geç 50 ms içinde kesilecektir. | E | FC-4 | CS-E 510(g) |
 | SYS-09 | N1 %107'yi ya da N2 %106'yı aştığında yakıt, normal kontrolden bağımsız bir koruma tarafından en geç 50 ms içinde kesilecektir. Tek bir hız algılayıcısının yanlış yüksek değeri çalışan motoru durdurmayacak, sinyali kesilmiş bir algılayıcı korumayı engellemeyecektir. | E | FC-1 | AMC 20-3B |
@@ -140,7 +140,7 @@ Yazılımın doğruluğu bu maddelere dayanır. Gerçek projede her biri OS'in y
 | ASM-14 | FPU IEEE 754 kurallarıyla, en yakına yuvarlama kipinde çalışır, kesme (trap) üretmez. | OS |
 | ASM-15 | Sağlam bir algılayıcının örneğindeki gürültü en çok şu kadardır: N1 ve N2 okunan değerin ±%0,1'i, ITT ±2 °C, PS3 ±5 kPa, TLA ±0,05 derece. | Donanım, OS |
 | ASM-16 | Gaz kolunun mekanik durdurucuları, pilotun uygulayabileceği en büyük kuvvette de ölçülen açıyı -2 ile 82 derece arasında tutar. | Uçak |
-| ASM-17 | Starter, çalıştırma bitene kadar (N2 %58) devrede kalabilir. Kesintisiz 90 s, çalıştırma sırasında kontrol diğer kanala geçerse 150 s çalışmaya dayanır. Ateşleme aynı süre açık kalabilir. | Donanım |
+| ASM-17 | Starter, N2 en çok %50 iken devreye girebilir ve çalıştırma bitene kadar (N2 %58) devrede kalabilir. Kesintisiz 90 s, çalıştırma sırasında kontrol diğer kanala geçerse 150 s çalışmaya dayanır. Ateşleme aynı süre açık kalabilir. | Donanım |
 
 ## 6. Yazılımdan sisteme geri bildirim
 

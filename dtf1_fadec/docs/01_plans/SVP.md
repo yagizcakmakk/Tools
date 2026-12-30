@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-SVP | 1.1 | 2026-12-30 | 11.3 | CC1 |
+| DTF1-SVP | 1.2 | 2026-12-30 | 11.3 | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -155,6 +155,7 @@ Hepsini tek komut yapar: `python3 tools/verify.py`.
 5. Hedef işlemciyle uyumlu mu (süre, bellek, sayı biçimi)?
 6. DTF1-STD-REQ kurallarına uyuyor mu?
 7. Algoritmalar doğru ve kararlı mı (sıfıra bölme, taşma, NaN)?
+8. İşlev, hangi durumdan başlarsa başlasın doğru mu: sıcak ya da dönen motor, eşikte bekleyen değer, yarıda kalan önceki işlem (PR-034, PR-036)?
 
 ### KL-3 Mimari ve LLR (Tablo A-4)
 

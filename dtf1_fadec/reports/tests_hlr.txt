@@ -18,7 +18,7 @@ PASS      6 TC-HLR-017
 PASS      6 TC-HLR-018
 PASS     15 TC-HLR-019
 PASS     12 TC-HLR-020
-PASS      6 TC-HLR-021
+PASS     10 TC-HLR-021
 PASS      7 TC-HLR-022
 PASS      9 TC-HLR-023
 PASS      7 TC-HLR-024
@@ -116,4 +116,6 @@ PASS      8 TC-LOOP-028
   value: largest error of N1 with twice the largest sensor noise = 0.124 % N1
 PASS     10 TC-LOOP-029
 PASS     16 TC-LOOP-030
-83 test cases, 0 failed
+  value: longest time from master switch ON to RUN with a hot or fast engine = 19.230 s
+PASS     61 TC-LOOP-031
+84 test cases, 0 failed

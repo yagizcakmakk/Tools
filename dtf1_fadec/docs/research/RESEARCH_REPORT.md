@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-RES | 1.1 | 2026-12-30 | – | CC2 |
+| DTF1-RES | 1.2 | 2026-12-30 | – | CC2 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -17,7 +17,7 @@ Araştırma tasarımı dört noktada belirledi:
 1. **Motor yalnızca dört nedenle otomatik durur:** aşırı devir, alev sönmesi, motoru kontrol edebilen kanal kalmaması, motor modunun bozulması. Uçağın yerde olması bir durdurma koşulu değildir (PW1500G).
 2. **Kaybolan bir ölçüm itkiyi artırmaz.** İki hız algılayıcısı kaybolursa yakıt kesilir, gaz kolu kaybolursa motor rölantiye iner. Geçici bozulan sinyal kendiliğinden geri gelir (Chinook, Eclipse 500).
 3. **Uçuş kodunun dışında motor verisi yoktur.** Eksik yüklenmiş bir tablo bu yüzden oluşamaz (A400M).
-4. **Kod kısa tutuldu:** 856 satır, 7 modül. Seviye A'da maliyetin en az yarısı doğrulamadır; en ucuz satır, yazılmayan satırdır.
+4. **Kod kısa tutuldu:** 858 satır, 7 modül. Seviye A'da maliyetin en az yarısı doğrulamadır; en ucuz satır, yazılmayan satırdır.
 
 Araştırma bir sınırı da gösterdi: gerçek bir motor kontrolü çok daha fazla işlev taşır. DTF-1 yalnızca deniz seviyesi için yazıldı; eksik işlevler DTF1-SYS bölüm 1.1'dedir.
 
@@ -44,12 +44,12 @@ DTF-1'in itki sınıfı ve sınır değerleri Honda HF120'ye, kontrol yapısı N
 | Proje | Öğrenilen | DTF-1'deki karar |
 |---|---|---|
 | [Honda HF120](https://global.honda/en/technical-review/PDF/026-2/026-2_37e.pdf) | Kanallar arası veri hattı olan iki kanal, V modeli, DO-178B. Gereksinimlerin tamamı testle kapsanmış, motorsuz test düzeneğindeki testlerin %90'ı otomatik, arıza enjeksiyonu yapılmış | Aynı mimari ve yaşam döngüsü. Bütün testler betikle koşar, arıza enjeksiyonu HLR testlerinin parçasıdır |
-| [HF120 tip sertifikası](https://www.easa.europa.eu/en/downloads/20724/en) | Kalkış itkisi 932 daN, N2 en çok %100,9, ITT kalkışta 860 °C, iki dakikalık geçişte 885 °C. İşletim yazılımı ile uygulama yazılımı ayrı parça numarası taşır | Aynı büyüklükte sınırlar (SYS bölüm 1). Teslim edilen ürün yalnızca uygulama yazılımıdır (DTF1-AS-0101) |
+| [HF120 tip sertifikası](https://www.easa.europa.eu/en/downloads/20724/en) | Kalkış itkisi 932 daN, N2 en çok %100,9, ITT kalkışta 860 °C, iki dakikalık geçişte 885 °C. İşletim yazılımı ile uygulama yazılımı ayrı parça numarası taşır | Aynı büyüklükte sınırlar (SYS bölüm 1). Teslim edilen ürün yalnızca uygulama yazılımıdır (DTF1-AS-0102) |
 | [NASA C-MAPSS40k](https://ntrs.nasa.gov/api/citations/20100037768/downloads/20100037768.pdf) | En küçük/en büyük seçimli PI kontrol, yakıt/basınç oranı sınırı, integral birikmesine karşı önlem, 15 ms çevrim, 4,07 s hızlanma | Tek integratörlü en küçük/en büyük seçim (HLR-FUE-012, LLR-FUEL-008 – 010), 10 ms çevrim |
 | [RM12 denemesi](https://www.cse.chalmers.se/~johan/publications/Vinter_DSN05.pdf) (Gripen'in motoru) | 5275 bit hatasının %1,6'sı kritik sonuç verdi; çoğu durum değişkenlerindeydi | Bellek hatalarını donanım yakalar (ASM-03). Yazılımda kopya bellek yoktur; tanımsız mod motoru güvenle kapatır |
 | [Hutchesson tezi](https://etheses.whiterose.ac.uk/3941/1/Stuart_Hutchesson_PhD_Thesis_-_Trusted_Product_Lines_-_Final_Verison.pdf) | Bir ürün ailesinde Seviye A kodu 300 000 satırı aşıyor, doğrulama maliyetin en az yarısı | Ölçüt en az doğrulama işi oldu: az karar, az durum, gereksinimi olmayan koruma yok |
 | [TEI-PD170](https://tuba.gov.tr/files/yayinlar/bilim-ve-dusun/TUBA-978-625-8352-16-0_ch26.pdf) | Yedekli motor kontrol sisteminin yazılımı TEI'de geliştirildi; döngüde donanım düzeneğinde, ARP 4761, ARP 4754, DO-178 ve DO-254 dikkate alınarak olgunlaştırıldı | Eksik olan adımı gösterir: DTF-1'de döngüde donanım testi yoktur (PR-019) |
-| [CFM56-5A eğitim dokümanı](https://sti.eduscol.education.fr/sites/eduscol.education.fr.sti/files/ressources/pedagogiques/11659/11659-ctc-045-engine-systems.pdf) (A320) | Çalıştırmada N2 %16'da ateşleme, %22'de yakıt açılır, %50'de starter ve ateşleme kapanır. Starter o hıza kadar her an yeniden devreye girebilir. Kontrol ayrıca kompresör hava akışını, türbin açıklığını ve ters çeviriciyi yönetir; itkiyi irtifa, Mach ve sıcaklığa göre hesaplar | Starter, çalıştırma bitene kadar (N2 %58) kesintisiz açıktır. BL-1.0'daki %45 eşiği, motor o hızda asılı kalınca starteri 60 s içinde 2 242 kez açıp kapatıyordu (PR-034). Diğer işlevler yoktur (PR-035) |
+| [CFM56-5A eğitim dokümanı](https://sti.eduscol.education.fr/sites/eduscol.education.fr.sti/files/ressources/pedagogiques/11659/11659-ctc-045-engine-systems.pdf) (A320) | Çalıştırmada N2 %16'da ateşleme, %22'de yakıt açılır, %50'de starter ve ateşleme kapanır. Starter o hıza kadar her an yeniden devreye girebilir. Kontrol ayrıca kompresör hava akışını, türbin açıklığını ve ters çeviriciyi yönetir; itkiyi irtifa, Mach ve sıcaklığa göre hesaplar | Starter en çok %50 hızda devreye girer (PR-036) ve çalıştırma bitene kadar (N2 %58) kesintisiz açıktır. BL-1.0'daki %45 eşiği, motor o hızda asılı kalınca starteri 60 s içinde 2 242 kez açıp kapatıyordu (PR-034). Diğer işlevler yoktur (PR-035) |
 
 DTF-1, bu motorlardan herhangi birinin yazılımının kopyası değildir. Alınan şeyler mimari, sınır değerlerinin büyüklüğü ve doğrulama yöntemidir; kod, gereksinim ve kazançlar baştan yazıldı.
 
@@ -80,7 +80,7 @@ Seviye A'nın [71 hedefinden 30'u](https://en.wikipedia.org/wiki/DO-178) bağım
 
 | Konu | Öğrenilen | DTF-1'deki uygulama |
 |---|---|---|
-| [Kaynağa izlenemeyen nesne kodu](https://ldra.com/wp-content/uploads/ldra/Object_Code_Verification_and_Objective_A7-9_v2.1.pdf) (Tablo A-7, hedef 9) | Kapsama kaynakta ölçülürse, derleyicinin kaynakta karşılığı olmayan kod ekleyip eklemediği ayrıca gösterilir | Dallanma yapısını değiştiren iyileştirmeler kapalıdır. 118 koşullu dallanmanın hepsi kaynaktaki bir karara bağlıdır ve testlerde iki yöne de gitti |
+| [Kaynağa izlenemeyen nesne kodu](https://ldra.com/wp-content/uploads/ldra/Object_Code_Verification_and_Objective_A7-9_v2.1.pdf) (Tablo A-7, hedef 9) | Kapsama kaynakta ölçülürse, derleyicinin kaynakta karşılığı olmayan kod ekleyip eklemediği ayrıca gösterilir | Dallanma yapısını değiştiren iyileştirmeler kapalıdır. 120 koşullu dallanmanın hepsi kaynaktaki bir karara bağlıdır ve testlerde iki yöne de gitti |
 | Derleyicinin bilinen hataları ([GCC 13](https://gcc.gnu.org/gcc-13/changes.html), [paket değişiklik kaydı](https://changelogs.ubuntu.com/changelogs/pool/main/g/gcc-13/gcc-13_13.3.0-6ubuntu2~24.04.2/changelog)) | Kullanılan sürümden sonra 2024-09-04'e kadar yaklaşık 450 hata düzeltildi, 140 kadarı bu projeyi ilgilendirebilir | Kaynak, düzeltilmiş derleyiciyle de derlendi: yedi nesne dosyasının komutları ve sabitleri birebir aynı |
 
 Kapsama %100 olsa da test zayıf olabilir. Bu projede MC/DC tamamlandıktan sonra koda küçük hatalar eklendi ve testlerin görmediği dokuz zayıf nokta bulundu (PR-012). Aynı çalışma, aşırı devir korumasının sınamasında gerçek bir tasarım eksiğini de gösterdi (PR-011).

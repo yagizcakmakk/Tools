@@ -775,6 +775,74 @@ static void TC_LOOP_030(void)
     }
 }
 
+/* Master switch OFF for the given time, then ON */
+static void switchOff(uint32_t cycles)
+{
+    sim.isMasterOn = false;
+    simulationRun(&sim, cycles);
+    sim.isMasterOn = true;
+    simulationRun(&sim, 1U);
+}
+
+/* Runs until the start has ended. Returns false if it is given up or if the starter engages above its largest speed */
+static bool isRestarted(uint32_t *longest)
+{
+    bool     isEngagedLate = false;
+    bool     wasStarterOn  = false;
+    uint32_t cycles;
+
+    for (cycles = 0U; (cycles < SECONDS(25.0F)) && (modeOf(CHANNEL_A) != MODE_RUN) && (modeOf(CHANNEL_A) != MODE_ABORT); cycles++)
+    {
+        const bool isStarterOn = sim.outputs[CHANNEL_A].isStarterOn;
+
+        isEngagedLate = isEngagedLate || (isStarterOn && !wasStarterOn && (sim.engine.n2 > 50.0F));
+        wasStarterOn  = isStarterOn;
+        simulationRun(&sim, 1U);
+    }
+    *longest = (cycles > *longest) ? cycles : *longest;
+    return (modeOf(CHANNEL_A) == MODE_RUN) && !isEngagedLate;
+}
+
+static void TC_LOOP_031(void)
+{
+    /* The engine is still hot or fast when the master switch is ON: the start waits, then it succeeds */
+    static const float32_t levers[]      = {0.0F, 20.0F, 40.0F, 60.0F, 78.0F};
+    static const uint32_t  offCycles[]   = {1U, 50U, 100U, 200U, 300U, 500U, 1000U};
+    static const uint32_t  startCycles[] = {200U, 1000U, 1700U};
+    uint32_t               longest       = 0U;
+
+    for (uint32_t i = 0U; i < COUNT_OF(levers); i++)
+    {
+        /* The running engine is switched off and on again */
+        for (uint32_t k = 0U; k < COUNT_OF(offCycles); k++)
+        {
+            (void)simulationStartEngine(&sim, levers[i]);
+            switchOff(offCycles[k]);
+            CHECK(isRestarted(&longest));
+        }
+        /* Both channels restart together */
+        (void)simulationStartEngine(&sim, levers[i]);
+        simulationResetChannel(&sim, CHANNEL_A);
+        simulationResetChannel(&sim, CHANNEL_B);
+        simulationRun(&sim, 1U);
+        CHECK(isRestarted(&longest));
+    }
+    /* A start is interrupted */
+    for (uint32_t i = 0U; i < COUNT_OF(startCycles); i++)
+    {
+        for (uint32_t k = 0U; k < COUNT_OF(offCycles); k++)
+        {
+            simulationInit(&sim);
+            simulationRun(&sim, 200U);
+            sim.isMasterOn = true;
+            simulationRun(&sim, startCycles[i]);
+            switchOff(offCycles[k]);
+            CHECK(isRestarted(&longest));
+        }
+    }
+    testReport("longest time from master switch ON to RUN with a hot or fast engine", (float32_t)longest / 100.0F, "s");
+}
+
 void testLoop(void)
 {
     static const testCase_t cases[] = {
@@ -783,7 +851,7 @@ void testLoop(void)
         CASE(TC_LOOP_013), CASE(TC_LOOP_014), CASE(TC_LOOP_015), CASE(TC_LOOP_016), CASE(TC_LOOP_017), CASE(TC_LOOP_018),
         CASE(TC_LOOP_019), CASE(TC_LOOP_020), CASE(TC_LOOP_021), CASE(TC_LOOP_022), CASE(TC_LOOP_023), CASE(TC_LOOP_024),
         CASE(TC_LOOP_025), CASE(TC_LOOP_026), CASE(TC_LOOP_027),
-        CASE(TC_LOOP_028), CASE(TC_LOOP_029), CASE(TC_LOOP_030)};
+        CASE(TC_LOOP_028), CASE(TC_LOOP_029), CASE(TC_LOOP_030), CASE(TC_LOOP_031)};
 
     testRun(cases, COUNT_OF(cases));
 }

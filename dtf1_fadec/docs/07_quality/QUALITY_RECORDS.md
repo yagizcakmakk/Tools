@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-SQAR | 1.1 | 2026-12-30 | 11.19 | CC2 |
+| DTF1-SQAR | 1.2 | 2026-12-30 | 11.19 | CC2 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -20,6 +20,7 @@
 | KG-4 | Geçiş kriterleri | Altı süreç | İki sapma | PR-001, PR-029 |
 | KG-5 | Yazılım uygunluk gözden geçirmesi, 1.0.0 | 725f46b | 7 sorunun hepsi olumlu, beş konu açık | Yeni bulgu yok |
 | KG-5 | Aynı gözden geçirme, 1.1.0 | 5f16df7 | 7 sorunun hepsi olumlu, aynı beş konu açık | Yeni bulgu yok |
+| KG-5 | Aynı gözden geçirme, 1.2.0 | PR-036'nın işlemesi | 7 sorunun hepsi olumlu, aynı beş konu açık | Yeni bulgu yok |
 
 Bütün denetimler 2026-12-30 tarihindedir.
 
@@ -124,3 +125,19 @@ PR-034 ve PR-035'ten sonra aynı yedi soru yeniden soruldu.
 | 7 | Evet. PR-018 – PR-022 hâlâ açık, etkileri değişmedi (DTF1-SAS bölüm 9.1) |
 
 **Karar:** Sürüm 1.1.0 taban çizgisine alınabilir ve 1.0.0'ın yerini alır. Uçuş kısıtı aynıdır.
+
+### 6.3 Sürüm 1.2.0
+
+PR-036'dan sonra aynı yedi soru yeniden soruldu.
+
+| No | Sonuç |
+|---|---|
+| 1 | Evet. Doküman listesi aynıdır, değişen dokümanların sürümü 1.2'dir |
+| 2 | Evet. 25 denetim, boşluk yok. Yeni test TC-LOOP-031, HLR-MOD-003 ve HLR-MOD-006'ya bağlıdır |
+| 3 | Evet. Depodan alınan ayrı bir kopyada yeniden yapıldı; SHA-256 özeti teslim edilenle aynı |
+| 4 | Evet, 185 test durumunun hepsi QEMU'da. Gerçek kartta koşmadı (PR-019) |
+| 5 | Evet. 36 raporun 31'i kapalı, açık 5'i *Process* sınıfında |
+| 6 | Evet. Yeni sapma yok. Aynı türden iki hata (PR-034, PR-036) arka arkaya bulunduğu için önleyici bir değişiklik de yapıldı: DTF1-SVP'nin KL-2 listesine 8. soru eklendi |
+| 7 | Evet. PR-018 – PR-022 hâlâ açık, etkileri değişmedi (DTF1-SAS bölüm 9.1) |
+
+**Karar:** Sürüm 1.2.0 taban çizgisine alınabilir ve 1.1.0'ın yerini alır. Uçuş kısıtı aynıdır.

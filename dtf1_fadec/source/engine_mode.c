@@ -12,6 +12,10 @@
 #define LIGHT_CYCLES_MAX (1000U)
 /** Longest acceleration to idle: 60 s */
 #define ACCEL_CYCLES_MAX (6000U)
+/** N2 up to which a start begins, %. The starter must not engage at a higher speed */
+#define N2_BEGIN_MAX (50.0F)
+/** ITT up to which a start begins, degC. The light-off cannot be seen in a hotter engine */
+#define ITT_BEGIN_MAX (250.0F)
 /** N2 that is needed for light-off, % */
 #define N2_LIGHT (20.0F)
 /** N2 at which the start is complete, starter and ignition are switched off, % */
@@ -160,7 +164,7 @@ void modeUpdate(modeState_t *state, const sample_t signals[SIGNAL_COUNT], const 
     else if (state->mode == MODE_OFF)
     {
         /* LLR-MODE-003 */
-        if (inputs->isInControl && itt->isValid)
+        if (inputs->isInControl && itt->isValid && (itt->value <= ITT_BEGIN_MAX) && (signals[SIGNAL_N2].value <= N2_BEGIN_MAX))
         {
             state->abortReason = ABORT_NONE;
             enterMode(state, MODE_TEST);

@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-SCI | 1.1 | 2026-12-30 | 11.16 | CC1 |
+| DTF1-SCI | 1.2 | 2026-12-30 | 11.16 | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -13,10 +13,10 @@
 | Öge | Değer |
 |---|---|
 | Ad | DTF-1 EEC Uygulama Yazılımı (AS) |
-| Parça numarası | DTF1-AS-0101 |
-| Sürüm | 1.1.0 |
+| Parça numarası | DTF1-AS-0102 |
+| Sürüm | 1.2.0 |
 | Yazılım seviyesi | A |
-| Taban çizgisi | BL-1.1, işleme özeti DTF1-SCMR'de |
+| Taban çizgisi | BL-1.2, işleme özeti DTF1-SCMR'de |
 | Önceden geliştirilmiş yazılım, COTS | Yok |
 | Parametre verisi (PDI) | Yok |
 | Etkisizleştirilmiş kod | Yok |

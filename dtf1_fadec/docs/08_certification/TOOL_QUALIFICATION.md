@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-TQ | 1.1 | 2026-12-30 | 12.2 | CC2 |
+| DTF1-TQ | 1.2 | 2026-12-30 | 12.2 | CC2 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -54,8 +54,8 @@ TQL-5'in özü, aracın bulması gereken hatayı bulduğunu kendi ortamında gö
 
 | Araç | Kanıt | Kayıt |
 |---|---|---|
-| Test çatısı | Kaynağa 664 hata eklendi. 640'ında en az bir test başarısız oldu, kalan 24'ünün davranışı değiştirmediği gösterildi | `reports/faults.txt` |
-| QEMU | 184 testin çıktısı, iki derleyicinin bilgisayardaki çıktısıyla birebir aynı | `reports/qemu.txt` |
+| Test çatısı | Kaynağa 672 hata eklendi. 648'inde en az bir test başarısız oldu, kalan 24'ünün davranışı değiştirmediği gösterildi | `reports/faults.txt` |
+| QEMU | 185 testin çıktısı, iki derleyicinin bilgisayardaki çıktısıyla birebir aynı | `reports/qemu.txt` |
 | Kapsama araçları | Birbirinden bağımsız iki araç aynı sonuca ulaştı. Üçüncü bir ölçüm (nesne kodu dallanmaları) aynı sonucu verdi | `reports/coverage.txt`, `reports/object.txt` |
 | `tools/object_code.py` | Geliştirme sırasında tek yönlü dallanmaları buldu (PR-010). Listedeki her satır elle denetlenebilir | `reports/object.txt` |
 | MISRA araçları | İki farklı araç, farklı bulgular; açıklanmayan her bulgu adımı durdurur | `reports/static.txt` |
@@ -70,4 +70,4 @@ DO-330'a göre her TQL-5 aracı için gerekenler:
 3. Aracın sürümünün konfigürasyon denetimi altında olması (DTF1-SECI bunu sağlar).
 4. Bağımsız kalite denetimi.
 
-Ticari araçların (kapsama, MISRA) üreticilerinden hazır nitelendirme paketi alınabilir. Proje betikleri için en küçük iş, bölüm 4'teki hata denemelerini gereksinimlerle eşleştirip test durumu olarak yazmaktır. Diğer yol, betik çıktısının bir insan tarafından denetlenmesidir; bu yazılımın boyunda (856 satır kod, 82 LLR) bu da mümkündür.
+Ticari araçların (kapsama, MISRA) üreticilerinden hazır nitelendirme paketi alınabilir. Proje betikleri için en küçük iş, bölüm 4'teki hata denemelerini gereksinimlerle eşleştirip test durumu olarak yazmaktır. Diğer yol, betik çıktısının bir insan tarafından denetlenmesidir; bu yazılımın boyunda (858 satır kod, 82 LLR) bu da mümkündür.

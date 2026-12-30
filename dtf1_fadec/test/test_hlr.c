@@ -628,6 +628,19 @@ static void TC_HLR_021(void)
     in.isMasterOn = true;
     step(100U);
     CHECK((out.ownData.mode == MODE_OFF) && !out.ownData.isInControl);
+    /* The engine is too hot or too fast. The start begins by itself when it is not any more */
+    goTo(MODE_OFF);
+    moveSignal(SIGNAL_ITT, ABOVE(250.0F));
+    moveSignal(SIGNAL_N2, 50.0F);
+    in.isMasterOn = true;
+    step(100U);
+    CHECK((out.ownData.mode == MODE_OFF) && out.ownData.isInControl);
+    moveSignal(SIGNAL_N2, ABOVE(50.0F));
+    moveSignal(SIGNAL_ITT, 250.0F);
+    step(100U);
+    CHECK(out.ownData.mode == MODE_OFF);
+    moveSignal(SIGNAL_N2, 50.0F);
+    CHECK(out.ownData.mode == MODE_TEST);
 }
 
 static void TC_HLR_022(void)

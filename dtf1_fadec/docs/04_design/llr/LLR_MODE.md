@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-LLR-MODE | 1.1 | 2026-12-30 | 11.10 | CC1 |
+| DTF1-LLR-MODE | 1.2 | 2026-12-30 | 11.10 | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -111,6 +111,8 @@ This section describes global data dictionary and module function data dictionar
 | `CRANK_CYCLES_MAX` | `define` | `(2000U)` | Constant | Longest cranking until the light-off speed: 20 s |
 | `LIGHT_CYCLES_MAX` | `define` | `(1000U)` | Constant | Longest wait for light-off: 10 s |
 | `ACCEL_CYCLES_MAX` | `define` | `(6000U)` | Constant | Longest acceleration to idle: 60 s |
+| `N2_BEGIN_MAX` | `define` | `(50.0F)` | Constant | N2 up to which a start begins, %. The starter must not engage at a higher speed |
+| `ITT_BEGIN_MAX` | `define` | `(250.0F)` | Constant | ITT up to which a start begins, degC. The light-off cannot be seen in a hotter engine |
 | `N2_LIGHT` | `define` | `(20.0F)` | Constant | N2 that is needed for light-off, % |
 | `N2_RUN` | `define` | `(58.0F)` | Constant | N2 at which the start is complete, starter and ignition are switched off, % |
 | `N2_FLAMEOUT` | `define` | `(50.0F)` | Constant | N2 below which the engine does not sustain itself, % |
@@ -281,7 +283,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-MODE-001`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** `modeInit`, modu MODE_OFF, `abortReason` değerini ABORT_NONE, `cycles` ve `ittAtLight` değerlerini 0 yapar.
-- **Applies To:** AS (DTF1-AS-0101)
+- **Applies To:** AS (DTF1-AS-0102)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -293,7 +295,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-MODE-002`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** `isMasterOn` false ise yeni mod, önceki modun ne olduğuna bakılmadan MODE_OFF olur. `abortReason` değişmez.
-- **Applies To:** AS (DTF1-AS-0101)
+- **Applies To:** AS (DTF1-AS-0102)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -304,8 +306,8 @@ This section describes global data dictionary and module function data dictionar
 
 - **Requirement ID:** `LLR-MODE-003`
 - **Requirement Type:** Functional
-- **Requirement Description:** MODE_OFF'ta `isMasterOn`, `isInControl` ve ITT'nin `isValid` değeri true ise mod MODE_TEST, `abortReason` ABORT_NONE olur. Aksi halde mod MODE_OFF kalır.
-- **Applies To:** AS (DTF1-AS-0101)
+- **Requirement Description:** MODE_OFF'ta `isMasterOn`, `isInControl` ve ITT'nin `isValid` değeri true, ITT en çok ITT_BEGIN_MAX ve N2 en çok N2_BEGIN_MAX ise mod MODE_TEST, `abortReason` ABORT_NONE olur. Aksi halde mod MODE_OFF kalır.
+- **Applies To:** AS (DTF1-AS-0102)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -317,7 +319,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-MODE-004`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** MODE_OFF ve MODE_ABORT dışında `isChannelFailed` true ise mod MODE_ABORT, `abortReason` ABORT_NO_CONTROL olur.
-- **Applies To:** AS (DTF1-AS-0101)
+- **Applies To:** AS (DTF1-AS-0102)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -329,7 +331,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-MODE-005`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** MODE_OFF, MODE_TEST ve MODE_ABORT dışında `isOverspeedTripped` true ise mod MODE_ABORT, `abortReason` ABORT_OVERSPEED olur.
-- **Applies To:** AS (DTF1-AS-0101)
+- **Applies To:** AS (DTF1-AS-0102)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -341,7 +343,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-MODE-006`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** MODE_TEST'e girildikten sonraki 50. çağrıda `isTestPassed` true ise mod MODE_CRANK olur. `isTestPassed` daha önce true olsa da mod erken değişmez.
-- **Applies To:** AS (DTF1-AS-0101)
+- **Applies To:** AS (DTF1-AS-0102)
 - **Is Derived:** NO
 - **Rationale / Justification:** Sınama süresi sabittir. Yedek kanal da kendi bobinini bu süre içinde sınar.
 - **Is Robustness:** NO
@@ -353,7 +355,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-MODE-007`
 - **Requirement Type:** Functional
 - **Requirement Description:** MODE_CRANK'te her çağrıda `ittAtLight`, o çevrimin ITT değeri olur. N2 en az 20,0 ise mod MODE_LIGHT olur.
-- **Applies To:** AS (DTF1-AS-0101)
+- **Applies To:** AS (DTF1-AS-0102)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -365,7 +367,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-MODE-008`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** MODE_LIGHT'ta ITT en az `ittAtLight` + 50,0 ise mod MODE_ACCEL olur.
-- **Applies To:** AS (DTF1-AS-0101)
+- **Applies To:** AS (DTF1-AS-0102)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -377,7 +379,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-MODE-009`
 - **Requirement Type:** Functional
 - **Requirement Description:** MODE_ACCEL'de N2 en az 58,0 ise mod MODE_RUN olur.
-- **Applies To:** AS (DTF1-AS-0101)
+- **Applies To:** AS (DTF1-AS-0102)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -389,7 +391,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-MODE-010`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** MODE_TEST, MODE_CRANK, MODE_LIGHT ve MODE_ACCEL'de ITT'nin `isValid` değeri false ya da `value` değeri 600,0'dan büyükse mod MODE_ABORT, `abortReason` ABORT_HOT olur.
-- **Applies To:** AS (DTF1-AS-0101)
+- **Applies To:** AS (DTF1-AS-0102)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** YES
@@ -401,7 +403,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-MODE-011`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** Bir çalıştırma modu, girildikten sonraki n. çağrıda sona ermezse mod MODE_ABORT olur. MODE_TEST: n = 50, ABORT_TEST. MODE_CRANK: n = 2000, ABORT_CRANK. MODE_LIGHT: n = 1000, ABORT_LIGHT. MODE_ACCEL: n = 6000, ABORT_HUNG.
-- **Applies To:** AS (DTF1-AS-0101)
+- **Applies To:** AS (DTF1-AS-0102)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -413,7 +415,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-MODE-012`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** MODE_RUN'da N2 50,0'dan küçükse mod MODE_ABORT, `abortReason` ABORT_FLAMEOUT olur. MODE_RUN'dan bunun, LLR-MODE-002, 004 ve 005'in dışında bir çıkış yoktur.
-- **Applies To:** AS (DTF1-AS-0101)
+- **Applies To:** AS (DTF1-AS-0102)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -425,7 +427,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-MODE-013`
 - **Requirement Type:** Safety
 - **Requirement Description:** `mode` tanımlı yedi değerden biri değilse mod MODE_ABORT, `abortReason` ABORT_BAD_MODE olur.
-- **Applies To:** AS (DTF1-AS-0101)
+- **Applies To:** AS (DTF1-AS-0102)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** YES
@@ -437,7 +439,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-MODE-014`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** MODE_ABORT'ta `isMasterOn` true iken `modeUpdate` ne modu ne de `abortReason` değerini değiştirir.
-- **Applies To:** AS (DTF1-AS-0101)
+- **Applies To:** AS (DTF1-AS-0102)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -449,7 +451,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-MODE-015`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** `modeTrack`, modu `crossData->mode`, `abortReason` değerini `crossData->abortReason` ve `cycles` değerini 0 yapar.
-- **Applies To:** AS (DTF1-AS-0101)
+- **Applies To:** AS (DTF1-AS-0102)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO
@@ -461,7 +463,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-MODE-016`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** `modeTrack`, alınan mod MODE_LIGHT değilse `ittAtLight` değerini `itt` yapar; MODE_LIGHT ise değiştirmez.
-- **Applies To:** AS (DTF1-AS-0101)
+- **Applies To:** AS (DTF1-AS-0102)
 - **Is Derived:** NO
 - **Rationale / Justification:** Kontrolü LIGHT modunda devralan kanal, yakıtın açıldığı andaki sıcaklığı bilmelidir.
 - **Is Robustness:** NO
@@ -481,7 +483,7 @@ This section describes global data dictionary and module function data dictionar
 | MODE_ACCEL | true | true | true |
 | MODE_RUN | true | false | false |
 
-- **Applies To:** AS (DTF1-AS-0101)
+- **Applies To:** AS (DTF1-AS-0102)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** YES
@@ -493,7 +495,7 @@ This section describes global data dictionary and module function data dictionar
 - **Requirement ID:** `LLR-MODE-018`
 - **Requirement Type:** Functional, Safety
 - **Requirement Description:** `modeUpdate` bir çağrıda en çok bir mod değişikliği yapar. Birden çok koşul sağlanıyorsa sıradaki ilk LLR uygulanır: 002, 004, 005, 010, sonra modun kendi geçişi (003, 006 – 009, 012, 013), en son 011.
-- **Applies To:** AS (DTF1-AS-0101)
+- **Applies To:** AS (DTF1-AS-0102)
 - **Is Derived:** NO
 - **Rationale / Justification:** –
 - **Is Robustness:** NO

@@ -1,4 +1,4 @@
-272c3aba549bd9bbac6f3ed613c83548efa7e512865011d4b06f85c9507d4fcd  libdtf1_as.a
+98f75aa745d79c59902aeff7b5445dede73ea0eee7e725ca66196c11046d1e54  libdtf1_as.a
 A second build gives the same file
 
 Options: -mcpu=cortex-m7 -mfpu=fpv5-sp-d16 -mfloat-abi=hard -mthumb -O1 -ffp-contract=off -fno-builtin -fno-tree-loop-distribute-patterns -fno-if-conversion -fno-if-conversion2 -fno-ssa-phiopt
@@ -7,11 +7,11 @@ Object                   code     data      bss
 channel_control.o         140        0        0
 eec_app.o                 672        0        0
 eec_util.o                252        0        0
-engine_mode.o             544        0        0
+engine_mode.o             584        0        0
 fuel_control.o            524        0        0
 overspeed.o               324        0        0
 signal_select.o           620        0        0
-Total                    3076        0        0
+Total                    3116        0        0
 
 Functions called from outside of the library: none
 Memory of one channel: eecApp_t 232, eecInputs_t 100, eecOutputs_t 24, together 356 bytes
@@ -41,4 +41,4 @@ modeInit                        0              0
 modeTrack                       0              0
 channelFindHealth               0              0
 
-HLR-GEN-004: program memory 3076 of 16384 bytes, data 356 of 1024 bytes, stack 192 of 1024 bytes
+HLR-GEN-004: program memory 3116 of 16384 bytes, data 356 of 1024 bytes, stack 192 of 1024 bytes

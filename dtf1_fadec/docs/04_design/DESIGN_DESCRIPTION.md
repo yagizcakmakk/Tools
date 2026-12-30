@@ -2,7 +2,7 @@
 
 | Doküman no | Sürüm | Tarih | DO-178C | Kontrol kategorisi |
 |---|---|---|---|---|
-| DTF1-SDD | 1.1 | 2026-12-30 | 11.10 | CC1 |
+| DTF1-SDD | 1.2 | 2026-12-30 | 11.10 | CC1 |
 
 | Hazırlayan | Bağımsız gözden geçirme | Onay |
 |---|---|---|
@@ -197,7 +197,7 @@ Sınamanın görmediği: solenoidin mekanik kısmı ve yakıtın gerçekten kesi
 ```mermaid
 stateDiagram-v2
     [*] --> OFF
-    OFF --> TEST: ana anahtar açık, kontrolde, ITT var
+    OFF --> TEST: ana anahtar açık, kontrolde, ITT ≤ 250 °C, N2 ≤ %50
     TEST --> CRANK: 0,5 s, sınama başarılı
     CRANK --> LIGHT: N2 ≥ %20
     LIGHT --> ACCEL: ITT 50 °C yükseldi
@@ -214,6 +214,7 @@ Ana anahtar kapatıldığında her moddan OFF'a geçilir (çizimde yalnızca ABO
 
 - Çalışan motoru durduran koşulların listesi kapalıdır (HLR-MOD-013). PW1500G'de bir yanlış saptama, kilitlenerek inişte iki motoru birden durdurmuştu; bu yüzden "tekerlek yerde" gibi uçak bilgileri motor kapatma mantığında kullanılmaz.
 - Çalıştırma aşamalarının dördü de aynı kalıptadır: aşamanın sonu, en uzun süresi, zaman aşımının nedeni. Tek fonksiyon (`runStartPhase`) dört tablo satırıyla çalışır.
+- Çalıştırma, motor yeterince soğuyup yavaşlayınca başlar (PR-036). Alev, ITT'nin yakıt açıldıktan sonra 50 °C yükselmesiyle anlaşılır; daha sıcak bir motorda ITT, yakıt tutuşsa da düşer ve yanan motor "alev yok" diye durdurulur. 250 °C sınırı pay bırakır: LIGHT modundaki yakıtla yanan motor, modelde N2 %20'de 376 °C'ye çıkar. %50 sınırı starteri korur (ASM-17).
 - Yakıt kesme valfi, ateşleme ve starter komutları yalnızca moda bağlıdır. Ölçülen hıza bağlı bir komut, hız eşikte beklediğinde sürekli açılıp kapanır (PR-034); mod ise geri dönmez.
 - Yedek kanal kontroldeki kanalın modunu ve durdurma nedenini izler. Karşı kanal artık kontrolde değilse kendi mod makinesi çalışır; motor yeniden başlatılmadan devam eder.
 - Tanımsız mod değeri ABORT'a gider. Bellek hatalarına karşı başka yazılım önlemi yoktur, koruma donanımındır (ASM-03).
@@ -294,6 +295,7 @@ Gereksinimlerin bir bölümü, prototipte ya da arıza taramasında görülen bi
 | 18 | Yedek kanal, karşı kanalın yaptığı çalıştırmadan sonra kendi eski durdurma nedenini bildiriyordu | Gözden geçirme | HLR-CHN-008 | PR-016 |
 | 19 | Gaz kolu durdurucunun ötesine itilirse iki motorun itkisi birden düşer | Eclipse 500 olayının incelenmesi (DTF1-RES bölüm 4) | ASM-16, sınır bölüm 8.2'de | PR-030 |
 | 20 | N2 %45 çevresinde asılı kalan çalıştırmada starter ve ateşleme 60 s içinde 2 242 kez açılıp kapandı | BL-1.0'ın yeniden okunması, ardından kapalı çevrim denemesi | HLR-MOD-001 (Tablo M-1), ASM-17 | PR-034 |
+| 21 | Çalışırken kapatılıp hemen yeniden açılan motor tutuştu, ama 10 s sonra "alev yok" diye durduruldu; starter %73'le dönen çekirdeğe devreye girdi | BL-1.1'in yeniden okunması, ardından kapalı çevrim denemesi | HLR-MOD-003, ASM-17 | PR-036 |
 
 ## 8. Sistem sürecine geri bildirim
 
@@ -322,13 +324,13 @@ Sistem güvenlik süreci bu gereksinimlerin arıza durumlarına etkisini değerl
 4. ITT'nin iki algılayıcısı aynı anda aynı yanlış değere giderse arıza fark edilmez (ASM-08 bunu dışlar).
 5. Aralığında takılı bir hız algılayıcısı (en az %20) o milin aşırı devir korumasını engeller. Arıza, uyuşmazlık olarak bildirilir; motor böyle bir bildirimle çalıştırılmamalıdır.
 6. Gerçek hız %20'nin altındayken tek bir yanlış yüksek hız algılayıcısı çalıştırmayı keser. Motor yeniden çalıştırılabilir.
-7. Motor dururken N2 algılayıcısı %20'nin üzerinde bir değerde takılırsa yakıt erken açılır; ITT çalıştırma sınırı korur.
+7. Motor dururken N2 algılayıcısı %20 ile %50 arasında bir değerde takılırsa yakıt erken açılır; ITT çalıştırma sınırı korur. N2 algılayıcısı %50'nin ya da ITT algılayıcısı 250 °C'nin üzerinde takılırsa çalıştırma başlamaz. İki durumda da uyuşmazlık bildirilir.
 8. CCDL 50 ms'den uzun kesilirse karşı algılayıcılar motor durana kadar arızalı kalır. Aşırı devir oylaması da her kanalda tek algılayıcıya iner; bu sırada yanlış yüksek okuyan bir hız algılayıcısı motoru durdurur (çift arıza).
 9. CCDL kesildikten sonra kontroldeki kanal da arızalanırsa (çift arıza) yedek kanal son bildiği yakıtla başlar; N1 1 – 2 s boyunca %9'a kadar değişebilir. CCDL çalıştırmadan önce kesikse yedek kanal motorun çalıştığını bilmez ve aynı çift arızada motor durur. Bu yüzden 21. bit varken kalkış yapılmamalıdır.
-10. İki kanalın aynı anda yeniden başlaması motoru durdurur.
+10. İki kanalın aynı anda yeniden başlaması motoru durdurur. Ana anahtar açık olduğu için motor, soğuyup yavaşlayınca kendiliğinden yeniden çalıştırılır (TC-LOOP-031) ve gaz kolunun açısına hızlanır. Motor daha önce otomatik durdurulduysa bu bilgi de kaybolur; SYS-18 bu çift arızada sağlanmaz. Aynı nedenle yerde, ana anahtar açıkken EEC'ye güç verilirse motor kendiliğinden çalışır.
 11. Aşırı devir sınaması solenoidin mekanik kısmını ve yakıtın gerçekten kesildiğini göstermez.
 12. Aşırı devir koruması, motor kontrolüyle aynı işlemcide ve aynı yazılımda çalışır; yalnızca verisi ve hesabı ayrıdır. Ortak bir yazılım ya da işlemci hatası ikisini birden etkileyebilir. AMC 20-3B'nin aşırı devir için istediği oranların bu mimariyle sağlandığı sistem düzeyinde gösterilmelidir (PR-021). Yetmezse koruma ayrı bir donanıma alınır.
-13. ITT 600 °C'nin üzerindeyken başlatılan çalıştırma sıcak çalıştırma nedeniyle hemen kesilir. Yüksek itkiden kapatılan motor, birkaç saniye soğuduktan sonra yeniden çalıştırılabilir.
+13. Sıcak ya da hızlı dönen motorda ana anahtar açılınca çalıştırma hemen başlamaz: ITT 250 °C'ye, N2 %50'ye inene kadar beklenir. Bu süre modelde rölantiden 2,6 s, kalkış itkisinden 5,0 s'dir. Beklerken uçağa bildirilen mod OFF'tur, ayrı bir bekleme bildirimi yoktur.
 14. LIGHT modunda yeniden başlayan kanal, hemen ardından kontrolü devralırsa (çift arıza) yakıtın açıldığı andaki sıcaklığı bilmez; sıcak motorda alev almamayı 10 s yerine en geç 60 s'de fark eder.
 15. 5 s'lik hızlanma süresi (HLR-FUE-006) anma motoru için gösterildi. Tepkisi %30 yavaş olan bir motor bu süreyi aşabilir (5.5).
 16. Gaz kolu ölçülen aralığın (82 derece) ötesine itilirse iki motorun itkisi birden rölantiye doğru iner. Kol aralığa döndükten 3 – 5 s sonra itki kendiliğinden geri gelir (`reports/campaign.txt`). ASM-16 bunu dışlar.
@@ -338,7 +340,7 @@ Sistem güvenlik süreci bu gereksinimlerin arıza durumlarına etkisini değerl
 
 | Kaynak | Sınır (HLR-GEN-003, 004) | Bu sürüm | Yöntem |
 |---|---|---|---|
-| Program belleği | 16 384 bayt | 3 076 bayt | `arm-none-eabi-size` |
+| Program belleği | 16 384 bayt | 3 116 bayt | `arm-none-eabi-size` |
 | Veri belleği (kanal başına) | 1 024 bayt | 356 bayt | Yapıların boyu: durum 232, girdi 100, çıktı 24 |
 | Yığın | 1 024 bayt | 192 bayt | `-fstack-usage` ve çağrı ağacı |
 | Süre | 50 µs | en çok 2 336 komut, yaklaşık 7 µs (**tahmin**) | Nesne kodundan hesaplanan en uzun yol |
