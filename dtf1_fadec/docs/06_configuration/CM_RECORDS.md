@@ -16,12 +16,12 @@ Bütün ögelerin listesi, sürümleri ve SHA-256 özetleri DTF1-SCI'dedir. Bu d
 
 | Taban çizgisi | İşleme | İçerik | Gözden geçirme | Not |
 |---|---|---|---|---|
-| BL-PLAN | a27de1a | 5 plan, 3 standart | REV-02 | Gözden geçirme sonradır (PR-029). Sonraki değişiklikler: PR-022, 024, 028, 030 |
-| BL-REQ | bab8e57 | DTF1-SYS, DTF1-SRD | REV-03, REV-04 | Sonraki değişiklikler: PR-002 – 005, 011, 013 – 016, 025, 027, 028, 030 |
-| BL-DES | e031930 | DTF1-SDD, 7 LLR dokümanı (LLR'ler 713ce5b) | REV-05, REV-06 | SDD koddan sonradır (PR-001). Sonraki değişiklikler: PR-014, 016, 027, 028, 030, 031 |
-| BL-CODE | 713ce5b | `source/` | REV-07, REV-08 | BL-1.0'daki hali c591147'dedir; nesne kodu 39c9a6a'dan beri aynıdır |
+| BL-PLAN | a27de1a | 5 plan, 3 standart | REV-02 | Gözden geçirme sonradır (PR-029). Sonraki değişiklikler: PR-022, 024, 028, 030, 034, 035 |
+| BL-REQ | bab8e57 | DTF1-SYS, DTF1-SRD | REV-03, REV-04 | Sonraki değişiklikler: PR-002 – 005, 011, 013 – 016, 025, 027, 028, 030, 034, 035 |
+| BL-DES | e031930 | DTF1-SDD, 7 LLR dokümanı (LLR'ler 713ce5b) | REV-05, REV-06 | SDD koddan sonradır (PR-001). Sonraki değişiklikler: PR-014, 016, 027, 028, 030, 031, 034, 035 |
+| BL-CODE | 713ce5b | `source/` | REV-07, REV-08 | BL-1.0'daki hali c591147, BL-1.1'deki hali f72170d'dir |
 | BL-1.0 | 60d545e | Teslim: bütün veriler ve kanıtlar | REV-11, KG-5 | DTF1-AS-0100, sürüm 1.0.0. Yerini BL-1.1 aldı |
-| **BL-1.1** | Özeti taban çizgisinden sonra yazılır | Teslim: bütün veriler ve kanıtlar | REV-12, REV-13, KG-5 | DTF1-AS-0101, sürüm 1.1.0 |
+| **BL-1.1** | b4586e2 | Teslim: bütün veriler ve kanıtlar | REV-12, REV-13, KG-5 | DTF1-AS-0101, sürüm 1.1.0 |
 
 Taban çizgileri Git'te işleme özetiyle tanımlıdır, ayrı etiket konmadı.
 
@@ -63,6 +63,11 @@ BL-1.0'da 33 rapor vardı, 28'i kapalıydı. Problem raporu kaydı 39c9a6a'da ba
 | 7221b80 | 05:44 | Taban çizgisi adayı, kullanılmadı | – |
 | 301b08b | 05:45 | Sürüm betiği dizinden sonra izi yeniler | PR-033 |
 | 60d545e | 05:45 | BL-1.0 | – |
+| 58842d5 | 05:47 | BL-1.0'ın kayıtları (bu doküman) | – |
+| f72170d | 06:01 | Starter ve ateşleme yalnızca moda bağlı | PR-034 |
+| e4cb628 | 06:10 | Arıza kampanyası komut değişimlerini sayar | PR-034 |
+| 5f16df7 | 06:15 | Kapsam sınırları, 1.1.0'ın dokümanları, kampanyada yavaş kayma | PR-035 |
+| b4586e2 | 06:15 | BL-1.1 | – |
 
 ## 5. Değişiklik denetimi
 
@@ -77,7 +82,7 @@ BL-1.0'da 33 rapor vardı, 28'i kapalıydı. Problem raporu kaydı 39c9a6a'da ba
 |---|---|
 | Depo | GitHub, `yagizcakmakk/special`, dal `claude/project-thread-u07xfb`, klasör `dtf1_fadec/` |
 | İkinci kopya | Yok (PR-022) |
-| Geri alma denemesi | 60d545e, GitHub'dan boş bir klasöre alındı. 96 dosyanın özeti tuttu, yeniden yapılan kitaplık teslim edilenle bayt bayt aynı çıktı, 16 doğrulama adımının hepsi geçti ve hiçbir dosyayı değiştirmedi. Aynı deneme ilk adayda (7221b80) PR-033'ü bulmuştu |
+| Geri alma denemesi | b4586e2 (BL-1.1), GitHub'dan boş bir klasöre alındı. 96 dosyanın özeti tuttu, yeniden yapılan kitaplık teslim edilenle bayt bayt aynı çıktı, 16 doğrulama adımının hepsi geçti ve hiçbir dosyayı değiştirmedi. BL-1.0 da aynı denemeden geçmişti; ondan önceki adayda (7221b80) deneme PR-033'ü bulmuştu |
 | Teslim edilen dosya | `delivery/libdtf1_as.a`, özeti DTF1-SCI bölüm 2'de |
 
 ## 7. Yükleme denetimi
