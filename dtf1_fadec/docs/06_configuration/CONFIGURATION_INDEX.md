@@ -37,7 +37,7 @@ Tabloları `tools/release.py` yazar. Bütün dosyaların SHA-256 değeri `docs/0
 
 | Dosya | SHA-256 |
 |---|---|
-| `source/channel_control.c` | `c905320cf31284403db52e3ae47bba798e65d0a002efe8cf35e9470b115629e5` |
+| `source/channel_control.c` | `4991c58e1512dc98ab402d0e9da2f428697caf2384d33c3cd5407e0015ad5784` |
 | `source/channel_control.h` | `ca11443363c13611dfcc7587e9a0f3e98f49f6308b7c0d3d9e5c0da4c4e15426` |
 | `source/eec_app.c` | `1decaab92cacefbccccc7d5816525a453483295dcf6898432cdd3cbdbc14e2e9` |
 | `source/eec_app.h` | `3ec79a3898e68f759c48543c541f02b50b9472005ddaca87542f59496cc166cd` |
@@ -75,19 +75,27 @@ Tabloları `tools/release.py` yazar. Bütün dosyaların SHA-256 değeri `docs/0
 | DTF1-LLR-MODE | 1.0 | 11.10 | CC1 | `docs/04_design/llr/LLR_MODE.md` |
 | DTF1-LLR-OVERSPEED | 1.0 | 11.10 | CC1 | `docs/04_design/llr/LLR_OVERSPEED.md` |
 | DTF1-LLR-SIGNAL | 1.0 | 11.10 | CC1 | `docs/04_design/llr/LLR_SIGNAL.md` |
+| DTF1-REV | 1.0 | 11.14 | CC2 | `docs/05_verification/REVIEW_RECORDS.md` |
 | DTF1-SVCP | 1.0 | 11.13 | CC1 | `docs/05_verification/TEST_CASES.md` |
 | DTF1-TRACE | 1.0 | 11.21 | CC1 | `docs/05_verification/TRACE.md` |
+| DTF1-SVR | 1.0 | 11.14 | CC2 | `docs/05_verification/VERIFICATION_RESULTS.md` |
 | DTF1-SCI | 1.0 | 11.16 | CC1 | `docs/06_configuration/CONFIGURATION_INDEX.md` |
 | DTF1-SECI | 1.0 | 11.15 | CC1 | `docs/06_configuration/ENVIRONMENT.md` |
 | DTF1-PR | 1.0 | 11.17 | CC2 | `docs/06_configuration/PROBLEM_REPORTS.md` |
+| DTF1-SQAR | 1.0 | 11.19 | CC2 | `docs/07_quality/QUALITY_RECORDS.md` |
+| DTF1-SAS | 1.0 | 11.20 | CC1 | `docs/08_certification/ACCOMPLISHMENT_SUMMARY.md` |
+| DTF1-CM | 1.0 | 9.3, Ek A | CC2 | `docs/08_certification/COMPLIANCE_MATRIX.md` |
+| DTF1-TQ | 1.0 | 12.2 | CC2 | `docs/08_certification/TOOL_QUALIFICATION.md` |
+| DTF1-RES | 1.0 | – | CC2 | `docs/research/RESEARCH_REPORT.md` |
+| DTF1-SCMR | 1.0 | 11.18 | CC2 | `docs/06_configuration/CM_RECORDS.md` |
 
 ### 2.4 Diğer ögeler
 
 | Klasör | Dosya sayısı | İçerik |
 |---|---|---|
 | `test/` | 18 | Test prosedürleri, motor modeli, analiz programları, hedef başlangıç kodu (11.13) |
-| `tools/` | 10 | Yapım ve doğrulama betikleri, kabul edilen bulgu ve hata listeleri (11.13) |
-| `reports/` | 17 | Doğrulama adımlarının çıktıları (11.14) |
+| `tools/` | 11 | Yapım ve doğrulama betikleri, kabul edilen bulgu ve hata listeleri (11.13) |
+| `reports/` | 19 | Doğrulama adımlarının çıktıları (11.14) |
 
 <!-- release: end -->
 

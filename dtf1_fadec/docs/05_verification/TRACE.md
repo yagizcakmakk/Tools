@@ -37,7 +37,7 @@ Bu doküman elle değiştirilmez. `python3 tools/verify.py trace` onu gereksinim
 | SVCP'de olmayan sonuç yok | 183 | Boşluk yok |
 | SDD bölüm 4'teki her bağlaşım için arayüz hatası denenmiş | 54 | Boşluk yok |
 | Dokümanlarda adı geçen her doküman var | 32 | Boşluk yok |
-| Adı geçen her problem raporu DTF1-PR'de var | 30 | Boşluk yok |
+| Adı geçen her problem raporu DTF1-PR'de var | 32 | Boşluk yok |
 | Dokümanlarda adı geçen her dosya var | 83 | Boşluk yok |
 
 ## 2. Sistem gereksinimi – HLR

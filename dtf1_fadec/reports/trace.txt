@@ -21,7 +21,7 @@ Her test durumunun sonucu PASS                                                  
 SVCP'de olmayan sonuç yok                                                               183  OK
 SDD bölüm 4'teki her bağlaşım için arayüz hatası denenmiş                                54  OK
 Dokümanlarda adı geçen her doküman var                                                   32  OK
-Adı geçen her problem raporu DTF1-PR'de var                                              30  OK
+Adı geçen her problem raporu DTF1-PR'de var                                              32  OK
 Dokümanlarda adı geçen her dosya var                                                     83  OK
 
 25 checks, 0 with gaps

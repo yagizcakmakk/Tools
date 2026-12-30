@@ -316,5 +316,5 @@ Raporun alanları ve sınıfları DTF1-SCMP bölüm 5'tedir. Prototipte bulunan 
 - **Etkilenen veri:** `tools/verify.py`, `tools/release.py` (725f46b).
 - **Belirti:** Depodan çıkarılmış bir kopyada `tools/verify.py`, `static` adımında istisna ile durdu ve kalan adımları koşmadı.
 - **Neden:** Bu adım MISRA aracını Git geçmişinden okur. Betik yalnızca deponun içinde denenmişti.
-- **Çözüm (@@PR32@@):** Git'e bağlı iki adım (`static`, `release`) nedeni yazar ve "FAILED" verir, diğer adımlar koşar.
+- **Çözüm (a6bd3c5):** Git'e bağlı iki adım (`static`, `release`) nedeni yazar ve "FAILED" verir, diğer adımlar koşar.
 - **Doğrulama:** Git'siz bir kopyada kalan 15 adım geçti; raporları depodakilerle aynı.
