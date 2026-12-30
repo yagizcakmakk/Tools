@@ -20,7 +20,7 @@
 | KG-4 | Geçiş kriterleri | Altı süreç | İki sapma | PR-001, PR-029 |
 | KG-5 | Yazılım uygunluk gözden geçirmesi, 1.0.0 | 725f46b | 7 sorunun hepsi olumlu, beş konu açık | Yeni bulgu yok |
 | KG-5 | Aynı gözden geçirme, 1.1.0 | 5f16df7 | 7 sorunun hepsi olumlu, aynı beş konu açık | Yeni bulgu yok |
-| KG-5 | Aynı gözden geçirme, 1.2.0 | PR-036'nın işlemesi | 7 sorunun hepsi olumlu, aynı beş konu açık | Yeni bulgu yok |
+| KG-5 | Aynı gözden geçirme, 1.2.0 | ec9db5d | 7 sorunun hepsi olumlu, aynı beş konu açık | Yeni bulgu yok |
 
 Bütün denetimler 2026-12-30 tarihindedir.
 

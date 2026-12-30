@@ -34,8 +34,8 @@
 | REV-11 | KL-6 | Sonuçlar ve teslim | 725f46b | PR-031 | Kapandı (725f46b) |
 | REV-12 | – | BL-1.0'ın tamamı, projeyi ilk kez gören bir uzmanın soracağı sorularla | 60d545e | PR-034, PR-035 | Kapandı (f72170d, 5f16df7) |
 | REV-13 | KL-2 – KL-6 | PR-034 ve PR-035 ile değişen ögeler, 1.1.0'ın sonuçları ve teslimi | 5f16df7 | Bulgu yok | Kapandı |
-| REV-14 | KL-2, soru 8 | Bütün HLR'ler: işlev, testlerdekinden başka bir durumdan başlarsa | b4586e2 | PR-036; SDD 8.2, madde 10 | Kapandı (PR-036'nın işlemesi) |
-| REV-15 | KL-1 – KL-6 | PR-036 ile değişen ögeler, 1.2.0'ın sonuçları ve teslimi | PR-036'nın işlemesi | Bulgu yok | Kapandı |
+| REV-14 | KL-2, soru 8 | Bütün HLR'ler: işlev, testlerdekinden başka bir durumdan başlarsa | b4586e2 | PR-036; SDD 8.2, madde 10 | Kapandı (ec9db5d) |
+| REV-15 | KL-1 – KL-6 | PR-036 ile değişen ögeler, 1.2.0'ın sonuçları ve teslimi | ec9db5d | Bulgu yok | Kapandı |
 
 Gözden geçirme dışındaki etkinliklerin (rastgele arıza taraması, kapsama, hata ekme, nesne kodu analizi) bulduğu sorunlar PR-002 – PR-013 ve PR-025'tir. PR-030'u araştırma, PR-032 ve PR-033'ü teslim paketinin ve geri almanın denenmesi buldu. Kalite denetiminin bulguları DTF1-SQAR'dedir.
 
